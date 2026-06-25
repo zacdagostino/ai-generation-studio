@@ -2,6 +2,9 @@ const { app, BrowserWindow, ipcMain, dialog, Menu, shell, clipboard, session } =
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
+const http = require('http');
+const crypto = require('crypto');
+const net = require('net');
 const { Blob, File } = require('buffer');
 const { spawn, spawnSync } = require('child_process');
 
@@ -17,10 +20,12 @@ const LEGACY_USER_DATA_DIR = path.join(app.getPath('appData'), 'amelia_app');
 const FILE_STREAM_UPLOAD_URL = 'https://kieai.redpandaai.co/api/file-stream-upload';
 const DEFAULT_UPLOAD_PATH = 'images/user-uploads';
 const RUNPOD_GRAPHQL_URL = 'https://api.runpod.io/graphql';
+const RUNPOD_REST_BASE_URL = 'https://rest.runpod.io/v1';
 const KIE_LOGS_AUTH_PARTITION = 'persist:kie-logs-auth';
 const KIE_LOGS_URL = 'https://kie.ai/logs';
 const KIE_LOGS_CONNECT_PROGRESS_CHANNEL = 'kie-logs-connect-progress';
 const KIE_LOGS_SCRAPE_PROGRESS_CHANNEL = 'kie-logs-scrape-progress';
+const RUNPOD_COMFY_PROGRESS_CHANNEL = 'runpod-comfy-progress';
 const KIE_LOGS_BRIDGE_VISIBLE = false;
 // Store persisted blobs outside the project root to avoid dev reloads on file writes.
 const CACHE_DIR = path.join(app.getPath('userData'), 'cache_uploads');
@@ -30,6 +35,17 @@ const YOUTUBE_CACHE_DIR = path.join(app.getPath('userData'), 'youtube_cache');
 const TIKTOK_MEDIA_CACHE_DIR = path.join(app.getPath('userData'), 'tiktok_media_cache');
 const TIKTOK_SFX_PREVIEW_CACHE_DIR = path.join(app.getPath('userData'), 'tiktok_sfx_preview_cache');
 const TIKTOK_AUDIO_SEGMENTS_CACHE_DIR = path.join(app.getPath('userData'), 'tiktok_audio_segments_cache');
+const COMFY_AUDIO_SEGMENTS_CACHE_DIR = path.join(app.getPath('userData'), 'comfy_audio_segments_cache');
+const RUNPOD_COMFY_WORKFLOW_FILE = path.join(app.getPath('userData'), 'runpod_comfy_workflow_api_v1.json');
+const RUNPOD_COMFY_EDITABLE_WORKFLOW_FILE = path.join(app.getPath('userData'), 'runpod_comfy_editable_workflow_v1.json');
+const RUNPOD_COMFY_IMAGE_WORKFLOW_FILE = path.join(app.getPath('userData'), 'runpod_comfy_image_workflow_api_v1.json');
+const RUNPOD_COMFY_IMAGE_EDITABLE_WORKFLOW_FILE = path.join(app.getPath('userData'), 'runpod_comfy_image_editable_workflow_v1.json');
+const BOREAL_QWEN_WORKFLOW_URL = 'https://huggingface.co/kudzueye/boreal-qwen-image/resolve/main/boreal-qwen-workflow-v1.json';
+const GOOGLE_DRIVE_AUTH_FILE = path.join(app.getPath('userData'), 'google_drive_auth_v1.json');
+const RUNPOD_COMFY_STATE_FILE = path.join(app.getPath('userData'), 'runpod_comfy_state_v1.json');
+const GOOGLE_DRIVE_OAUTH_SCOPE = 'https://www.googleapis.com/auth/drive.readonly';
+const REPO_KEYRING_FILE = path.join(process.cwd(), 'shared-keys.enc.json');
+const REPO_KEYRING_UNLOCK_CODE = 'Mojo2026';
 
 if (process.platform === 'linux') {
   // Avoid GPU/VAAPI startup crashes on older Linux stacks.
@@ -51,7 +67,159 @@ let kieLogsLastBearerToken = '';
 let kieLogsAuthCaptureBound = false;
 let kieLogsBridgeEnsureInFlight = null;
 const activeTikTokExports = new Map();
+const activeRunpodRemoteTasks = new Map();
+let activeComfyTunnel = null;
+let runpodComfyConnectInFlight = false;
+let comfyWorkflowEditorWindow = null;
+let googleDriveAuthState = {
+  clientId: '',
+  clientSecret: '',
+  accessToken: '',
+  refreshToken: '',
+  expiryMs: 0
+};
+let repoKeyringUnlocked = false;
 const CAPTION_RENDER_PIPELINE_VERSION = 'caption-render-2026-02-09m';
+
+const persistGoogleDriveAuthState = () => {
+  try {
+    const payload = {
+      clientId: String(googleDriveAuthState.clientId || '').trim(),
+      clientSecret: String(googleDriveAuthState.clientSecret || '').trim(),
+      accessToken: String(googleDriveAuthState.accessToken || '').trim(),
+      refreshToken: String(googleDriveAuthState.refreshToken || '').trim(),
+      expiryMs: Number(googleDriveAuthState.expiryMs || 0) || 0,
+      updatedAt: Date.now()
+    };
+    fs.writeFileSync(GOOGLE_DRIVE_AUTH_FILE, JSON.stringify(payload, null, 2), 'utf8');
+  } catch (_err) {}
+};
+
+const loadGoogleDriveAuthState = () => {
+  try {
+    if (!fs.existsSync(GOOGLE_DRIVE_AUTH_FILE)) return;
+    const raw = fs.readFileSync(GOOGLE_DRIVE_AUTH_FILE, 'utf8');
+    const parsed = JSON.parse(raw);
+    googleDriveAuthState = {
+      clientId: String(parsed?.clientId || '').trim(),
+      clientSecret: String(parsed?.clientSecret || '').trim(),
+      accessToken: String(parsed?.accessToken || '').trim(),
+      refreshToken: String(parsed?.refreshToken || '').trim(),
+      expiryMs: Number(parsed?.expiryMs || 0) || 0
+    };
+  } catch (_err) {}
+};
+
+loadGoogleDriveAuthState();
+
+const createRepoKeyringKey = (code = '') =>
+  crypto.scryptSync(String(code || ''), 'content-studio-repo-keyring-v1', 32);
+
+const encryptRepoKeyringPayload = (payload = {}, code = REPO_KEYRING_UNLOCK_CODE) => {
+  const iv = crypto.randomBytes(12);
+  const key = createRepoKeyringKey(code);
+  const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
+  const plaintext = Buffer.from(JSON.stringify(payload), 'utf8');
+  const ciphertext = Buffer.concat([cipher.update(plaintext), cipher.final()]);
+  const tag = cipher.getAuthTag();
+  return {
+    version: 1,
+    algorithm: 'aes-256-gcm',
+    iv: iv.toString('base64'),
+    tag: tag.toString('base64'),
+    ciphertext: ciphertext.toString('base64'),
+    updatedAt: new Date().toISOString()
+  };
+};
+
+const decryptRepoKeyringPayload = (record = null, code = REPO_KEYRING_UNLOCK_CODE) => {
+  if (!record || typeof record !== 'object') return {};
+  const iv = Buffer.from(String(record.iv || ''), 'base64');
+  const tag = Buffer.from(String(record.tag || ''), 'base64');
+  const ciphertext = Buffer.from(String(record.ciphertext || ''), 'base64');
+  if (!iv.length || !tag.length || !ciphertext.length) throw new Error('Encrypted key file is invalid.');
+  const key = createRepoKeyringKey(code);
+  const decipher = crypto.createDecipheriv('aes-256-gcm', key, iv);
+  decipher.setAuthTag(tag);
+  const plaintext = Buffer.concat([decipher.update(ciphertext), decipher.final()]).toString('utf8');
+  const parsed = JSON.parse(plaintext);
+  return parsed && typeof parsed === 'object' ? parsed : {};
+};
+
+const loadRepoKeyringPayload = (code = REPO_KEYRING_UNLOCK_CODE) => {
+  if (!fs.existsSync(REPO_KEYRING_FILE)) return { payload: null, updatedAt: '' };
+  const raw = fs.readFileSync(REPO_KEYRING_FILE, 'utf8');
+  const record = JSON.parse(raw);
+  const payload = decryptRepoKeyringPayload(record, code);
+  return {
+    payload,
+    updatedAt: String(record?.updatedAt || '').trim()
+  };
+};
+
+const saveRepoKeyringPayload = (payload = {}, code = REPO_KEYRING_UNLOCK_CODE) => {
+  const record = encryptRepoKeyringPayload(payload, code);
+  fs.writeFileSync(REPO_KEYRING_FILE, JSON.stringify(record, null, 2), 'utf8');
+  return record;
+};
+
+const toBase64Url = (buffer) =>
+  Buffer.from(buffer)
+    .toString('base64')
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/g, '');
+
+const createPkcePair = () => {
+  const verifier = toBase64Url(crypto.randomBytes(48));
+  const challenge = toBase64Url(crypto.createHash('sha256').update(verifier).digest());
+  return { verifier, challenge };
+};
+
+const sanitizeGoogleClientId = (value = '') => String(value || '').trim();
+const sanitizeGoogleClientSecret = (value = '') => String(value || '').trim();
+
+const ensureGoogleDriveAccessToken = async (requiredClientId = '', requiredClientSecret = '') => {
+  const clientId = sanitizeGoogleClientId(requiredClientId || googleDriveAuthState.clientId);
+  const clientSecret = sanitizeGoogleClientSecret(requiredClientSecret || googleDriveAuthState.clientSecret);
+  if (!clientId) throw new Error('Google OAuth Client ID is required.');
+  const now = Date.now();
+  if (
+    googleDriveAuthState.clientId === clientId &&
+    googleDriveAuthState.accessToken &&
+    now < Number(googleDriveAuthState.expiryMs || 0) - 15000
+  ) {
+    return googleDriveAuthState.accessToken;
+  }
+  if (!googleDriveAuthState.refreshToken) {
+    throw new Error('Google Drive is not connected. Connect first.');
+  }
+  const refreshBody = new URLSearchParams({
+    client_id: clientId,
+    grant_type: 'refresh_token',
+    refresh_token: googleDriveAuthState.refreshToken
+  });
+  if (clientSecret) refreshBody.set('client_secret', clientSecret);
+  const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body: refreshBody.toString()
+  });
+  const tokenJson = await tokenRes.json().catch(() => ({}));
+  if (!tokenRes.ok || !tokenJson?.access_token) {
+    const msg = String(tokenJson?.error_description || tokenJson?.error || `refresh-failed-${tokenRes.status}`);
+    throw new Error(`Google token refresh failed: ${msg}`);
+  }
+  googleDriveAuthState = {
+    clientId,
+    clientSecret,
+    accessToken: String(tokenJson.access_token || ''),
+    refreshToken: String(tokenJson.refresh_token || googleDriveAuthState.refreshToken || ''),
+    expiryMs: Date.now() + Math.max(1, Number(tokenJson.expires_in || 3600)) * 1000
+  };
+  persistGoogleDriveAuthState();
+  return googleDriveAuthState.accessToken;
+};
 
 const appendDebugTrace = (source = 'main', message = '') => {
   const text = String(message || '').trim();
@@ -104,6 +272,26 @@ const emitKieLogsScrapeProgress = (sender, payload = {}) => {
       stage: String(payload.stage || '').trim() || 'info',
       level: String(payload.level || 'info').trim().toLowerCase(),
       detail: String(payload.detail || '').trim(),
+      meta: payload?.meta && typeof payload.meta === 'object' ? payload.meta : undefined
+    });
+  } catch (_err) {}
+};
+
+const emitRunpodComfyProgress = (sender, payload = {}) => {
+  try {
+    if (!sender || typeof sender.send !== 'function' || sender.isDestroyed?.()) return;
+    sender.send(RUNPOD_COMFY_PROGRESS_CHANNEL, {
+      at: Date.now(),
+      phase: String(payload?.phase || '').trim() || 'info',
+      detail: String(payload?.detail || '').trim(),
+      promptId: String(payload?.promptId || '').trim(),
+      segmentIndex: Number(payload?.segmentIndex || 0) || 0,
+      segmentTotal: Number(payload?.segmentTotal || 0) || 0,
+      queueRemaining: Number(payload?.queueRemaining || 0) || 0,
+      currentNode: String(payload?.currentNode || '').trim(),
+      elapsedSec: Number(payload?.elapsedSec || 0) || 0,
+      status: String(payload?.status || '').trim().toLowerCase() || 'active',
+      rawStatus: String(payload?.rawStatus || '').trim(),
       meta: payload?.meta && typeof payload.meta === 'object' ? payload.meta : undefined
     });
   } catch (_err) {}
@@ -211,7 +399,67 @@ const sanitizeHttpUrl = (value = '') => {
   }
 };
 
-const sanitizeRunpodApiKey = (value = '') => String(value || '').trim();
+const sanitizeRunpodApiKey = (value = '') => {
+  let key = String(value || '').trim();
+  if (!key) return '';
+  key = key.replace(/^['"]|['"]$/g, '').trim();
+  key = key.replace(/^authorization\s*:\s*/i, '').trim();
+  key = key.replace(/^bearer\s+/i, '').trim();
+  try {
+    if (/^https?:\/\//i.test(key)) {
+      const parsed = new URL(key);
+      const qp = String(parsed.searchParams.get('api_key') || '').trim();
+      if (qp) key = qp;
+    }
+  } catch (_err) {}
+  key = key.replace(/^bearer\s+/i, '').trim();
+  key = key.replace(/\s+/g, '');
+  return key;
+};
+
+const maskRunpodKey = (key = '') => {
+  const clean = sanitizeRunpodApiKey(key);
+  if (!clean) return { preview: 'empty', length: 0 };
+  if (clean.length <= 8) return { preview: `${clean.slice(0, 2)}...${clean.slice(-2)}`, length: clean.length };
+  return { preview: `${clean.slice(0, 4)}...${clean.slice(-4)}`, length: clean.length };
+};
+
+const firstRunpodText = (...values) => {
+  for (const value of values) {
+    const text = String(value ?? '').trim();
+    if (text) return text;
+  }
+  return '';
+};
+
+const resolveRunpodGpuTypeId = (pod = {}) => {
+  if (!pod || typeof pod !== 'object') return '';
+  return firstRunpodText(
+    pod?.gpuTypeId,
+    Array.isArray(pod?.gpuTypeIds) ? pod.gpuTypeIds[0] : '',
+    pod?.gpu?.id,
+    pod?.machine?.gpuTypeId,
+    pod?.machine?.gpuType?.id,
+    pod?.gpu?.displayName,
+    pod?.machine?.gpuType?.displayName,
+    pod?.machine?.gpuDisplayName
+  );
+};
+
+const resolveRunpodNetworkVolumeId = (pod = {}) => {
+  if (!pod || typeof pod !== 'object') return '';
+  return firstRunpodText(pod?.networkVolumeId, pod?.networkVolume?.id);
+};
+
+const resolveRunpodTemplateId = (pod = {}) => {
+  if (!pod || typeof pod !== 'object') return '';
+  return firstRunpodText(pod?.templateId, pod?.template?.id);
+};
+
+const resolveRunpodDataCenterId = (pod = {}) => {
+  if (!pod || typeof pod !== 'object') return '';
+  return firstRunpodText(pod?.dataCenterId, pod?.machine?.dataCenterId, pod?.networkVolume?.dataCenterId);
+};
 
 const normalizeRunpodPort = (port = {}) => {
   if (!port || typeof port !== 'object') return null;
@@ -229,17 +477,165 @@ const normalizeRunpodPort = (port = {}) => {
   };
 };
 
+const parseRunpodPortSpec = (value = '') => {
+  const raw = String(value || '').trim();
+  if (!raw) return { privatePort: 0, type: '' };
+  const [portPart, typePart] = raw.split('/');
+  const privatePort = Number(portPart || 0);
+  return {
+    privatePort: Number.isFinite(privatePort) ? privatePort : 0,
+    type: String(typePart || '').trim().toLowerCase()
+  };
+};
+
+const buildRunpodPortsSpec = ({ comfyPort = 8188, sourcePorts = [] } = {}) => {
+  const defaultComfyPort = Math.max(1, Number(comfyPort || 8188) || 8188);
+  const defaults = [`${defaultComfyPort}/http`, '8888/http', '22/tcp'];
+  const candidates = [...(Array.isArray(sourcePorts) ? sourcePorts : []), ...defaults];
+  const normalized = [];
+  const seen = new Set();
+  for (const raw of candidates) {
+    const spec = String(raw || '').trim().toLowerCase();
+    if (!spec) continue;
+    const parsed = parseRunpodPortSpec(spec);
+    const privatePort = Number(parsed.privatePort || 0) || 0;
+    const type = String(parsed.type || '').trim() || (privatePort === 22 ? 'tcp' : 'http');
+    if (!privatePort) continue;
+    const clean = `${privatePort}/${type}`;
+    if (seen.has(clean)) continue;
+    seen.add(clean);
+    normalized.push(clean);
+  }
+  if (!normalized.find((entry) => entry.startsWith(`${defaultComfyPort}/`))) {
+    normalized.unshift(`${defaultComfyPort}/http`);
+  }
+  if (!normalized.find((entry) => entry.startsWith('22/'))) normalized.push('22/tcp');
+  return normalized.join(',');
+};
+
+const runpodPortsSpecToArray = (portsSpec = '') => {
+  const raw = Array.isArray(portsSpec) ? portsSpec : String(portsSpec || '').split(',');
+  const normalized = [];
+  const seen = new Set();
+  for (const entry of raw) {
+    const spec = String(entry || '').trim().toLowerCase();
+    if (!spec) continue;
+    const parsed = parseRunpodPortSpec(spec);
+    const privatePort = Number(parsed.privatePort || 0) || 0;
+    if (!privatePort) continue;
+    const type = String(parsed.type || '').trim() || (privatePort === 22 ? 'tcp' : 'http');
+    const clean = `${privatePort}/${type}`;
+    if (seen.has(clean)) continue;
+    seen.add(clean);
+    normalized.push(clean);
+  }
+  return normalized;
+};
+
+const normalizeRunpodEnvObject = (value = null) => {
+  if (!value) return {};
+  if (Array.isArray(value)) {
+    return value.reduce((acc, entry) => {
+      const key = String(entry?.key || entry?.name || '').trim();
+      if (!key) return acc;
+      acc[key] = String(entry?.value ?? '');
+      return acc;
+    }, {});
+  }
+  if (typeof value === 'object') {
+    return Object.entries(value).reduce((acc, [key, val]) => {
+      const cleanKey = String(key || '').trim();
+      if (!cleanKey) return acc;
+      acc[cleanKey] = String(val ?? '');
+      return acc;
+    }, {});
+  }
+  return {};
+};
+
+const deriveRuntimePortsFromRestPod = (pod = {}) => {
+  if (!pod || typeof pod !== 'object') return [];
+  const publicIp = String(pod.publicIp || pod.ip || '').trim();
+  const exposed = Array.isArray(pod.ports) ? pod.ports : [];
+  const portMappings = pod.portMappings && typeof pod.portMappings === 'object' ? pod.portMappings : {};
+  const typeByPrivatePort = new Map();
+  exposed.forEach((spec) => {
+    const parsed = parseRunpodPortSpec(spec);
+    if (parsed.privatePort > 0) {
+      typeByPrivatePort.set(parsed.privatePort, parsed.type || '');
+    }
+  });
+  const entries = [];
+  Object.entries(portMappings).forEach(([internal, external]) => {
+    const parsed = parseRunpodPortSpec(internal);
+    const privatePort = Number(parsed.privatePort || 0) || 0;
+    const publicPort = Number(external || 0) || 0;
+    if (!privatePort && !publicPort) return;
+    entries.push(
+      normalizeRunpodPort({
+        ip: publicIp,
+        isIpPublic: !!publicIp,
+        privatePort,
+        publicPort,
+        type: parsed.type || typeByPrivatePort.get(privatePort) || ''
+      })
+    );
+  });
+  if (!entries.length) {
+    typeByPrivatePort.forEach((type, privatePort) => {
+      entries.push(
+        normalizeRunpodPort({
+          ip: publicIp,
+          isIpPublic: !!publicIp,
+          privatePort,
+          publicPort: 0,
+          type: type || ''
+        })
+      );
+    });
+  }
+  const seen = new Set();
+  return entries.filter((entry) => {
+    if (!entry) return false;
+    const key = `${entry.privatePort}:${entry.publicPort}:${entry.ip}:${entry.type}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+};
+
 const normalizeRunpodPod = (pod = {}) => {
   if (!pod || typeof pod !== 'object') return null;
   const id = String(pod.id || '').trim();
   if (!id) return null;
   const runtime = pod.runtime && typeof pod.runtime === 'object' ? pod.runtime : {};
-  const ports = Array.isArray(runtime.ports) ? runtime.ports.map(normalizeRunpodPort).filter(Boolean) : [];
+  let ports = Array.isArray(runtime.ports) ? runtime.ports.map(normalizeRunpodPort).filter(Boolean) : [];
+  if (!ports.length) {
+    ports = deriveRuntimePortsFromRestPod(pod);
+  }
   return {
     id,
+    machineId: String(pod.machineId || '').trim(),
+    podHostId: String(pod.podHostId || '').trim(),
     name: String(pod.name || '').trim() || id,
     desiredStatus: String(pod.desiredStatus || pod.status || '').trim(),
-    imageName: String(pod.imageName || '').trim(),
+    createdAt: String(pod.createdAt || '').trim(),
+    updatedAt: String(pod.updatedAt || '').trim(),
+    lastStatusChange: String(pod.lastStatusChange || '').trim(),
+    templateId: resolveRunpodTemplateId(pod),
+    networkVolumeId: resolveRunpodNetworkVolumeId(pod),
+    gpuTypeId: resolveRunpodGpuTypeId(pod),
+    dataCenterId: resolveRunpodDataCenterId(pod),
+    cloudType: String(
+      pod?.cloudType ||
+        pod?.cloud?.type ||
+        (pod?.machine?.secureCloud === true ? 'SECURE' : pod?.machine?.secureCloud === false ? 'COMMUNITY' : '')
+    ).trim().toUpperCase(),
+    minRAMPerGPU: Number(pod?.minRAMPerGPU || pod?.minMemoryInGb || 0) || 0,
+    minVCPUPerGPU: Number(pod?.minVCPUPerGPU || pod?.minVcpuCount || 0) || 0,
+    costPerHr: Number(pod?.costPerHr || 0) || 0,
+    adjustedCostPerHr: Number(pod?.adjustedCostPerHr || 0) || 0,
+    imageName: String(pod.imageName || pod.image || '').trim(),
     machine: pod.machine && typeof pod.machine === 'object' ? pod.machine : {},
     runtime: {
       uptimeInSeconds: Number(runtime.uptimeInSeconds || 0) || 0,
@@ -262,39 +658,98 @@ const runpodGraphqlRequest = async (apiKey = '', query = '', variables = {}) => 
   const queryText = String(query || '').trim();
   if (!queryText) throw new Error('RunPod query is empty.');
   const body = JSON.stringify({ query: queryText, variables: variables && typeof variables === 'object' ? variables : {} });
+  const attempt = async ({ useQueryParam = false } = {}) => {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 20_000);
+    try {
+      const url = useQueryParam ? `${RUNPOD_GRAPHQL_URL}?api_key=${encodeURIComponent(key)}` : RUNPOD_GRAPHQL_URL;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${key}`,
+          'Api-Key': key
+        },
+        body,
+        signal: controller.signal
+      });
+      const text = await res.text();
+      let payload = {};
+      try {
+        payload = text ? JSON.parse(text) : {};
+      } catch (_err) {
+        throw new Error(`RunPod returned invalid JSON (HTTP ${res.status}).`);
+      }
+      if (!res.ok) {
+        const errMsg =
+          String(payload?.errors?.[0]?.message || payload?.message || `RunPod API returned HTTP ${res.status}.`).trim() ||
+          `RunPod API returned HTTP ${res.status}.`;
+        const error = new Error(errMsg);
+        error.statusCode = Number(res.status || 0) || 0;
+        throw error;
+      }
+      if (Array.isArray(payload?.errors) && payload.errors.length) {
+        throw new Error(String(payload.errors[0]?.message || 'RunPod GraphQL error.').trim() || 'RunPod GraphQL error.');
+      }
+      return payload?.data && typeof payload.data === 'object' ? payload.data : {};
+    } finally {
+      clearTimeout(timeout);
+    }
+  };
+  try {
+    return await attempt({ useQueryParam: false });
+  } catch (err) {
+    if (err?.name === 'AbortError') throw new Error('RunPod request timed out.');
+    const statusCode = Number(err?.statusCode || 0) || 0;
+    if (statusCode === 401 || statusCode === 403) {
+      try {
+        return await attempt({ useQueryParam: true });
+      } catch (retryErr) {
+        const masked = maskRunpodKey(key);
+        const base = String(retryErr?.message || err?.message || 'RunPod authentication failed.').trim() || 'RunPod authentication failed.';
+        throw new Error(`${base} (key ${masked.preview}, len ${masked.length})`);
+      }
+    }
+    throw err;
+  }
+};
+
+const runpodRestRequest = async (apiKey = '', pathName = '', { method = 'GET', body = undefined } = {}) => {
+  const key = sanitizeRunpodApiKey(apiKey);
+  if (!key) throw new Error('RunPod API key is required.');
+  const pathText = String(pathName || '').trim();
+  if (!pathText) throw new Error('RunPod REST path is empty.');
+  const url = `${RUNPOD_REST_BASE_URL}${pathText.startsWith('/') ? pathText : `/${pathText}`}`;
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 20_000);
   try {
-    const res = await fetch(RUNPOD_GRAPHQL_URL, {
-      method: 'POST',
+    const res = await fetch(url, {
+      method: String(method || 'GET').trim().toUpperCase(),
       headers: {
         Accept: 'application/json',
-        'Content-Type': 'application/json',
         Authorization: `Bearer ${key}`,
-        'Api-Key': key
+        ...(body ? { 'Content-Type': 'application/json' } : {})
       },
-      body,
+      body: body ? JSON.stringify(body) : undefined,
       signal: controller.signal
     });
     const text = await res.text();
-    let payload = {};
+    let parsed = {};
     try {
-      payload = text ? JSON.parse(text) : {};
+      parsed = text ? JSON.parse(text) : {};
     } catch (_err) {
-      throw new Error(`RunPod returned invalid JSON (HTTP ${res.status}).`);
+      throw new Error(`RunPod REST returned invalid JSON (HTTP ${res.status}).`);
     }
     if (!res.ok) {
-      const errMsg =
-        String(payload?.errors?.[0]?.message || payload?.message || `RunPod API returned HTTP ${res.status}.`).trim() ||
-        `RunPod API returned HTTP ${res.status}.`;
-      throw new Error(errMsg);
+      const msg =
+        String(parsed?.message || parsed?.error || parsed?.errors?.[0]?.message || `RunPod REST returned HTTP ${res.status}.`).trim() ||
+        `RunPod REST returned HTTP ${res.status}.`;
+      throw new Error(msg);
     }
-    if (Array.isArray(payload?.errors) && payload.errors.length) {
-      throw new Error(String(payload.errors[0]?.message || 'RunPod GraphQL error.').trim() || 'RunPod GraphQL error.');
-    }
-    return payload?.data && typeof payload.data === 'object' ? payload.data : {};
+    return parsed;
   } catch (err) {
-    if (err?.name === 'AbortError') throw new Error('RunPod request timed out.');
+    if (err?.name === 'AbortError') throw new Error('RunPod REST request timed out.');
     throw err;
   } finally {
     clearTimeout(timeout);
@@ -308,6 +763,13 @@ query ContentStudioPods {
       id
       name
       desiredStatus
+      createdAt
+      updatedAt
+      lastStatusChange
+      templateId
+      networkVolumeId
+      gpuTypeId
+      dataCenterId
       imageName
       runtime {
         uptimeInSeconds
@@ -321,6 +783,7 @@ query ContentStudioPods {
       }
       machine {
         gpuDisplayName
+        podHostId
       }
     }
   }
@@ -334,7 +797,23 @@ query ContentStudioPodsFallback {
       id
       name
       desiredStatus
+      createdAt
+      updatedAt
+      lastStatusChange
+      templateId
+      networkVolumeId
+      gpuTypeId
+      dataCenterId
     }
+  }
+}
+`;
+
+const RUNPOD_ACCOUNT_QUERY = `
+query ContentStudioRunpodAccount {
+  myself {
+    id
+    clientBalance
   }
 }
 `;
@@ -342,6 +821,80 @@ query ContentStudioPodsFallback {
 const RUNPOD_GET_POD_QUERY = `
 query ContentStudioPodById($podId: String!) {
   pod(input: { podId: $podId }) {
+    id
+    name
+    desiredStatus
+    createdAt
+    updatedAt
+    lastStatusChange
+    templateId
+    networkVolumeId
+    gpuTypeId
+    dataCenterId
+    imageName
+    runtime {
+      uptimeInSeconds
+      ports {
+        ip
+        isIpPublic
+        privatePort
+        publicPort
+        type
+      }
+    }
+    machine {
+      gpuDisplayName
+      podHostId
+    }
+  }
+}
+`;
+
+const RUNPOD_LIST_GPU_TYPES_QUERY = `
+query ContentStudioGpuTypes($dataCenterId: String) {
+  gpuTypes {
+    id
+    displayName
+    memoryInGb
+    secureCloud
+    communityCloud
+    secureLowestPrice: lowestPrice(input: { gpuCount: 1, secureCloud: true }) {
+      stockStatus
+      uninterruptablePrice
+      availableGpuCounts
+    }
+    communityLowestPrice: lowestPrice(input: { gpuCount: 1, secureCloud: false }) {
+      stockStatus
+      uninterruptablePrice
+      availableGpuCounts
+    }
+    anyLowestPrice: lowestPrice(input: { gpuCount: 1 }) {
+      stockStatus
+      uninterruptablePrice
+      availableGpuCounts
+    }
+    scopedLowestPrice: lowestPrice(input: { gpuCount: 1, dataCenterId: $dataCenterId }) {
+      stockStatus
+      uninterruptablePrice
+      availableGpuCounts
+    }
+    secureScopedLowestPrice: lowestPrice(input: { gpuCount: 1, dataCenterId: $dataCenterId, secureCloud: true }) {
+      stockStatus
+      uninterruptablePrice
+      availableGpuCounts
+    }
+    communityScopedLowestPrice: lowestPrice(input: { gpuCount: 1, dataCenterId: $dataCenterId, secureCloud: false }) {
+      stockStatus
+      uninterruptablePrice
+      availableGpuCounts
+    }
+  }
+}
+`;
+
+const RUNPOD_CREATE_POD_MUTATION = `
+mutation ContentStudioCreatePod($input: PodFindAndDeployOnDemandInput!) {
+  podFindAndDeployOnDemand(input: $input) {
     id
     name
     desiredStatus
@@ -358,10 +911,607 @@ query ContentStudioPodById($podId: String!) {
     }
     machine {
       gpuDisplayName
+      podHostId
     }
   }
 }
 `;
+
+const RUNPOD_START_POD_MUTATION = `
+mutation ContentStudioStartPod($podId: String!, $gpuCount: Int) {
+  podResume(input: { podId: $podId, gpuCount: $gpuCount }) {
+    id
+    name
+    desiredStatus
+    imageName
+    runtime {
+      uptimeInSeconds
+      ports {
+        ip
+        isIpPublic
+        privatePort
+        publicPort
+        type
+      }
+    }
+    machine {
+      gpuDisplayName
+      podHostId
+    }
+  }
+}
+`;
+
+const RUNPOD_STOP_POD_MUTATION = `
+mutation ContentStudioStopPod($podId: String!) {
+  podStop(input: { podId: $podId }) {
+    id
+    name
+    desiredStatus
+    imageName
+    runtime {
+      uptimeInSeconds
+      ports {
+        ip
+        isIpPublic
+        privatePort
+        publicPort
+        type
+      }
+    }
+    machine {
+      gpuDisplayName
+      podHostId
+    }
+  }
+}
+`;
+
+const RUNPOD_MIGRATE_POD_MUTATION = `
+mutation ContentStudioMigratePod($input: MigratePodInput!) {
+  migratePod(input: $input) {
+    id
+    sourcePodId
+    targetPodId
+    migrationType
+    sourceMount
+    status
+    createdAt
+    updatedAt
+  }
+}
+`;
+
+const RUNPOD_POD_MIGRATION_STATUS_QUERY = `
+query ContentStudioPodMigrationStatus($migrationId: String!) {
+  podMigrationById(migrationId: $migrationId) {
+    id
+    status
+    progress
+    message
+    migrationType
+    sourcePodId
+    targetPodId
+    sourceMachineId
+    targetMachineId
+    sourceMount
+    createdAt
+    updatedAt
+  }
+}
+`;
+
+const RUNPOD_UNLOCK_POD_MUTATION = `
+mutation ContentStudioPodUnlock($input: PodLockInput!) {
+  podUnlock(input: $input) {
+    id
+    locked
+  }
+}
+`;
+
+const expandHomePath = (value = '') => {
+  const raw = String(value || '').trim();
+  if (!raw) return '';
+  if (raw === '~') return os.homedir();
+  if (raw.startsWith('~/') || raw.startsWith('~\\')) {
+    return path.join(os.homedir(), raw.slice(2));
+  }
+  return raw;
+};
+
+const quoteShellArg = (value = '') => `'${String(value || '').replace(/'/g, `'\\''`)}'`;
+const sanitizeSshOutput = (value = '', maxLen = 900) => {
+  const text = String(value || '');
+  if (!text) return '';
+  const cleaned = text
+    .split(/\r?\n/)
+    .map((line) => String(line || '').trim())
+    .filter((line) => line && !/^Warning:\s+Permanently added\b/i.test(line))
+    .join(' | ');
+  if (!cleaned) return '';
+  if (cleaned.length <= maxLen) return cleaned;
+  return `${cleaned.slice(0, Math.max(120, maxLen - 3))}...`;
+};
+
+const buildSshFailureMessage = ({ code = null, stdout = '', stderr = '', fallback = 'SSH command failed.' } = {}) => {
+  const cleanStderr = sanitizeSshOutput(stderr);
+  const cleanStdout = sanitizeSshOutput(stdout);
+  const codePart = Number.isFinite(Number(code)) ? `SSH exited with ${Number(code)}.` : 'SSH command failed.';
+  const detailParts = [];
+  if (cleanStderr) detailParts.push(`stderr: ${cleanStderr}`);
+  if (cleanStdout) detailParts.push(`stdout: ${cleanStdout}`);
+  if (!detailParts.length) return String(fallback || codePart).trim() || codePart;
+  return `${codePart} ${detailParts.join(' ')}`.trim();
+};
+
+const isSshEndpointNotReadyError = (message = '') =>
+  /connection refused|operation timed out|timed out|connection reset|no route to host|network is unreachable|connection closed/i.test(
+    String(message || '')
+  );
+
+const COMFY_CHECK_IDS = ['pod_state', 'ssh_endpoint', 'ssh_auth', 'workspace_paths', 'runtime_diagnostics', 'launch_handoff'];
+
+const createDefaultComfyChecks = () => ({
+  pod_state: { status: 'idle', message: '' },
+  ssh_endpoint: { status: 'idle', message: '' },
+  ssh_auth: { status: 'idle', message: '' },
+  workspace_paths: { status: 'idle', message: '' },
+  runtime_diagnostics: { status: 'idle', message: '' },
+  launch_handoff: { status: 'idle', message: '' }
+});
+
+const normalizeComfyChecks = (value = null) => {
+  const raw = value && typeof value === 'object' ? value : {};
+  const base = createDefaultComfyChecks();
+  COMFY_CHECK_IDS.forEach((id) => {
+    const entry = raw[id] && typeof raw[id] === 'object' ? raw[id] : {};
+    base[id] = {
+      status: String(entry?.status || 'idle').trim() || 'idle',
+      message: String(entry?.message || '').trim()
+    };
+  });
+  return base;
+};
+
+const withComfyCheck = (checks = null, stepId = '', status = 'idle', message = '') => {
+  const id = String(stepId || '').trim();
+  const next = normalizeComfyChecks(checks);
+  if (!COMFY_CHECK_IDS.includes(id)) return next;
+  next[id] = {
+    status: String(status || 'idle').trim() || 'idle',
+    message: String(message || '').trim()
+  };
+  return next;
+};
+
+const loadRunpodComfyState = () => {
+  try {
+    if (!fs.existsSync(RUNPOD_COMFY_STATE_FILE)) {
+      return {
+        podId: '',
+        proxyUrl: '',
+        templateId: '',
+        networkVolumeId: '',
+        gpuTypeId: '',
+        dataCenterId: '',
+        podStatus: 'idle',
+        statusDetail: '',
+        lastError: '',
+        lastStartedTime: 0,
+        migrationReport: null,
+        remoteTerminalIo: [],
+        comfyChecks: createDefaultComfyChecks()
+      };
+    }
+    const raw = fs.readFileSync(RUNPOD_COMFY_STATE_FILE, 'utf8');
+    const parsed = JSON.parse(raw);
+    return {
+      podId: String(parsed?.podId || '').trim(),
+      proxyUrl: String(parsed?.proxyUrl || '').trim(),
+      templateId: String(parsed?.templateId || '').trim(),
+      networkVolumeId: String(parsed?.networkVolumeId || '').trim(),
+      gpuTypeId: String(parsed?.gpuTypeId || '').trim(),
+      dataCenterId: String(parsed?.dataCenterId || '').trim(),
+      podStatus: String(parsed?.podStatus || 'idle').trim() || 'idle',
+      statusDetail: String(parsed?.statusDetail || '').trim(),
+      lastError: String(parsed?.lastError || '').trim(),
+      lastStartedTime: Number(parsed?.lastStartedTime || 0) || 0,
+      migrationReport: parsed?.migrationReport && typeof parsed.migrationReport === 'object' ? parsed.migrationReport : null,
+      remoteTerminalIo: Array.isArray(parsed?.remoteTerminalIo) ? parsed.remoteTerminalIo.filter((entry) => entry && typeof entry === 'object').slice(-80) : [],
+      comfyChecks: normalizeComfyChecks(parsed?.comfyChecks)
+    };
+  } catch (_err) {
+    return {
+      podId: '',
+      proxyUrl: '',
+      templateId: '',
+      networkVolumeId: '',
+      gpuTypeId: '',
+      dataCenterId: '',
+      podStatus: 'idle',
+      statusDetail: '',
+      lastError: '',
+      lastStartedTime: 0,
+      migrationReport: null,
+      remoteTerminalIo: [],
+      comfyChecks: createDefaultComfyChecks()
+    };
+  }
+};
+
+const saveRunpodComfyState = (patch = {}) => {
+  const prev = loadRunpodComfyState();
+  const next = {
+    podId: String(patch?.podId ?? (prev.podId || '')).trim(),
+    proxyUrl: String(patch?.proxyUrl ?? (prev.proxyUrl || '')).trim(),
+    templateId: String(patch?.templateId ?? (prev.templateId || '')).trim(),
+    networkVolumeId: String(patch?.networkVolumeId ?? (prev.networkVolumeId || '')).trim(),
+    gpuTypeId: String(patch?.gpuTypeId ?? (prev.gpuTypeId || '')).trim(),
+    dataCenterId: String(patch?.dataCenterId ?? (prev.dataCenterId || '')).trim(),
+    podStatus: String(patch?.podStatus ?? (prev.podStatus || 'idle')).trim() || 'idle',
+    statusDetail: String(patch?.statusDetail ?? (prev.statusDetail || '')).trim(),
+    lastError: String(patch?.lastError ?? (prev.lastError || '')).trim(),
+    lastStartedTime: Number(patch?.lastStartedTime ?? (prev.lastStartedTime || 0)) || 0,
+    migrationReport:
+      patch && Object.prototype.hasOwnProperty.call(patch, 'migrationReport')
+        ? patch?.migrationReport && typeof patch.migrationReport === 'object'
+          ? patch.migrationReport
+          : null
+        : prev.migrationReport && typeof prev.migrationReport === 'object'
+        ? prev.migrationReport
+        : null,
+    remoteTerminalIo:
+      patch && Object.prototype.hasOwnProperty.call(patch, 'remoteTerminalIo')
+        ? Array.isArray(patch?.remoteTerminalIo)
+          ? patch.remoteTerminalIo
+              .map((entry) => (entry && typeof entry === 'object' ? entry : null))
+              .filter(Boolean)
+              .slice(-80)
+          : []
+        : Array.isArray(prev.remoteTerminalIo)
+        ? prev.remoteTerminalIo.slice(-80)
+        : [],
+    comfyChecks: normalizeComfyChecks(patch?.comfyChecks ?? prev.comfyChecks),
+    updatedAt: Date.now()
+  };
+  try {
+    fs.writeFileSync(RUNPOD_COMFY_STATE_FILE, JSON.stringify(next, null, 2), 'utf8');
+  } catch (_err) {}
+  return next;
+};
+
+const pushRunpodTerminalIo = (entry = {}) => {
+  const prev = loadRunpodComfyState();
+  const list = Array.isArray(prev.remoteTerminalIo) ? prev.remoteTerminalIo.slice(-79) : [];
+  const nextEntry = {
+    at: Date.now(),
+    type: String(entry?.type || 'info').trim() || 'info',
+    mode: String(entry?.mode || '').trim(),
+    endpoint: String(entry?.endpoint || '').trim(),
+    command: String(entry?.command || '').trim(),
+    result: String(entry?.result || '').trim(),
+    code: Number(entry?.code || 0) || 0,
+    stdout: sanitizeSshOutput(String(entry?.stdout || ''), 800),
+    stderr: sanitizeSshOutput(String(entry?.stderr || ''), 800)
+  };
+  list.push(nextEntry);
+  saveRunpodComfyState({ remoteTerminalIo: list });
+  return list;
+};
+
+const isRunpodPodRunning = (pod = null) => /run|active|ready/i.test(String(pod?.desiredStatus || '').trim());
+const buildComfyProxyUrl = (podId = '', port = 8188) => {
+  const cleanId = String(podId || '').trim();
+  const cleanPort = Math.max(1, Number(port || 8188) || 8188);
+  if (!cleanId) return '';
+  return `https://${cleanId}-${cleanPort}.proxy.runpod.net`;
+};
+
+const isLocalPortAvailable = async (port = 8188, host = '127.0.0.1') =>
+  await new Promise((resolve) => {
+    const server = net.createServer();
+    const done = (ok) => {
+      try {
+        server.close();
+      } catch (_err) {}
+      resolve(!!ok);
+    };
+    server.once('error', () => done(false));
+    server.listen(Number(port || 0), host, () => done(true));
+  });
+
+const stopComfyTunnel = async () => {
+  if (!activeComfyTunnel?.child) {
+    activeComfyTunnel = null;
+    return;
+  }
+  const child = activeComfyTunnel.child;
+  await new Promise((resolve) => {
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      resolve();
+    };
+    child.once('close', finish);
+    try {
+      child.kill('SIGTERM');
+    } catch (_err) {
+      finish();
+      return;
+    }
+    setTimeout(() => {
+      try {
+        if (!child.killed) child.kill('SIGKILL');
+      } catch (_err) {}
+      finish();
+    }, 2500);
+  });
+  activeComfyTunnel = null;
+};
+
+const ensureComfyTunnel = async ({ pod = null, sshKeyPath = '', comfyPort = 8188 } = {}) => {
+  const keyPath = path.resolve(expandHomePath(String(sshKeyPath || '').trim() || '~/.ssh/id_ed25519'));
+  if (!fs.existsSync(keyPath)) throw new Error(`SSH key not found: ${keyPath}`);
+  const podId = String(pod?.id || '').trim();
+  if (!podId) throw new Error('Pod ID is required to open ComfyUI tunnel.');
+  const users = getRunpodProxySshUsers(pod);
+  if (!users.length) throw new Error('Pod proxy SSH user is unavailable.');
+  const proxyUser = String(users[0] || '').trim();
+  if (!proxyUser) throw new Error('Pod proxy SSH user is unavailable.');
+  const localPortCandidates = [Number(comfyPort || 8188) || 8188, 18188, 28188].filter((p, i, arr) => p > 0 && arr.indexOf(p) === i);
+
+  if (
+    activeComfyTunnel &&
+    activeComfyTunnel.podId === podId &&
+    activeComfyTunnel.proxyUser === proxyUser &&
+    activeComfyTunnel.comfyPort === Number(comfyPort || 8188) &&
+    activeComfyTunnel.child &&
+    !activeComfyTunnel.child.killed
+  ) {
+    const isOpen = await runpodProbeUrl(`http://127.0.0.1:${activeComfyTunnel.localPort}`, { timeoutMs: 3000 });
+    if (isOpen.success || Number(isOpen.status || 0) > 0) {
+      return { localUrl: `http://127.0.0.1:${activeComfyTunnel.localPort}`, localPort: activeComfyTunnel.localPort, proxyUser };
+    }
+  }
+
+  await stopComfyTunnel();
+  let lastError = '';
+  for (const localPort of localPortCandidates) {
+    const available = await isLocalPortAvailable(localPort);
+    if (!available) continue;
+    const args = [
+      '-N',
+      '-o',
+      'BatchMode=yes',
+      '-o',
+      'ExitOnForwardFailure=yes',
+      '-o',
+      'StrictHostKeyChecking=no',
+      '-o',
+      'UserKnownHostsFile=/dev/null',
+      '-o',
+      'ServerAliveInterval=30',
+      '-i',
+      keyPath,
+      '-L',
+      `${localPort}:127.0.0.1:${Number(comfyPort || 8188) || 8188}`,
+      `${proxyUser}@ssh.runpod.io`
+    ];
+    const child = spawn('ssh', args, { stdio: ['ignore', 'pipe', 'pipe'] });
+    let stderr = '';
+    child.stderr.on('data', (chunk) => {
+      stderr += chunk.toString();
+    });
+    child.stdout.on('data', () => {});
+    const ready = await new Promise((resolve) => {
+      let settled = false;
+      const finish = (ok) => {
+        if (settled) return;
+        settled = true;
+        resolve(!!ok);
+      };
+      child.once('error', () => finish(false));
+      child.once('close', () => finish(false));
+      setTimeout(async () => {
+        const probe = await runpodProbeUrl(`http://127.0.0.1:${localPort}`, { timeoutMs: 3000 });
+        finish(probe.success || Number(probe.status || 0) > 0);
+      }, 1200);
+    });
+    if (ready) {
+      activeComfyTunnel = {
+        child,
+        podId,
+        proxyUser,
+        localPort,
+        comfyPort: Number(comfyPort || 8188) || 8188,
+        startedAt: Date.now()
+      };
+      child.on('close', () => {
+        if (activeComfyTunnel?.child === child) activeComfyTunnel = null;
+      });
+      return { localUrl: `http://127.0.0.1:${localPort}`, localPort, proxyUser };
+    }
+    try {
+      child.kill('SIGTERM');
+    } catch (_err) {}
+    lastError = String(stderr || `Failed to bind local tunnel port ${localPort}.`).trim() || `Failed to bind local tunnel port ${localPort}.`;
+  }
+  throw new Error(`Could not establish local ComfyUI tunnel. ${lastError}`.trim());
+};
+const isRunpodCapacityError = (err = '') =>
+  /(gpu|capacity|available|no longer available|insufficient|zero gpu|migration|required|out of stock)/i.test(String(err || '').trim());
+
+const shouldUseRestFallbackMigration = () => String(process.env.RUNPOD_COMFY_ALLOW_RECREATE_MIGRATION || '').trim() === '1';
+
+const buildRunpodNativeMigrationMessage = (message = '') => {
+  const base = String(message || 'The selected pod cannot start because its GPU is unavailable.').trim();
+  return `${base} RunPod native pod migration could not complete automatically. Use RunPod's built-in pod migration from the dashboard, then run the migrated pod and click Auto Connect ComfyUI again.`;
+};
+
+const normalizeRunpodMigration = (migration = {}) => {
+  if (!migration || typeof migration !== 'object') return null;
+  const id = String(migration.id || '').trim();
+  if (!id) return null;
+  return {
+    id,
+    sourcePodId: String(migration.sourcePodId || '').trim(),
+    targetPodId: String(migration.targetPodId || '').trim(),
+    migrationType: String(migration.migrationType || '').trim(),
+    sourceMount: String(migration.sourceMount || '').trim(),
+    status: String(migration.status || '').trim().toUpperCase(),
+    progress: Number(migration.progress || 0) || 0,
+    message: String(migration.message || '').trim(),
+    sourceMachineId: String(migration.sourceMachineId || '').trim(),
+    targetMachineId: String(migration.targetMachineId || '').trim(),
+    createdAt: String(migration.createdAt || '').trim(),
+    updatedAt: String(migration.updatedAt || '').trim()
+  };
+};
+
+const isRunpodMigrationTerminalStatus = (status = '') => /^(COMPLETED|FAILED|CANCELLED|CANCELED)$/i.test(String(status || '').trim());
+
+const getRunpodMigrationStatus = async (apiKey = '', migrationId = '') => {
+  const id = String(migrationId || '').trim();
+  if (!id) throw new Error('RunPod migration ID is required.');
+  const data = await runpodGraphqlRequest(apiKey, RUNPOD_POD_MIGRATION_STATUS_QUERY, { migrationId: id });
+  const migration = normalizeRunpodMigration(data?.podMigrationById || null);
+  if (!migration) throw new Error(`RunPod did not return migration status for ${id}.`);
+  return migration;
+};
+
+const startRunpodNativePodMigration = async (apiKey = '', podId = '') => {
+  const sourcePodId = String(podId || '').trim();
+  if (!sourcePodId) throw new Error('Source pod ID is required for RunPod migration.');
+  const data = await runpodGraphqlRequest(apiKey, RUNPOD_MIGRATE_POD_MUTATION, { input: { podId: sourcePodId } });
+  const migration = normalizeRunpodMigration(data?.migratePod || null);
+  if (!migration) throw new Error('RunPod did not return a pod migration.');
+  return migration;
+};
+
+const waitForRunpodNativePodMigration = async ({
+  apiKey = '',
+  sourcePodId = '',
+  migration = null,
+  timeoutMs = 10 * 60_000,
+  onProgress = null
+} = {}) => {
+  let current = normalizeRunpodMigration(migration);
+  if (!current) current = await startRunpodNativePodMigration(apiKey, sourcePodId);
+  const startedAt = Date.now();
+  let lastStatusLine = '';
+  let lastHeartbeatAt = 0;
+  while (Date.now() - startedAt < Math.max(30_000, Number(timeoutMs || 10 * 60_000))) {
+    const status = String(current.status || '').trim().toUpperCase();
+    const progress = Number(current.progress || 0) || 0;
+    const targetPodId = String(current.targetPodId || '').trim();
+    const elapsedSec = Math.max(0, Math.round((Date.now() - startedAt) / 1000));
+    const detailParts = [
+      `RunPod native migration ${current.id}`,
+      status ? `status ${status}` : '',
+      progress ? `${Math.round(progress)}%` : '',
+      targetPodId ? `target ${targetPodId}` : '',
+      current.message ? current.message : ''
+    ].filter(Boolean);
+    const statusLine = detailParts.join(' • ');
+    if (statusLine && (statusLine !== lastStatusLine || Date.now() - lastHeartbeatAt >= 15_000)) {
+      if (typeof onProgress === 'function') onProgress({ ...current, statusLine });
+      lastStatusLine = statusLine;
+      lastHeartbeatAt = Date.now();
+    }
+
+    // RunPod migration can stay IN_PROGRESS while target pod is already usable.
+    // If the target pod is running, proceed to startup checks immediately.
+    if (targetPodId) {
+      const targetPod = await findPodSnapshotById(apiKey, targetPodId);
+      if (targetPod && isRunpodPodRunning(targetPod)) {
+        const probe8188 = await runpodProbeUrl(buildComfyProxyUrl(targetPodId, 8188), { timeoutMs: 3500 });
+        const probe8888 = await runpodProbeUrl(buildComfyProxyUrl(targetPodId, 8888), { timeoutMs: 3500 });
+        const earlyLine =
+          `RunPod target pod ${targetPodId} is RUNNING (${elapsedSec}s); proceeding before terminal migration status.` +
+          ` 8188=${Number(probe8188?.status || 0) || 'n/a'}, 8888=${Number(probe8888?.status || 0) || 'n/a'}.`;
+        if (typeof onProgress === 'function') {
+          onProgress({
+            ...current,
+            statusLine: earlyLine,
+            earlyReady: true,
+            probe8188: Number(probe8188?.status || 0) || 0,
+            probe8888: Number(probe8888?.status || 0) || 0
+          });
+        }
+        return { migration: current, pod: targetPod, earlyReady: true };
+      }
+    }
+    if (isRunpodMigrationTerminalStatus(status)) {
+      if (status !== 'COMPLETED') {
+        throw new Error(current.message || `RunPod migration ${current.id} ended with status ${status}.`);
+      }
+      let pod = null;
+      const podLookupStartedAt = Date.now();
+      while (!pod && Date.now() - podLookupStartedAt < 60_000) {
+        if (!targetPodId) break;
+        pod = await findPodSnapshotById(apiKey, targetPodId);
+        if (!pod) await new Promise((resolve) => setTimeout(resolve, 2500));
+      }
+      if (!pod) {
+        throw new Error(
+          targetPodId
+            ? `RunPod migration ${current.id} completed but target pod ${targetPodId} was not found yet.`
+            : `RunPod migration ${current.id} completed without a target pod ID.`
+        );
+      }
+      return { migration: current, pod };
+    }
+    await new Promise((resolve) => setTimeout(resolve, 5000));
+    current = await getRunpodMigrationStatus(apiKey, current.id);
+  }
+  throw new Error(`RunPod migration did not complete within ${Math.round(Math.max(30_000, Number(timeoutMs || 10 * 60_000)) / 1000)} seconds.`);
+};
+
+const migrateRunpodPodNatively = async ({ apiKey = '', sourcePodId = '', timeoutMs = 10 * 60_000, onProgress = null } = {}) => {
+  const cleanSourcePodId = String(sourcePodId || '').trim();
+  const migration = await startRunpodNativePodMigration(apiKey, cleanSourcePodId);
+  if (typeof onProgress === 'function') {
+    onProgress({ ...migration, statusLine: `RunPod native migration ${migration.id} started for ${cleanSourcePodId}.` });
+  }
+  try {
+    return await waitForRunpodNativePodMigration({
+      apiKey,
+      sourcePodId: cleanSourcePodId,
+      migration,
+      timeoutMs,
+      onProgress
+    });
+  } finally {
+    try {
+      await runpodGraphqlRequest(apiKey, RUNPOD_UNLOCK_POD_MUTATION, { input: { podId: cleanSourcePodId } });
+    } catch (_err) {}
+  }
+};
+
+const runpodProbeUrl = async (targetUrl = '', { timeoutMs = 12000 } = {}) => {
+  const url = sanitizeHttpUrl(targetUrl);
+  if (!url) return { success: false, ok: false, status: 0, error: 'Invalid URL.' };
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), Math.max(1000, Number(timeoutMs || 12000)));
+  try {
+    const res = await fetch(url, {
+      method: 'GET',
+      redirect: 'follow',
+      signal: controller.signal,
+      headers: { 'User-Agent': 'Content-Studio/1.0' }
+    });
+    try {
+      await res.body?.cancel();
+    } catch (_err) {}
+    return { success: true, ok: res.ok, status: Number(res.status || 0), finalUrl: String(res.url || url) };
+  } catch (err) {
+    return { success: false, ok: false, status: 0, error: String(err?.message || 'Probe failed.').trim() || 'Probe failed.' };
+  } finally {
+    clearTimeout(timeout);
+  }
+};
 
 const runAvatarForegroundExtraction = async ({
   inputPath = '',
@@ -912,6 +2062,13 @@ app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') {
     app.quit();
   }
+});
+
+app.on('before-quit', () => {
+  try {
+    activeComfyTunnel?.child?.kill('SIGTERM');
+  } catch (_err) {}
+  activeComfyTunnel = null;
 });
 
 ipcMain.on('app-close-response', (_event, payload = {}) => {
@@ -3963,6 +5120,29 @@ ipcMain.handle('disconnect-kie-logs-account', async () => {
   }
 });
 
+const getWebContentsById = (id = 0) => {
+  const targetId = Number(id || 0);
+  if (!Number.isFinite(targetId) || targetId <= 0) return null;
+  const win = BrowserWindow.getAllWindows().find((entry) => Number(entry?.webContents?.id || 0) === targetId);
+  if (!win || win.isDestroyed() || !win.webContents || win.webContents.isDestroyed()) return null;
+  return win.webContents;
+};
+
+const emitRunpodRemoteTaskEvent = (task = null, payload = {}) => {
+  if (!task || typeof task !== 'object') return;
+  const target = getWebContentsById(task.webContentsId);
+  if (!target) return;
+  try {
+    target.send('runpod-remote-task-event', {
+      taskId: String(task.id || '').trim(),
+      podId: String(task.podId || '').trim(),
+      label: String(task.label || '').trim(),
+      at: Date.now(),
+      ...payload
+    });
+  } catch (_err) {}
+};
+
 ipcMain.handle('runpod-list-pods', async (_event, payload = {}) => {
   const apiKey = sanitizeRunpodApiKey(payload?.apiKey || '');
   if (!apiKey) {
@@ -3979,12 +5159,112 @@ ipcMain.handle('runpod-list-pods', async (_event, payload = {}) => {
       errors.push(String(err?.message || 'Unknown RunPod error'));
     }
   }
+  try {
+    const restPayload = await runpodRestRequest(apiKey, '/pods?includeMachine=true&includeNetworkVolume=true');
+    const restList = Array.isArray(restPayload) ? restPayload : [];
+    const pods = restList.map((entry) => normalizeRunpodPod(entry)).filter(Boolean);
+    return { success: true, pods };
+  } catch (err) {
+    errors.push(String(err?.message || 'RunPod REST fallback failed'));
+  }
   return {
     success: false,
     error: errors[0] || 'Could not load RunPod pods.',
     debug: errors,
     pods: []
   };
+});
+
+ipcMain.handle('runpod-list-gpu-types', async (_event, payload = {}) => {
+  const apiKey = sanitizeRunpodApiKey(payload?.apiKey || '');
+  const dataCenterId = String(payload?.dataCenterId || '').trim();
+  if (!apiKey) return { success: false, error: 'RunPod API key is required.', gpuTypes: [] };
+  try {
+    const data = await runpodGraphqlRequest(apiKey, RUNPOD_LIST_GPU_TYPES_QUERY, { dataCenterId: dataCenterId || null });
+    const list = Array.isArray(data?.gpuTypes) ? data.gpuTypes : [];
+    const gpuTypes = list
+      .map((entry) => {
+        const id = String(entry?.id || '').trim();
+        if (!id) return null;
+        const displayName = String(entry?.displayName || '').trim() || id;
+        const memoryInGb = Number(entry?.memoryInGb || 0) || 0;
+        const secure = entry?.secureLowestPrice && typeof entry.secureLowestPrice === 'object' ? entry.secureLowestPrice : {};
+        const community = entry?.communityLowestPrice && typeof entry.communityLowestPrice === 'object' ? entry.communityLowestPrice : {};
+        const any = entry?.anyLowestPrice && typeof entry.anyLowestPrice === 'object' ? entry.anyLowestPrice : {};
+        const scoped = entry?.scopedLowestPrice && typeof entry.scopedLowestPrice === 'object' ? entry.scopedLowestPrice : {};
+        const secureScoped = entry?.secureScopedLowestPrice && typeof entry.secureScopedLowestPrice === 'object' ? entry.secureScopedLowestPrice : {};
+        const communityScoped =
+          entry?.communityScopedLowestPrice && typeof entry.communityScopedLowestPrice === 'object' ? entry.communityScopedLowestPrice : {};
+        const counts = (value = null) => (Array.isArray(value?.availableGpuCounts) ? value.availableGpuCounts.map((n) => Number(n || 0) || 0).filter((n) => n > 0) : []);
+        const securePrice = Number(secure?.uninterruptablePrice || 0) || 0;
+        const communityPrice = Number(community?.uninterruptablePrice || 0) || 0;
+        const anyPrice = Number(any?.uninterruptablePrice || 0) || 0;
+        const scopedPrice = Number(scoped?.uninterruptablePrice || 0) || 0;
+        const secureScopedPrice = Number(secureScoped?.uninterruptablePrice || 0) || 0;
+        const communityScopedPrice = Number(communityScoped?.uninterruptablePrice || 0) || 0;
+        return {
+          id,
+          displayName,
+          memoryInGb,
+          dataCenterId,
+          secureCloud: entry?.secureCloud === true,
+          communityCloud: entry?.communityCloud === true,
+          securePricePerHr: securePrice > 0 ? securePrice : 0,
+          communityPricePerHr: communityPrice > 0 ? communityPrice : 0,
+          anyPricePerHr: anyPrice > 0 ? anyPrice : 0,
+          scopedPricePerHr: scopedPrice > 0 ? scopedPrice : 0,
+          secureScopedPricePerHr: secureScopedPrice > 0 ? secureScopedPrice : 0,
+          communityScopedPricePerHr: communityScopedPrice > 0 ? communityScopedPrice : 0,
+          secureStockStatus: String(secure?.stockStatus || '').trim(),
+          communityStockStatus: String(community?.stockStatus || '').trim(),
+          anyStockStatus: String(any?.stockStatus || '').trim(),
+          scopedStockStatus: String(scoped?.stockStatus || '').trim(),
+          secureScopedStockStatus: String(secureScoped?.stockStatus || '').trim(),
+          communityScopedStockStatus: String(communityScoped?.stockStatus || '').trim(),
+          secureAvailableGpuCounts: counts(secure),
+          communityAvailableGpuCounts: counts(community),
+          anyAvailableGpuCounts: counts(any),
+          scopedAvailableGpuCounts: counts(scoped),
+          secureScopedAvailableGpuCounts: counts(secureScoped),
+          communityScopedAvailableGpuCounts: counts(communityScoped)
+        };
+      })
+      .filter(Boolean)
+      .sort((a, b) => String(a?.displayName || a?.id || '').localeCompare(String(b?.displayName || b?.id || '')));
+    return { success: true, gpuTypes, dataCenterId };
+  } catch (err) {
+    return {
+      success: false,
+      error: String(err?.message || 'Could not load RunPod GPU types.').trim() || 'Could not load RunPod GPU types.',
+      gpuTypes: []
+    };
+  }
+});
+
+ipcMain.handle('runpod-account-status', async (_event, payload = {}) => {
+  const apiKey = sanitizeRunpodApiKey(payload?.apiKey || '');
+  if (!apiKey) return { success: false, connected: false, error: 'RunPod API key is required.' };
+  try {
+    const data = await runpodGraphqlRequest(apiKey, RUNPOD_ACCOUNT_QUERY, {});
+    const myself = data?.myself && typeof data.myself === 'object' ? data.myself : {};
+    return {
+      success: true,
+      connected: true,
+      accountId: String(myself?.id || '').trim(),
+      balance: Number(myself?.clientBalance || 0) || 0
+    };
+  } catch (err) {
+    const raw = String(err?.message || 'RunPod account validation failed.').trim() || 'RunPod account validation failed.';
+    const hint401 = /401|unauthori|forbidden|invalid/i.test(raw)
+      ? ' Auth failed: ensure this is a RunPod API key (rpa_...), not prefixed with "Bearer ".'
+      : '';
+    const masked = maskRunpodKey(apiKey);
+    return {
+      success: false,
+      connected: false,
+      error: `${raw}${hint401} Key preview: ${masked.preview} (len ${masked.length}).`.trim()
+    };
+  }
 });
 
 ipcMain.handle('runpod-get-pod', async (_event, payload = {}) => {
@@ -4002,9 +5282,5958 @@ ipcMain.handle('runpod-get-pod', async (_event, payload = {}) => {
     const pods = extractRunpodPods(data);
     const match = pods.find((entry) => String(entry?.id || '').trim() === podId);
     if (match) return { success: true, pod: match };
+  } catch (_err) {}
+  try {
+    const restPod = await runpodRestRequest(apiKey, `/pods/${encodeURIComponent(podId)}?includeMachine=true&includeNetworkVolume=true`);
+    const pod = normalizeRunpodPod(restPod);
+    if (pod) return { success: true, pod };
     return { success: false, error: `Pod "${podId}" not found in your account.` };
   } catch (err) {
     return { success: false, error: String(err?.message || 'Could not load pod details.').trim() || 'Could not load pod details.' };
+  }
+});
+
+ipcMain.handle('runpod-create-pod', async (_event, payload = {}) => {
+  const apiKey = sanitizeRunpodApiKey(payload?.apiKey || '');
+  if (!apiKey) return { success: false, error: 'RunPod API key is required.' };
+  const name = String(payload?.name || '').trim() || `content-studio-lora-${Date.now()}`;
+  const gpuTypeId = String(payload?.gpuTypeId || '').trim() || 'NVIDIA GeForce RTX 4090';
+  const imageName = String(payload?.imageName || '').trim() || 'runpod/pytorch:2.1.0-py3.10-cuda11.8.0-devel-ubuntu22.04';
+  const ports = String(payload?.ports || '').trim() || '8675/http,22/tcp';
+  const cloudType = String(payload?.cloudType || '').trim().toUpperCase() || 'COMMUNITY';
+  const volumeInGb = Math.max(20, Number(payload?.volumeInGb || 80) || 80);
+  const containerDiskInGb = Math.max(20, Number(payload?.containerDiskInGb || 40) || 40);
+  const minVcpuCount = Math.max(2, Number(payload?.minVcpuCount || 2) || 2);
+  const minMemoryInGb = Math.max(8, Number(payload?.minMemoryInGb || 15) || 15);
+  const gpuCount = Math.max(1, Number(payload?.gpuCount || 1) || 1);
+  const volumeMountPath = String(payload?.volumeMountPath || '').trim() || '/workspace';
+  const dockerArgs = String(payload?.dockerArgs || '').trim();
+  const env = Array.isArray(payload?.env)
+    ? payload.env
+        .map((entry) => ({
+          key: String(entry?.key || '').trim(),
+          value: String(entry?.value || '')
+        }))
+        .filter((entry) => entry.key)
+    : [];
+  const input = {
+    cloudType,
+    gpuCount,
+    volumeInGb,
+    containerDiskInGb,
+    minVcpuCount,
+    minMemoryInGb,
+    gpuTypeId,
+    name,
+    imageName,
+    dockerArgs,
+    ports,
+    volumeMountPath,
+    env
+  };
+  try {
+    const data = await runpodGraphqlRequest(apiKey, RUNPOD_CREATE_POD_MUTATION, { input });
+    const pod = normalizeRunpodPod(data?.podFindAndDeployOnDemand || null);
+    if (!pod) return { success: false, error: 'RunPod did not return a pod.' };
+    return { success: true, pod };
+  } catch (err) {
+    return { success: false, error: String(err?.message || 'Could not create pod.').trim() || 'Could not create pod.' };
+  }
+});
+
+ipcMain.handle('runpod-start-pod', async (_event, payload = {}) => {
+  const apiKey = sanitizeRunpodApiKey(payload?.apiKey || '');
+  const podId = String(payload?.podId || '').trim();
+  if (!apiKey) return { success: false, error: 'RunPod API key is required.' };
+  if (!podId) return { success: false, error: 'Pod ID is required.' };
+  const gpuCount = Math.max(1, Number(payload?.gpuCount || 1) || 1);
+  try {
+    const data = await runpodGraphqlRequest(apiKey, RUNPOD_START_POD_MUTATION, { podId, gpuCount });
+    const pod = normalizeRunpodPod(data?.podResume || null);
+    if (!pod) return { success: false, error: 'RunPod did not return pod status.' };
+    return { success: true, pod };
+  } catch (err) {
+    const message = String(err?.message || 'Could not start pod.').trim() || 'Could not start pod.';
+    if (!isRunpodCapacityError(message)) {
+      return { success: false, error: message };
+    }
+    try {
+      const migrated = await migrateRunpodPodNatively({
+        apiKey,
+        sourcePodId: podId,
+        timeoutMs: 10 * 60_000
+      });
+      const migratedPod = normalizeRunpodPod(migrated?.pod || null);
+      if (!migratedPod) throw new Error('RunPod did not return a migrated pod.');
+      const state = loadRunpodComfyState();
+      if (!state.podId || String(state.podId || '').trim() === podId) {
+        saveRunpodComfyState({
+          podId: String(migratedPod.id || '').trim(),
+          proxyUrl: buildComfyProxyUrl(String(migratedPod.id || '').trim(), 8188),
+          templateId: String(migratedPod.templateId || '').trim(),
+          networkVolumeId: String(migratedPod.networkVolumeId || '').trim(),
+          gpuTypeId: String(migratedPod.gpuTypeId || '').trim(),
+          dataCenterId: String(migratedPod.dataCenterId || '').trim(),
+          podStatus: 'starting',
+          statusDetail: `RunPod native migration completed: ${podId} -> ${String(migratedPod.id || '').trim()}.`,
+          lastStartedTime: Date.now(),
+          lastError: ''
+        });
+      }
+      return {
+        success: true,
+        pod: migratedPod,
+        migrated: true,
+        nativeMigration: migrated?.migration || null,
+        migratedFromPodId: podId,
+        migratedToPodId: String(migratedPod?.id || '').trim()
+      };
+    } catch (migrateErr) {
+      if (shouldUseRestFallbackMigration()) {
+        try {
+          const migrated = await createMigratedPodFromSource({ apiKey, sourcePodId: podId, comfyPort: 8188 });
+          const migratedPod = normalizeRunpodPod(migrated?.pod || null);
+          if (!migratedPod) throw new Error('RunPod did not return a migrated pod.');
+          const state = loadRunpodComfyState();
+          if (!state.podId || String(state.podId || '').trim() === podId) {
+            saveRunpodComfyState({
+              podId: String(migratedPod.id || '').trim(),
+              proxyUrl: buildComfyProxyUrl(String(migratedPod.id || '').trim(), 8188),
+              templateId: String(migrated?.config?.templateId || migratedPod.templateId || '').trim(),
+              networkVolumeId: String(migrated?.config?.networkVolumeId || migratedPod.networkVolumeId || '').trim(),
+              gpuTypeId: String(migrated?.config?.gpuTypeId || migratedPod.gpuTypeId || '').trim(),
+              dataCenterId: String(migrated?.config?.dataCenterId || migratedPod.dataCenterId || '').trim(),
+              podStatus: 'starting',
+              statusDetail: `REST fallback migration completed: ${podId} -> ${String(migratedPod.id || '').trim()}.`,
+              lastStartedTime: Date.now(),
+              lastError: ''
+            });
+          }
+          return {
+            success: true,
+            pod: migratedPod,
+            migrated: true,
+            fallbackMigration: true,
+            migratedFromPodId: podId,
+            migratedToPodId: String(migratedPod?.id || '').trim()
+          };
+        } catch (fallbackErr) {
+          return {
+            success: false,
+            error: `${message} RunPod native migration failed: ${String(migrateErr?.message || '').trim()}. REST recreate fallback also failed: ${String(
+              fallbackErr?.message || 'unknown error'
+            ).trim()}`
+          };
+        }
+      }
+      const migrateMessage =
+        String(migrateErr?.message || buildRunpodNativeMigrationMessage(message)).trim() ||
+        'Automatic migration failed after GPU capacity error.';
+      return {
+        success: false,
+        error: buildRunpodNativeMigrationMessage(`${message} Automatic RunPod migration failed: ${migrateMessage}`)
+      };
+    }
+  }
+});
+
+ipcMain.handle('runpod-stop-pod', async (_event, payload = {}) => {
+  const apiKey = sanitizeRunpodApiKey(payload?.apiKey || '');
+  const podId = String(payload?.podId || '').trim();
+  if (!apiKey) return { success: false, error: 'RunPod API key is required.' };
+  if (!podId) return { success: false, error: 'Pod ID is required.' };
+  try {
+    const data = await runpodGraphqlRequest(apiKey, RUNPOD_STOP_POD_MUTATION, { podId });
+    const pod = normalizeRunpodPod(data?.podStop || null);
+    if (!pod) return { success: false, error: 'RunPod did not return pod status.' };
+    return { success: true, pod };
+  } catch (err) {
+    return { success: false, error: String(err?.message || 'Could not stop pod.').trim() || 'Could not stop pod.' };
+  }
+});
+
+const getRunpodComfyEnv = (payload = {}) => {
+  const incomingApiKey = sanitizeRunpodApiKey(payload?.apiKey || '');
+  const persisted = loadRunpodComfyState();
+  const sshKeyPath = String(payload?.sshKeyPath || '').trim() || String(process.env.RUNPOD_SSH_KEY_PATH || '').trim() || '~/.ssh/id_ed25519';
+  const cleanVramMode = (value = '') => {
+    const mode = String(value || '').trim().toLowerCase();
+    if (mode === 'high' || mode === 'highvram') return 'high';
+    if (mode === 'low' || mode === 'lowvram') return 'low';
+    return 'normal';
+  };
+  const env = {
+    apiKey: incomingApiKey || sanitizeRunpodApiKey(process.env.RUNPOD_API_KEY || ''),
+    podId: String(process.env.RUNPOD_POD_ID || '').trim(),
+    templateId: String(process.env.RUNPOD_TEMPLATE_ID || '').trim(),
+    networkVolumeId: String(process.env.RUNPOD_NETWORK_VOLUME_ID || '').trim(),
+    gpuTypeId: String(process.env.RUNPOD_GPU_TYPE_ID || '').trim(),
+    dataCenterId: String(process.env.RUNPOD_DATA_CENTER_ID || '').trim(),
+    comfyPort: Math.max(1, Number(process.env.COMFY_PORT || 8188) || 8188),
+    comfyVramMode: cleanVramMode(payload?.comfyVramMode || process.env.COMFY_VRAM_MODE || 'normal'),
+    forceRelaunch: !!payload?.forceRelaunch,
+    sshKeyPath
+  };
+  if (!env.podId) env.podId = String(persisted.podId || '').trim();
+  if (!env.templateId) env.templateId = String(persisted.templateId || '').trim();
+  if (!env.networkVolumeId) env.networkVolumeId = String(persisted.networkVolumeId || '').trim();
+  if (!env.gpuTypeId) env.gpuTypeId = String(persisted.gpuTypeId || '').trim();
+  if (!env.dataCenterId) env.dataCenterId = String(persisted.dataCenterId || '').trim();
+  return env;
+};
+
+const findPodSnapshotById = async (apiKey = '', podId = '') => {
+  const id = String(podId || '').trim();
+  if (!id) return null;
+  let graphqlPod = null;
+  try {
+    const data = await runpodGraphqlRequest(apiKey, RUNPOD_GET_POD_QUERY, { podId: id });
+    const pod = normalizeRunpodPod(data?.pod || null);
+    if (pod) graphqlPod = pod;
+  } catch (_err) {}
+
+  try {
+    const restPod = await runpodRestRequest(apiKey, `/pods/${encodeURIComponent(id)}?includeMachine=true&includeNetworkVolume=true`);
+    const restNormalized = normalizeRunpodPod(restPod);
+    if (restNormalized) return restNormalized;
+  } catch (_err) {}
+
+  if (graphqlPod) return graphqlPod;
+
+  try {
+    const data = await runpodGraphqlRequest(apiKey, RUNPOD_LIST_PODS_QUERY, {});
+    const pods = extractRunpodPods(data);
+    const match = pods.find((entry) => String(entry?.id || '').trim() === id) || null;
+    if (match) return match;
+  } catch (_err) {
+    return null;
+  }
+  return null;
+};
+
+const toEpochMs = (value = null) => {
+  if (value === null || value === undefined) return 0;
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    if (value > 1_000_000_000_000) return Math.floor(value);
+    if (value > 1_000_000_000) return Math.floor(value * 1000);
+    return Math.floor(value);
+  }
+  const text = String(value || '').trim();
+  if (!text) return 0;
+  const asNum = Number(text);
+  if (Number.isFinite(asNum) && asNum > 0) return toEpochMs(asNum);
+  const parsed = Date.parse(text);
+  return Number.isFinite(parsed) ? parsed : 0;
+};
+
+const pickMostRecentRunpodPod = (list = []) => {
+  const pods = Array.isArray(list) ? list : [];
+  if (!pods.length) return null;
+  const score = (pod = {}) => {
+    const candidates = [
+      pod?.updatedAt,
+      pod?.lastStatusChange,
+      pod?.desiredStatusUpdatedAt,
+      pod?.createdAt,
+      pod?.runtime?.lastStartedAt,
+      pod?.runtime?.uptimeInSeconds ? Date.now() - Number(pod.runtime.uptimeInSeconds) * 1000 : 0
+    ];
+    return Math.max(...candidates.map(toEpochMs), 0);
+  };
+  return [...pods].sort((a, b) => score(b) - score(a))[0] || pods[0];
+};
+
+const getMostRecentPodSnapshot = async (apiKey = '') => {
+  try {
+    const data = await runpodGraphqlRequest(apiKey, RUNPOD_LIST_PODS_QUERY, {});
+    const pods = extractRunpodPods(data);
+    const recent = pickMostRecentRunpodPod(pods);
+    if (recent) return recent;
+  } catch (_err) {}
+  try {
+    const restPods = await runpodRestRequest(apiKey, '/pods?includeMachine=true&includeNetworkVolume=true');
+    const list = Array.isArray(restPods) ? restPods : [];
+    const recent = pickMostRecentRunpodPod(list);
+    if (!recent) return null;
+    return normalizeRunpodPod(recent);
+  } catch (_err) {
+    return null;
+  }
+};
+
+const getMostRecentPodFromGraphql = async (apiKey = '') => {
+  const data = await runpodGraphqlRequest(apiKey, RUNPOD_LIST_PODS_QUERY, {});
+  const pods = extractRunpodPods(data);
+  return pickMostRecentRunpodPod(pods);
+};
+
+const pickMostRecentRunningRunpodPod = (list = []) => {
+  const pods = (Array.isArray(list) ? list : []).filter((pod) => isRunpodPodRunning(pod));
+  if (!pods.length) return null;
+  return pickMostRecentRunpodPod(pods);
+};
+
+const createComfyPod = async (env = {}) => {
+  const portsSpec = String(env.ports || '').trim() || buildRunpodPortsSpec({ comfyPort: env.comfyPort, sourcePorts: [] });
+  const sourceOverrides = env.sourceSpec && typeof env.sourceSpec === 'object' ? env.sourceSpec : {};
+  const input = {
+    name: String(sourceOverrides.name || '').trim() || `comfyui-${Date.now()}`,
+    cloudType: String(sourceOverrides.cloudType || '').trim().toUpperCase() || 'ALL',
+    gpuCount: Math.max(1, Number(sourceOverrides.gpuCount || 1) || 1),
+    containerDiskInGb: Math.max(10, Number(sourceOverrides.containerDiskInGb || 40) || 40),
+    minVcpuCount: Math.max(1, Number(sourceOverrides.minVcpuCount || 2) || 2),
+    minMemoryInGb: Math.max(2, Number(sourceOverrides.minMemoryInGb || 15) || 15),
+    volumeMountPath: String(sourceOverrides.volumeMountPath || '').trim() || '/workspace',
+    ports: portsSpec,
+    templateId: env.templateId,
+    networkVolumeId: env.networkVolumeId,
+    gpuTypeId: env.gpuTypeId
+  };
+  if (Number(sourceOverrides.volumeInGb || 0) > 0) input.volumeInGb = Math.max(1, Number(sourceOverrides.volumeInGb || 0) || 1);
+  if (String(sourceOverrides.dockerArgs || '').trim()) input.dockerArgs = String(sourceOverrides.dockerArgs || '').trim();
+  if (String(sourceOverrides.imageName || '').trim()) input.imageName = String(sourceOverrides.imageName || '').trim();
+  if (Array.isArray(sourceOverrides.env) && sourceOverrides.env.length) {
+    input.env = sourceOverrides.env
+      .map((entry) => ({
+        key: String(entry?.key || '').trim(),
+        value: String(entry?.value || '')
+      }))
+      .filter((entry) => entry.key);
+  }
+  if (env.dataCenterId) input.dataCenterId = env.dataCenterId;
+  const data = await runpodGraphqlRequest(env.apiKey, RUNPOD_CREATE_POD_MUTATION, { input });
+  const pod = normalizeRunpodPod(data?.podFindAndDeployOnDemand || null);
+  if (!pod) throw new Error('RunPod did not return a pod from create request.');
+  return pod;
+};
+
+const createComfyPodViaRest = async (env = {}) => {
+  const sourceOverrides = env.sourceSpec && typeof env.sourceSpec === 'object' ? env.sourceSpec : {};
+  const portsSpec = String(env.ports || '').trim() || buildRunpodPortsSpec({ comfyPort: env.comfyPort, sourcePorts: [] });
+  const ports = runpodPortsSpecToArray(portsSpec);
+  const dataCenterId = String(env.dataCenterId || sourceOverrides.dataCenterId || '').trim();
+  const requestedCloudType = String(env.cloudType || sourceOverrides.cloudType || '').trim().toUpperCase();
+  const cloudType = requestedCloudType === 'COMMUNITY' ? 'COMMUNITY' : 'SECURE';
+  const payload = {
+    name: String(sourceOverrides.name || '').trim() || `comfyui-${Date.now()}`,
+    cloudType,
+    computeType: 'GPU',
+    gpuCount: Math.max(1, Number(sourceOverrides.gpuCount || 1) || 1),
+    gpuTypeIds: [env.gpuTypeId].map((entry) => String(entry || '').trim()).filter(Boolean),
+    gpuTypePriority: 'availability',
+    containerDiskInGb: Math.max(10, Number(sourceOverrides.containerDiskInGb || 50) || 50),
+    minVCPUPerGPU: Math.max(1, Number(sourceOverrides.minVCPUPerGPU || sourceOverrides.minVcpuCount || 2) || 2),
+    minRAMPerGPU: Math.max(1, Number(sourceOverrides.minRAMPerGPU || sourceOverrides.minMemoryInGb || 8) || 8),
+    networkVolumeId: String(env.networkVolumeId || '').trim(),
+    volumeMountPath: String(sourceOverrides.volumeMountPath || '').trim() || '/workspace',
+    ports,
+    supportPublicIp: sourceOverrides.supportPublicIp === false ? false : true,
+    templateId: String(env.templateId || '').trim() || null
+  };
+  if (dataCenterId) {
+    payload.dataCenterIds = [dataCenterId];
+    payload.dataCenterPriority = 'availability';
+  }
+  const envObject = normalizeRunpodEnvObject(sourceOverrides.env);
+  if (Object.keys(envObject).length) payload.env = envObject;
+  const dockerStartCmd = Array.isArray(sourceOverrides.dockerStartCmd)
+    ? sourceOverrides.dockerStartCmd.map((entry) => String(entry ?? ''))
+    : [];
+  const dockerEntrypoint = Array.isArray(sourceOverrides.dockerEntrypoint)
+    ? sourceOverrides.dockerEntrypoint.map((entry) => String(entry ?? ''))
+    : [];
+  if (dockerStartCmd.length) payload.dockerStartCmd = dockerStartCmd;
+  if (dockerEntrypoint.length) payload.dockerEntrypoint = dockerEntrypoint;
+  if (String(sourceOverrides.imageName || '').trim()) payload.imageName = String(sourceOverrides.imageName || '').trim();
+  if (sourceOverrides.interruptible === true) payload.interruptible = true;
+  if (sourceOverrides.globalNetworking === true) payload.globalNetworking = true;
+  if (!payload.gpuTypeIds.length) throw new Error('RunPod REST create requires a GPU type ID.');
+  if (!payload.networkVolumeId) throw new Error('RunPod REST create requires a network volume ID.');
+  const pod = normalizeRunpodPod(await runpodRestRequest(env.apiKey, '/pods', { method: 'POST', body: payload }));
+  if (!pod) throw new Error('RunPod REST create did not return a pod.');
+  return pod;
+};
+
+const getRunpodExposedSshEndpoint = (pod = null) => {
+  let ports = Array.isArray(pod?.runtime?.ports) ? pod.runtime.ports : [];
+  if (!ports.length) ports = deriveRuntimePortsFromRestPod(pod);
+  const direct = ports.find((entry) => Number(entry?.privatePort || 0) === 22 && Number(entry?.publicPort || 0) > 0 && String(entry?.ip || '').trim());
+  if (!direct) return null;
+  return {
+    host: String(direct.ip || '').trim(),
+    port: Number(direct.publicPort || 0) || 0
+  };
+};
+
+const getRunpodProxySshUsers = (pod = null) => {
+  const podId = String(pod?.id || '').trim();
+  if (!podId) return [];
+  const hostCandidates = [
+    pod?.machine?.podHostId,
+    pod?.podHostId,
+    pod?.machineId,
+    pod?.machine?.id,
+    pod?.machine?.hostId,
+    pod?.hostId
+  ]
+    .map((value) => String(value || '').trim())
+    .filter(Boolean);
+  const users = [];
+  hostCandidates.forEach((host) => {
+    const cleanHost = String(host || '').trim();
+    if (!cleanHost) return;
+    if (cleanHost.startsWith(`${podId}-`)) users.push(cleanHost);
+    else users.push(`${podId}-${cleanHost}`);
+  });
+  users.push(podId);
+  const seen = new Set();
+  return users.filter((entry) => {
+    const key = String(entry || '').trim();
+    if (!key || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+};
+
+const hydratePodForSsh = async (apiKey = '', pod = null) => {
+  const base = pod && typeof pod === 'object' ? pod : null;
+  const podId = String(base?.id || '').trim();
+  if (!podId || !apiKey) return base;
+  const currentHostId = String(base?.machine?.podHostId || '').trim();
+  if (currentHostId) return base;
+  const mergeWithBase = (candidate = null) => {
+    if (!candidate || typeof candidate !== 'object') return base;
+    const baseMachine = base && typeof base.machine === 'object' ? base.machine : {};
+    const candMachine = candidate && typeof candidate.machine === 'object' ? candidate.machine : {};
+    const mergedMachine = {
+      ...baseMachine,
+      ...candMachine
+    };
+    if (!mergedMachine.podHostId && baseMachine?.podHostId) mergedMachine.podHostId = baseMachine.podHostId;
+    if (!mergedMachine.id && baseMachine?.id) mergedMachine.id = baseMachine.id;
+    return {
+      ...(base || {}),
+      ...(candidate || {}),
+      machine: mergedMachine
+    };
+  };
+  try {
+    const restPod = await runpodRestRequest(apiKey, `/pods/${encodeURIComponent(podId)}?includeMachine=true&includeNetworkVolume=true`);
+    const restNormalized = normalizeRunpodPod(restPod);
+    if (restNormalized?.id) return mergeWithBase(restNormalized);
+  } catch (_err) {}
+  try {
+    const restPods = await runpodRestRequest(apiKey, '/pods?includeMachine=true&includeNetworkVolume=true');
+    const list = (Array.isArray(restPods) ? restPods : []).map((entry) => normalizeRunpodPod(entry)).filter(Boolean);
+    const match = list.find((entry) => String(entry?.id || '').trim() === podId);
+    if (match?.id) return mergeWithBase(match);
+  } catch (_err) {}
+  return base;
+};
+
+const runSshCommand = async ({ sshArgs = [], timeoutMs = 60_000, timeoutMessage = 'SSH command timed out.', trace = null } = {}) => {
+  const args = Array.isArray(sshArgs) ? sshArgs : [];
+  if (!args.length) throw new Error('SSH command arguments are empty.');
+  return await new Promise((resolve, reject) => {
+    if (trace && typeof trace === 'object') {
+      pushRunpodTerminalIo({
+        type: 'command',
+        mode: String(trace.mode || 'tcp').trim(),
+        endpoint: String(trace.endpoint || '').trim(),
+        command: String(trace.command || 'ssh').trim(),
+        result: String(trace.result || 'start').trim() || 'start'
+      });
+    }
+    const child = spawn('ssh', args, { stdio: ['ignore', 'pipe', 'pipe'] });
+    let stdout = '';
+    let stderr = '';
+    const timer = setTimeout(() => {
+      try {
+        child.kill('SIGTERM');
+      } catch (_err) {}
+      if (trace && typeof trace === 'object') {
+        pushRunpodTerminalIo({
+          type: 'error',
+          mode: String(trace.mode || 'tcp').trim(),
+          endpoint: String(trace.endpoint || '').trim(),
+          command: String(trace.command || 'ssh').trim(),
+          result: 'timeout',
+          stdout,
+          stderr
+        });
+      }
+      reject(new Error(timeoutMessage));
+    }, Math.max(10_000, Number(timeoutMs || 60_000)));
+    child.stdout.on('data', (chunk) => {
+      stdout += chunk.toString();
+    });
+    child.stderr.on('data', (chunk) => {
+      stderr += chunk.toString();
+    });
+    child.on('error', (err) => {
+      clearTimeout(timer);
+      if (trace && typeof trace === 'object') {
+        pushRunpodTerminalIo({
+          type: 'error',
+          mode: String(trace.mode || 'tcp').trim(),
+          endpoint: String(trace.endpoint || '').trim(),
+          command: String(trace.command || 'ssh').trim(),
+          result: String(err?.message || 'spawn error').trim() || 'spawn error',
+          stdout,
+          stderr
+        });
+      }
+      reject(err);
+    });
+    child.on('close', (code) => {
+      clearTimeout(timer);
+      if (Number(code || 0) !== 0) {
+        const detail = buildSshFailureMessage({
+          code,
+          stdout,
+          stderr,
+          fallback: `SSH exited with ${code}`
+        });
+        if (trace && typeof trace === 'object') {
+          pushRunpodTerminalIo({
+            type: 'error',
+            mode: String(trace.mode || 'tcp').trim(),
+            endpoint: String(trace.endpoint || '').trim(),
+            command: String(trace.command || 'ssh').trim(),
+            result: 'non-zero exit',
+            code: Number(code || 0) || 0,
+            stdout,
+            stderr
+          });
+        }
+        reject(new Error(detail));
+        return;
+      }
+      if (trace && typeof trace === 'object') {
+        pushRunpodTerminalIo({
+          type: 'result',
+          mode: String(trace.mode || 'tcp').trim(),
+          endpoint: String(trace.endpoint || '').trim(),
+          command: String(trace.command || 'ssh').trim(),
+          result: 'ok',
+          code: Number(code || 0) || 0,
+          stdout,
+          stderr
+        });
+      }
+      resolve({ stdout, stderr });
+    });
+  });
+};
+
+const runSshViaRunpodProxyCommand = async ({ pod = null, keyPath = '', command = '', timeoutMs = 60_000 } = {}) => {
+  const users = getRunpodProxySshUsers(pod);
+  if (!users.length) throw new Error('Pod ID is required for RunPod proxy SSH.');
+  let lastError = '';
+  for (const user of users) {
+    const sshArgs = [
+      '-o',
+      'BatchMode=yes',
+      '-o',
+      'StrictHostKeyChecking=no',
+      '-o',
+      'UserKnownHostsFile=/dev/null',
+      '-o',
+      'ServerAliveInterval=30',
+      '-tt',
+      '-i',
+      keyPath,
+      `${user}@ssh.runpod.io`
+    ];
+    try {
+      pushRunpodTerminalIo({
+        type: 'command',
+        mode: 'proxy',
+        endpoint: `${user}@ssh.runpod.io`,
+        command: String(command || '').trim() || 'remote command',
+        result: 'start'
+      });
+      const result = await new Promise((resolve, reject) => {
+        const child = spawn('ssh', sshArgs, { stdio: ['pipe', 'pipe', 'pipe'] });
+        let stdout = '';
+        let stderr = '';
+        let hasWrittenCommand = false;
+        const timer = setTimeout(() => {
+          try {
+            child.kill('SIGTERM');
+          } catch (_err) {}
+          reject(new Error('SSH command timed out while launching ComfyUI via RunPod proxy.'));
+        }, Math.max(10_000, Number(timeoutMs || 60_000)));
+        const writeCommands = () => {
+          if (hasWrittenCommand) return;
+          hasWrittenCommand = true;
+          try {
+            child.stdin.write(`bash -lc ${quoteShellArg(command)}\n`);
+            child.stdin.write('exit\n');
+            child.stdin.end();
+          } catch (_err) {}
+        };
+        child.stdout.on('data', (chunk) => {
+          stdout += chunk.toString();
+          writeCommands();
+        });
+        child.stderr.on('data', (chunk) => {
+          stderr += chunk.toString();
+          writeCommands();
+        });
+        child.on('spawn', () => {
+          setTimeout(writeCommands, 300);
+        });
+        child.on('error', (err) => {
+          clearTimeout(timer);
+          reject(err);
+        });
+        child.on('close', (code) => {
+          clearTimeout(timer);
+          if (Number(code || 0) !== 0) {
+            const detail = buildSshFailureMessage({
+              code,
+              stdout,
+              stderr,
+              fallback: `SSH exited with ${code}`
+            });
+            reject(new Error(detail));
+            return;
+          }
+          resolve({ stdout, stderr });
+        });
+      });
+      pushRunpodTerminalIo({
+        type: 'result',
+        mode: 'proxy',
+        endpoint: `${user}@ssh.runpod.io`,
+        command: String(command || '').trim() || 'remote command',
+        result: 'ok',
+        stdout: result?.stdout || '',
+        stderr: result?.stderr || ''
+      });
+      return { ...result, proxyUser: user };
+    } catch (err) {
+      lastError = String(err?.message || 'unknown error').trim() || 'unknown error';
+      pushRunpodTerminalIo({
+        type: 'error',
+        mode: 'proxy',
+        endpoint: `${user}@ssh.runpod.io`,
+        command: String(command || '').trim() || 'remote command',
+        result: lastError
+      });
+    }
+  }
+  throw new Error(`ComfyUI launch SSH command failed via RunPod proxy SSH (users tried: ${users.join(', ')}): ${lastError}`);
+};
+
+const getRunpodPodRuntimePorts = (pod = null) => {
+  const ports = Array.isArray(pod?.runtime?.ports) ? pod.runtime.ports : [];
+  return ports
+    .map((entry) => ({
+      ip: String(entry?.ip || '').trim(),
+      publicPort: Number(entry?.publicPort || 0) || 0,
+      privatePort: Number(entry?.privatePort || 0) || 0,
+      type: String(entry?.type || '').trim(),
+      isIpPublic: !!entry?.isIpPublic
+    }))
+    .filter((entry) => entry.ip || entry.publicPort || entry.privatePort);
+};
+
+const buildRunpodSshMeta = ({ pod = null, sshKeyPath = '' } = {}) => {
+  const keyPath = String(sshKeyPath || '').trim() || '~/.ssh/id_ed25519';
+  const podId = String(pod?.id || '').trim();
+  const proxyUsers = getRunpodProxySshUsers(pod);
+  const proxyUser = String(proxyUsers[0] || podId || '').trim();
+  const endpoint = getRunpodExposedSshEndpoint(pod);
+  if (!endpoint?.host || !endpoint?.port) {
+    const proxyCommand = proxyUser ? `ssh -i ${keyPath} ${proxyUser}@ssh.runpod.io` : '';
+    return {
+      available: false,
+      host: '',
+      port: 0,
+      keyPath,
+      command: proxyCommand,
+      proxyHost: proxyUser ? 'ssh.runpod.io' : '',
+      proxyUser
+    };
+  }
+  const command = `ssh -i ${keyPath} root@${endpoint.host} -p ${endpoint.port}`;
+  return {
+    available: true,
+    host: endpoint.host,
+    port: endpoint.port,
+    keyPath,
+    command,
+    proxyHost: proxyUser ? 'ssh.runpod.io' : '',
+    proxyUser
+  };
+};
+
+const runSshExposedTcpCommand = async ({ pod = null, sshKeyPath = '', command = '', timeoutMs = 60_000 } = {}) => {
+  const keyPath = path.resolve(expandHomePath(String(sshKeyPath || '').trim() || '~/.ssh/id_ed25519'));
+  if (!fs.existsSync(keyPath)) throw new Error(`SSH key not found: ${keyPath}`);
+  const endpoint = getRunpodExposedSshEndpoint(pod);
+  const endpointHost = String(endpoint?.host || '').trim();
+  const endpointPort = Number(endpoint?.port || 0) || 0;
+  if (!endpointHost || endpointPort <= 0) {
+    throw new Error('No SSH-over-TCP endpoint for port 22. Expose TCP port 22 on the pod first.');
+  }
+  const sshArgs = [
+    '-o',
+    'BatchMode=yes',
+    '-o',
+    'StrictHostKeyChecking=no',
+    '-o',
+    'UserKnownHostsFile=/dev/null',
+    '-o',
+    'ServerAliveInterval=30',
+    '-i',
+    keyPath,
+    `root@${endpointHost}`,
+    '-p',
+    String(endpointPort),
+    `bash -lc ${quoteShellArg(command)}`
+  ];
+  try {
+    return await runSshCommand({
+      sshArgs,
+      timeoutMs,
+      timeoutMessage: 'SSH command timed out while launching ComfyUI.',
+      trace: {
+        mode: 'tcp',
+        endpoint: `${endpointHost}:${endpointPort}`,
+        command: String(command || '').trim() || 'remote command',
+        result: 'start'
+      }
+    });
+  } catch (directErr) {
+    const directMsg =
+      String(directErr?.message || `ComfyUI launch SSH command failed via SSH-over-TCP (${endpointHost}:${endpointPort}).`).trim() ||
+      `ComfyUI launch SSH command failed via SSH-over-TCP (${endpointHost}:${endpointPort}).`;
+    throw new Error(
+      `SSH-over-TCP failed (${endpointHost}:${endpointPort}, key ${path.basename(keyPath)}): ${directMsg}`
+    );
+  }
+};
+
+const runComfySshPreflightChecks = async ({
+  pod = null,
+  sshKeyPath = '',
+  timeoutMs = 30_000,
+  onProgress = null,
+  apiKey = '',
+  fast = false
+} = {}) => {
+  const progress = typeof onProgress === 'function' ? onProgress : () => {};
+  const emitProgress = ({ step = '', status = '', message = '' } = {}) => {
+    const msg = String(message || '').trim();
+    progress({ step: String(step || '').trim(), status: String(status || '').trim(), message: msg });
+  };
+  const podId = String(pod?.id || '').trim() || 'unknown';
+  const runpodState = String(pod?.desiredStatus || '').trim() || 'unknown';
+  let currentStep = 'pod_state';
+  emitProgress({
+    step: 'pod_state',
+    status: 'running',
+    message: `Preflight 1/6: pod ${podId} current RunPod state is ${runpodState}.`
+  });
+  try {
+    emitProgress({
+      step: 'pod_state',
+      status: 'passed',
+      message: `Preflight 1/6 passed: pod ${podId} is visible to the API.`
+    });
+    currentStep = 'ssh_endpoint';
+    const keyPath = path.resolve(expandHomePath(String(sshKeyPath || '').trim() || '~/.ssh/id_ed25519'));
+    if (!fs.existsSync(keyPath)) throw new Error(`SSH key not found: ${keyPath}`);
+    const endpoint = getRunpodExposedSshEndpoint(pod);
+    const endpointHost = String(endpoint?.host || '').trim();
+    const endpointPort = Number(endpoint?.port || 0) || 0;
+    if (!endpointHost || endpointPort <= 0) {
+      throw new Error('Pod SSH-over-TCP endpoint is unavailable. Expose TCP port 22 on this pod and retry.');
+    }
+    emitProgress({
+      step: 'ssh_endpoint',
+      status: 'passed',
+      message: `Preflight 2/6 passed: SSH-over-TCP endpoint detected at ${endpointHost}:${endpointPort}.`
+    });
+    const buildBaseArgs = (host = '', port = 0) => [
+      '-o',
+      'BatchMode=yes',
+      '-o',
+      'StrictHostKeyChecking=no',
+      '-o',
+      'UserKnownHostsFile=/dev/null',
+      '-o',
+      'ServerAliveInterval=30',
+      '-i',
+      keyPath,
+      `root@${String(host || '').trim()}`,
+      '-p',
+      String(Number(port || 0) || 0)
+    ];
+    currentStep = 'ssh_auth';
+    emitProgress({
+      step: 'ssh_auth',
+      status: 'running',
+      message: `Preflight 3/6: validating SSH key auth via TCP endpoint (${path.basename(keyPath)}).`
+    });
+    let authProbe = null;
+    let lastAuthErr = '';
+    let resolvedHost = endpointHost;
+    let resolvedPort = endpointPort;
+    let sshMode = 'tcp';
+    const authStart = Date.now();
+    const authTimeoutMs = fast ? Math.min(10_000, Math.max(5_000, Number(timeoutMs || 0) || 10_000)) : Math.max(12_000, Number(timeoutMs || 0) || 30_000);
+    while (Date.now() - authStart < authTimeoutMs) {
+      if (apiKey && podId && Date.now() - authStart > 2000) {
+        try {
+          const refreshedPod = await findPodSnapshotById(apiKey, podId);
+          const refreshedEndpoint = getRunpodExposedSshEndpoint(refreshedPod);
+          const refreshedHost = String(refreshedEndpoint?.host || '').trim();
+          const refreshedPort = Number(refreshedEndpoint?.port || 0) || 0;
+          if (refreshedHost && refreshedPort > 0 && (refreshedHost !== resolvedHost || refreshedPort !== resolvedPort)) {
+            resolvedHost = refreshedHost;
+            resolvedPort = refreshedPort;
+            emitProgress({
+              step: 'ssh_endpoint',
+              status: 'running',
+              message: `Preflight 2/6 update: SSH endpoint changed to ${resolvedHost}:${resolvedPort}.`
+            });
+          }
+        } catch (_refreshErr) {}
+      }
+      try {
+        authProbe = await runSshCommand({
+          sshArgs: [...buildBaseArgs(resolvedHost, resolvedPort), `bash -lc ${quoteShellArg('echo __ssh_ok__')}`],
+          timeoutMs: fast ? 5_000 : Math.min(12_000, Math.max(6_000, Number(timeoutMs || 0) || 30_000)),
+          timeoutMessage: 'SSH preflight timed out while checking pod access.'
+        });
+        lastAuthErr = '';
+        break;
+      } catch (authErr) {
+        lastAuthErr = String(authErr?.message || 'SSH authentication failed.').trim() || 'SSH authentication failed.';
+        const transient = isSshEndpointNotReadyError(lastAuthErr);
+        if (!transient) break;
+        const elapsedSec = Math.max(0, Math.round((Date.now() - authStart) / 1000));
+        emitProgress({
+          step: 'ssh_auth',
+          status: 'running',
+          message: `Preflight 3/6: SSH endpoint not ready yet (${resolvedHost}:${resolvedPort}, ${elapsedSec}s). Retrying...`
+        });
+        await new Promise((resolve) => setTimeout(resolve, fast ? 1000 : 3000));
+      }
+    }
+    if (lastAuthErr) {
+      try {
+        const proxyProbe = await runSshViaRunpodProxyCommand({
+          pod,
+          keyPath,
+          command: 'echo __ssh_ok__',
+          timeoutMs: fast ? 7_000 : Math.min(20_000, Math.max(8_000, Number(timeoutMs || 0) || 30_000))
+        });
+        if (String(proxyProbe?.stdout || '').includes('__ssh_ok__')) {
+          sshMode = 'proxy';
+          authProbe = proxyProbe;
+          lastAuthErr = '';
+          emitProgress({
+            step: 'ssh_auth',
+            status: 'running',
+            message: 'Preflight 3/6: SSH-over-TCP refused, switched to RunPod proxy SSH fallback.'
+          });
+        }
+      } catch (_proxyErr) {}
+    }
+    if (lastAuthErr) {
+      if (isSshEndpointNotReadyError(lastAuthErr)) {
+        throw new Error(`SSH endpoint not ready at ${resolvedHost}:${resolvedPort}. ${lastAuthErr}`.trim());
+      }
+      throw new Error(`SSH authentication failed at ${resolvedHost}:${resolvedPort}. ${lastAuthErr}`.trim());
+    }
+    if (!String(authProbe?.stdout || '').includes('__ssh_ok__')) {
+      throw new Error('SSH preflight could not verify pod terminal access.');
+    }
+    emitProgress({
+      step: 'ssh_auth',
+      status: 'passed',
+      message: sshMode === 'proxy'
+        ? 'Preflight 3/6 passed: SSH command execution is working via RunPod proxy SSH fallback.'
+        : 'Preflight 3/6 passed: SSH command execution is working.'
+    });
+
+    const runRemoteProbe = async (command = '', timeoutMessage = 'SSH preflight timed out.') => {
+      if (sshMode === 'proxy') {
+        return await runSshViaRunpodProxyCommand({
+          pod,
+          keyPath,
+          command,
+          timeoutMs
+        });
+      }
+      return await runSshCommand({
+        sshArgs: [...buildBaseArgs(resolvedHost, resolvedPort), `bash -lc ${quoteShellArg(command)}`],
+        timeoutMs,
+        timeoutMessage
+      });
+    };
+
+    currentStep = 'workspace_paths';
+    emitProgress({
+      step: 'workspace_paths',
+      status: 'running',
+      message: 'Preflight 4/6: checking /workspace/ComfyUI and /workspace/venvs/comfyui/bin/python...'
+    });
+    let workspaceTimedOut = false;
+    try {
+      const fsProbe = await runRemoteProbe(
+        'if [ -d /workspace/ComfyUI ] && [ -x /workspace/venvs/comfyui/bin/python ]; then echo __paths_ok__; else echo __paths_missing__; exit 7; fi',
+        'SSH preflight timed out while checking ComfyUI paths.'
+      );
+      if (!String(fsProbe?.stdout || '').includes('__paths_ok__')) {
+        throw new Error('ComfyUI preflight failed: missing /workspace/ComfyUI or /workspace/venvs/comfyui/bin/python.');
+      }
+      emitProgress({
+        step: 'workspace_paths',
+        status: 'passed',
+        message: 'Preflight 4/6 passed: required /workspace paths exist.'
+      });
+    } catch (fsErr) {
+      const fsMsg = String(fsErr?.message || 'ComfyUI path check failed.').trim() || 'ComfyUI path check failed.';
+      const isPathTimeout = /timed out while checking ComfyUI paths/i.test(fsMsg);
+      if (!(fast && isPathTimeout)) {
+        throw fsErr;
+      }
+      workspaceTimedOut = true;
+      emitProgress({
+        step: 'workspace_paths',
+        status: 'running',
+        message: 'Preflight 4/6 timed out in fast mode; continuing with launch checks and relying on runtime health/launch verification.'
+      });
+    }
+
+    if (fast) {
+      emitProgress({
+        step: 'runtime_diagnostics',
+        status: 'idle',
+        message: 'Preflight 5/6 skipped in fast mode; launching immediately.'
+      });
+      currentStep = 'launch_handoff';
+      emitProgress({
+        step: 'launch_handoff',
+        status: 'passed',
+        message: workspaceTimedOut
+          ? 'Preflight 6/6 complete: fast launch handoff ready (workspace timeout tolerated in fast mode).'
+          : 'Preflight 6/6 complete: fast launch handoff ready.'
+      });
+      return { endpointHost: resolvedHost, endpointPort: resolvedPort, keyPath, sshMode };
+    }
+
+    currentStep = 'runtime_diagnostics';
+    emitProgress({
+      step: 'runtime_diagnostics',
+      status: 'running',
+      message: 'Preflight 5/6: collecting remote runtime diagnostics for port 8188 and ComfyUI logs...'
+    });
+    const runtimeProbe = await runRemoteProbe(
+      `
+PORT_PID=""
+if command -v lsof >/dev/null 2>&1; then
+  PORT_PID="$(lsof -ti tcp:${Number(8188)} 2>/dev/null | head -n1 || true)"
+elif command -v ss >/dev/null 2>&1; then
+  PORT_PID="$(ss -ltnp 2>/dev/null | awk '/:${Number(8188)} / {print $NF}' | head -n1 || true)"
+fi
+MAIN_PID="$(pgrep -f "python main.py" | head -n1 || true)"
+echo "__diag__ port8188=\${PORT_PID:-none} comfyMain=\${MAIN_PID:-none}"
+if [ -f /workspace/ComfyUI/comfyui.log ]; then
+  echo "__log_tail__ $(tail -n 2 /workspace/ComfyUI/comfyui.log | tr '\\n' '|' | sed 's/|$//')"
+else
+  echo "__log_tail__ none"
+fi
+`,
+      'SSH preflight timed out while reading remote diagnostics.'
+    );
+    const runtimeLine = String(runtimeProbe?.stdout || '')
+      .split(/\r?\n/)
+      .map((line) => String(line || '').trim())
+      .find((line) => line.startsWith('__diag__'));
+    const runtimeSummary = runtimeLine ? runtimeLine.replace('__diag__', '').trim() : 'port8188=unknown comfyMain=unknown';
+    const logLine = String(runtimeProbe?.stdout || '')
+      .split(/\r?\n/)
+      .map((line) => String(line || '').trim())
+      .find((line) => line.startsWith('__log_tail__'));
+    const logSummaryRaw = logLine ? logLine.replace('__log_tail__', '').trim() : 'none';
+    const logSummary = sanitizeSshOutput(logSummaryRaw.replace(/\|/g, ' | '), 220) || 'none';
+    emitProgress({
+      step: 'runtime_diagnostics',
+      status: 'passed',
+      message: `Preflight 5/6 result: ${runtimeSummary}. comfyui.log tail: ${logSummary}.`
+    });
+    currentStep = 'launch_handoff';
+    emitProgress({
+      step: 'launch_handoff',
+      status: 'passed',
+      message: 'Preflight 6/6 complete: launching ComfyUI command now.'
+    });
+    return { endpointHost, endpointPort, keyPath };
+  } catch (err) {
+    const msg = String(err?.message || 'Preflight failed.').trim() || 'Preflight failed.';
+    emitProgress({
+      step: currentStep,
+      status: 'failed',
+      message: msg
+    });
+    throw err;
+  }
+};
+
+const normalizeComfyVramMode = (value = 'normal') => {
+  const mode = String(value || '').trim().toLowerCase();
+  if (mode === 'high' || mode === 'highvram') return 'high';
+  if (mode === 'low' || mode === 'lowvram') return 'low';
+  return 'normal';
+};
+
+const getComfyVramLaunchArg = (mode = 'normal') => {
+  const normalized = normalizeComfyVramMode(mode);
+  if (normalized === 'high') return '--highvram';
+  if (normalized === 'low') return '--lowvram';
+  return '';
+};
+
+const buildComfyLaunchCommand = (port = 8188, vramMode = 'normal') => {
+  const vramArg = getComfyVramLaunchArg(vramMode);
+  const vramLabel = normalizeComfyVramMode(vramMode);
+  return `
+set -e
+if [ ! -d /workspace/ComfyUI ]; then
+  echo "Missing /workspace/ComfyUI"
+  exit 2
+fi
+if [ ! -x /workspace/venvs/comfyui/bin/python ]; then
+  echo "Missing /workspace/venvs/comfyui/bin/python"
+  exit 3
+fi
+# Avoid pkill -f here: over SSH inline command mode it can match and kill the shell command itself.
+if command -v fuser >/dev/null 2>&1; then
+  fuser -k ${Number(port || 8188)}/tcp || true
+fi
+if command -v lsof >/dev/null 2>&1; then
+  lsof -ti tcp:${Number(port || 8188)} 2>/dev/null | xargs -r kill -9 || true
+fi
+cd /workspace/ComfyUI
+source /workspace/venvs/comfyui/bin/activate
+echo "Launching ComfyUI with VRAM mode: ${vramLabel}${vramArg ? ` (${vramArg})` : ' (default scheduler)'}"
+nohup python main.py --listen 0.0.0.0 --port ${Number(port || 8188)} --enable-manager ${vramArg} > /workspace/ComfyUI/comfyui.log 2>&1 &
+sleep 2
+if ! pgrep -f "python main.py" >/dev/null 2>&1; then
+  echo "ComfyUI process did not stay running"
+  tail -n 80 /workspace/ComfyUI/comfyui.log || true
+  exit 4
+fi
+echo "ComfyUI launch command completed"
+`.trim();
+};
+
+const mergeComfyDeployConfig = (target = {}, candidate = null) => {
+  const next = target && typeof target === 'object' ? target : {};
+  if (!candidate || typeof candidate !== 'object') return next;
+  if (!next.templateId) next.templateId = resolveRunpodTemplateId(candidate);
+  if (!next.networkVolumeId) next.networkVolumeId = resolveRunpodNetworkVolumeId(candidate);
+  if (!next.gpuTypeId) next.gpuTypeId = resolveRunpodGpuTypeId(candidate);
+  if (!next.dataCenterId) next.dataCenterId = resolveRunpodDataCenterId(candidate);
+  return next;
+};
+
+const resolveComfyDeployConfig = async (env = {}, pod = null) => {
+  const currentState = loadRunpodComfyState();
+  const next = mergeComfyDeployConfig(
+    {
+      templateId: String(env.templateId || currentState.templateId || '').trim(),
+      networkVolumeId: String(env.networkVolumeId || currentState.networkVolumeId || '').trim(),
+      gpuTypeId: String(env.gpuTypeId || currentState.gpuTypeId || '').trim(),
+      dataCenterId: String(env.dataCenterId || currentState.dataCenterId || '').trim()
+    },
+    pod
+  );
+  if (next.templateId && next.networkVolumeId && next.gpuTypeId) return next;
+
+  if (env.podId) {
+    try {
+      const restPod = await runpodRestRequest(
+        env.apiKey,
+        `/pods/${encodeURIComponent(String(env.podId || '').trim())}?includeMachine=true&includeNetworkVolume=true`
+      );
+      mergeComfyDeployConfig(next, restPod);
+    } catch (_err) {}
+  }
+  if (next.templateId && next.networkVolumeId && next.gpuTypeId) return next;
+
+  if (!env.podId) {
+    const recent = await getMostRecentPodSnapshot(env.apiKey);
+    if (recent?.id) env.podId = String(recent.id).trim();
+  }
+  try {
+    const listData = await runpodGraphqlRequest(env.apiKey, RUNPOD_LIST_PODS_QUERY, {});
+    const pods = extractRunpodPods(listData);
+    const best =
+      pods.find((entry) => String(entry?.id || '').trim() === String(env.podId || '').trim()) ||
+      pods.find((entry) => String(entry?.networkVolumeId || '').trim() && String(entry?.templateId || '').trim()) ||
+      pods[0];
+    if (best) {
+      mergeComfyDeployConfig(next, best);
+    }
+  } catch (_err) {}
+  if (!(next.templateId && next.networkVolumeId && next.gpuTypeId)) {
+    try {
+      const restPods = await runpodRestRequest(env.apiKey, '/pods?includeMachine=true&includeNetworkVolume=true');
+      const list = Array.isArray(restPods) ? restPods : [];
+      const best =
+        list.find((entry) => String(entry?.id || '').trim() === String(env.podId || '').trim()) ||
+        list.find((entry) => resolveRunpodNetworkVolumeId(entry) && resolveRunpodGpuTypeId(entry)) ||
+        list[0];
+      if (best) {
+        mergeComfyDeployConfig(next, best);
+      }
+    } catch (_err) {}
+  }
+  return next;
+};
+
+const createMigratedPodFromSource = async ({
+  apiKey = '',
+  sourcePodId = '',
+  comfyPort = 8188,
+  preferredDataCenterId = '',
+  preferredGpuTypeId = ''
+} = {}) => {
+  const cleanSourcePodId = String(sourcePodId || '').trim();
+  const cleanPreferredGpuTypeId = String(preferredGpuTypeId || '').trim();
+  if (!cleanSourcePodId) throw new Error('Source pod ID is required for automatic migration.');
+  const sourceRestPod = await runpodRestRequest(
+    apiKey,
+    `/pods/${encodeURIComponent(cleanSourcePodId)}?includeMachine=true&includeNetworkVolume=true`
+  );
+  const sourceSnapshot = normalizeRunpodPod(sourceRestPod || {});
+  if (!sourceSnapshot) throw new Error(`Could not load source pod "${cleanSourcePodId}" for migration.`);
+
+  const config = mergeComfyDeployConfig(
+    {
+      templateId: '',
+      networkVolumeId: '',
+      gpuTypeId: '',
+      dataCenterId: String(preferredDataCenterId || '').trim()
+    },
+    sourceRestPod
+  );
+  mergeComfyDeployConfig(config, sourceSnapshot);
+  if (cleanPreferredGpuTypeId) config.gpuTypeId = cleanPreferredGpuTypeId;
+  if (!config.templateId || !config.networkVolumeId || !config.gpuTypeId) {
+    const resolved = await resolveComfyDeployConfig(
+      {
+        apiKey,
+        podId: cleanSourcePodId,
+        templateId: config.templateId,
+        networkVolumeId: config.networkVolumeId,
+        gpuTypeId: config.gpuTypeId,
+        dataCenterId: config.dataCenterId
+      },
+      sourceSnapshot
+    );
+    mergeComfyDeployConfig(config, resolved);
+    if (cleanPreferredGpuTypeId) config.gpuTypeId = cleanPreferredGpuTypeId;
+  }
+  if (!config.templateId || !config.networkVolumeId || !config.gpuTypeId) {
+    throw new Error('Automatic migration requires templateId, networkVolumeId, and gpuTypeId on the source pod.');
+  }
+  const sourceRuntimePorts = Array.isArray(sourceSnapshot?.runtime?.ports) ? sourceSnapshot.runtime.ports : [];
+  const sourcePortSpecsFromRuntime = sourceRuntimePorts
+    .map((entry) => {
+      const privatePort = Number(entry?.privatePort || 0) || 0;
+      if (!privatePort) return '';
+      const type = String(entry?.type || '').trim().toLowerCase() || (privatePort === 22 ? 'tcp' : 'http');
+      return `${privatePort}/${type}`;
+    })
+    .filter(Boolean);
+  const sourcePortSpecs = [
+    ...(Array.isArray(sourceRestPod?.ports) ? sourceRestPod.ports : []),
+    ...(Array.isArray(sourceSnapshot?.ports) ? sourceSnapshot.ports : []),
+    ...sourcePortSpecsFromRuntime
+  ];
+  const portsSpec = buildRunpodPortsSpec({
+    comfyPort,
+    sourcePorts: sourcePortSpecs
+  });
+  const sourceSpec = {
+    name: String(sourceRestPod?.name || '').trim() || `comfyui-${Date.now()}`,
+    cloudType: String(sourceRestPod?.cloudType || sourceRestPod?.cloud?.type || '').trim().toUpperCase() || 'ALL',
+    gpuCount: Math.max(1, Number(sourceRestPod?.gpuCount || 1) || 1),
+    volumeInGb: Number(sourceRestPod?.volumeInGb || sourceRestPod?.volumeGb || 0) || 0,
+    containerDiskInGb: Math.max(10, Number(sourceRestPod?.containerDiskInGb || sourceRestPod?.containerDiskGb || 40) || 40),
+    minVcpuCount: Math.max(1, Number(sourceRestPod?.minVcpuCount || sourceRestPod?.vcpuCount || 2) || 2),
+    minMemoryInGb: Math.max(2, Number(sourceRestPod?.minMemoryInGb || sourceRestPod?.memoryInGb || 15) || 15),
+    volumeMountPath: String(
+      sourceRestPod?.volumeMountPath ||
+        sourceRestPod?.networkVolumeMountPath ||
+        sourceRestPod?.networkVolume?.mountPath ||
+        '/workspace'
+    ).trim() || '/workspace',
+    dockerArgs: String(sourceRestPod?.dockerArgs || '').trim(),
+    dockerStartCmd: Array.isArray(sourceRestPod?.dockerStartCmd) ? sourceRestPod.dockerStartCmd : [],
+    dockerEntrypoint: Array.isArray(sourceRestPod?.dockerEntrypoint) ? sourceRestPod.dockerEntrypoint : [],
+    imageName: String(sourceRestPod?.imageName || sourceRestPod?.image || '').trim(),
+    dataCenterId: String(config.dataCenterId || sourceRestPod?.dataCenterId || sourceRestPod?.machine?.dataCenterId || '').trim(),
+    supportPublicIp: sourceRestPod?.supportPublicIp !== false,
+    interruptible: sourceRestPod?.interruptible === true,
+    globalNetworking: sourceRestPod?.globalNetworking === true,
+    minRAMPerGPU: Number(sourceRestPod?.minRAMPerGPU || 0) || 0,
+    minVCPUPerGPU: Number(sourceRestPod?.minVCPUPerGPU || 0) || 0,
+    env: Array.isArray(sourceRestPod?.env)
+      ? sourceRestPod.env
+      : sourceRestPod?.env && typeof sourceRestPod.env === 'object'
+      ? sourceRestPod.env
+      : Array.isArray(sourceRestPod?.environment)
+      ? sourceRestPod.environment
+      : sourceRestPod?.environment && typeof sourceRestPod.environment === 'object'
+      ? sourceRestPod.environment
+      : []
+  };
+
+  let pod = null;
+  let usedDataCenterId = String(config.dataCenterId || '').trim();
+  let usedCloudType = '';
+  const sourceCloudType = String(sourceSpec.cloudType || '').trim().toUpperCase();
+  const cloudTypeCandidates = [
+    sourceCloudType === 'COMMUNITY' || sourceCloudType === 'SECURE' ? sourceCloudType : '',
+    'SECURE',
+    'COMMUNITY'
+  ].filter((entry, index, list) => entry && list.indexOf(entry) === index);
+  const dcCandidates = [String(config.dataCenterId || '').trim(), ''].filter((entry, index, list) => index === 0 || entry !== list[0]);
+  const attemptErrors = [];
+  for (const cloudType of cloudTypeCandidates) {
+    for (const dataCenterId of dcCandidates) {
+      try {
+        pod = await createComfyPodViaRest({
+          apiKey,
+          templateId: config.templateId,
+          networkVolumeId: config.networkVolumeId,
+          gpuTypeId: config.gpuTypeId,
+          dataCenterId,
+          cloudType,
+          comfyPort,
+          ports: portsSpec,
+          sourceSpec
+        });
+        usedDataCenterId = dataCenterId;
+        usedCloudType = cloudType;
+        break;
+      } catch (err) {
+        const msg = String(err?.message || '').trim() || 'unknown create error';
+        attemptErrors.push(`${cloudType}${dataCenterId ? `/${dataCenterId}` : '/auto'}: ${msg}`);
+        const shouldTryNext =
+          /(gpu|capacity|available|out of stock|insufficient|allocation|datacenter|data center|zone|region|network volume|cloud)/i.test(msg);
+        if (!shouldTryNext) {
+          throw err;
+        }
+      }
+    }
+    if (pod) break;
+  }
+  if (!pod) {
+    throw new Error(
+      `Could not create replacement pod on ${config.gpuTypeId}. Attempts: ${attemptErrors.slice(0, 6).join(' | ') || 'none'}`
+    );
+  }
+  const parity = {
+    sourcePodId: cleanSourcePodId,
+    newPodId: String(pod?.id || '').trim(),
+    copied: {
+      templateId: config.templateId,
+      networkVolumeId: config.networkVolumeId,
+      gpuTypeId: config.gpuTypeId,
+      dataCenterId: usedDataCenterId || '(auto)',
+      cloudType: usedCloudType || '(auto)',
+      ports: portsSpec,
+      volumeMountPath: String(sourceSpec.volumeMountPath || '/workspace').trim(),
+      imageName: String(sourceSpec.imageName || '').trim(),
+      gpuCount: Number(sourceSpec.gpuCount || 1) || 1,
+      containerDiskInGb: Number(sourceSpec.containerDiskInGb || 0) || 0,
+      minVcpuCount: Number(sourceSpec.minVcpuCount || 0) || 0,
+      minMemoryInGb: Number(sourceSpec.minMemoryInGb || 0) || 0
+    }
+  };
+  return { pod, sourceSnapshot, config: { ...config, dataCenterId: usedDataCenterId, cloudType: usedCloudType, ports: portsSpec }, parity };
+};
+
+const runLocalProcessCapture = async ({ command = '', args = [], timeoutMs = 120_000 } = {}) =>
+  new Promise((resolve, reject) => {
+    const cmd = String(command || '').trim();
+    if (!cmd) {
+      reject(new Error('Missing command.'));
+      return;
+    }
+    const argList = Array.isArray(args) ? args.map((entry) => String(entry ?? '')) : [];
+    const child = spawn(cmd, cmd === 'ffmpeg' ? sanitizeFfmpegArgs(argList) : argList, {
+      stdio: ['ignore', 'pipe', 'pipe']
+    });
+    let stdout = '';
+    let stderr = '';
+    const timer = setTimeout(() => {
+      try {
+        child.kill('SIGKILL');
+      } catch (_err) {}
+      reject(new Error(`${cmd} timed out.`));
+    }, Math.max(5_000, Number(timeoutMs || 120_000)));
+    child.stdout.on('data', (chunk) => {
+      stdout += chunk?.toString?.() || '';
+    });
+    child.stderr.on('data', (chunk) => {
+      stderr += chunk?.toString?.() || '';
+    });
+    child.on('error', (err) => {
+      clearTimeout(timer);
+      reject(err);
+    });
+    child.on('close', (code) => {
+      clearTimeout(timer);
+      resolve({ code: Number(code || 0) || 0, stdout, stderr });
+    });
+  });
+
+const getAudioDurationSeconds = async (audioPath = '') => {
+  const target = path.resolve(expandHomePath(String(audioPath || '').trim()));
+  if (!target || !fs.existsSync(target)) throw new Error(`Audio file not found: ${target || audioPath}`);
+  const probe = await runLocalProcessCapture({
+    command: 'ffprobe',
+    args: ['-v', 'error', '-show_entries', 'format=duration', '-of', 'default=noprint_wrappers=1:nokey=1', target],
+    timeoutMs: 25_000
+  });
+  if (probe.code !== 0) {
+    throw new Error(`ffprobe failed while reading audio duration: ${String(probe.stderr || probe.stdout || '').trim() || 'unknown error'}`);
+  }
+  const sec = Number(String(probe.stdout || '').trim());
+  if (!Number.isFinite(sec) || sec <= 0) throw new Error('Could not determine audio duration.');
+  return sec;
+};
+
+const detectAudioSilenceRanges = async (audioPath = '', { noiseDb = -34, minSilenceSec = 0.22 } = {}) => {
+  const target = path.resolve(expandHomePath(String(audioPath || '').trim()));
+  const noise = Number.isFinite(Number(noiseDb)) ? Number(noiseDb) : -34;
+  const silenceMin = Number.isFinite(Number(minSilenceSec)) ? Number(minSilenceSec) : 0.22;
+  const run = await runLocalProcessCapture({
+    command: 'ffmpeg',
+    args: [
+      '-hide_banner',
+      '-i',
+      target,
+      '-af',
+      `silencedetect=n=${noise}dB:d=${Math.max(0.05, silenceMin)}`,
+      '-f',
+      'null',
+      '-'
+    ],
+    timeoutMs: 120_000
+  });
+  const log = `${run.stdout || ''}\n${run.stderr || ''}`;
+  const lines = log.split(/\r?\n/);
+  const silences = [];
+  let lastStart = null;
+  for (const rawLine of lines) {
+    const line = String(rawLine || '');
+    const startMatch = line.match(/silence_start:\s*([0-9.]+)/i);
+    if (startMatch) {
+      lastStart = Number(startMatch[1]);
+      continue;
+    }
+    const endMatch = line.match(/silence_end:\s*([0-9.]+)\s*\|\s*silence_duration:\s*([0-9.]+)/i);
+    if (!endMatch) continue;
+    const end = Number(endMatch[1]);
+    const duration = Number(endMatch[2]);
+    const start = Number.isFinite(lastStart) ? Number(lastStart) : end - duration;
+    if (Number.isFinite(start) && Number.isFinite(end) && end > start) {
+      silences.push({
+        start: Math.max(0, start),
+        end: Math.max(0, end),
+        duration: Math.max(0, Number.isFinite(duration) ? duration : end - start)
+      });
+    }
+    lastStart = null;
+  }
+  return silences;
+};
+
+const buildSpeechAwareAudioWindows = ({
+  durationSec = 0,
+  silences = [],
+  maxSegmentSec = 7
+} = {}) => {
+  const total = Math.max(0.01, Number(durationSec || 0));
+  const maxSec = Math.max(1, Math.min(7, Number(maxSegmentSec || 7)));
+  if (total <= maxSec) return [{ start: 0, end: total }];
+  const silenceMidpoints = (Array.isArray(silences) ? silences : [])
+    .map((entry) => {
+      const start = Number(entry?.start || 0);
+      const end = Number(entry?.end || 0);
+      return end > start ? start + (end - start) / 2 : NaN;
+    })
+    .filter((value) => Number.isFinite(value) && value > 0 && value < total)
+    .sort((a, b) => a - b);
+  const windows = [];
+  let cursor = 0;
+  const minSegmentSec = 0.8;
+  while (cursor < total - 0.01) {
+    const remaining = total - cursor;
+    if (remaining <= maxSec) {
+      windows.push({ start: cursor, end: total });
+      break;
+    }
+    const target = cursor + maxSec;
+    const earliestCut = cursor + minSegmentSec;
+    const candidates = silenceMidpoints.filter((point) => point >= earliestCut && point <= target + 0.001);
+    let cut = candidates.length ? candidates[candidates.length - 1] : target;
+    if (!Number.isFinite(cut) || cut <= cursor + 0.2) cut = Math.min(total, cursor + maxSec);
+    if (cut - cursor > maxSec + 0.001) cut = cursor + maxSec;
+    windows.push({ start: cursor, end: cut });
+    cursor = cut;
+  }
+  if (!windows.length) windows.push({ start: 0, end: Math.min(total, maxSec) });
+  const normalized = [];
+  for (const win of windows) {
+    const start = Math.max(0, Number(win?.start || 0));
+    const end = Math.min(total, Math.max(start + 0.2, Number(win?.end || 0)));
+    if (end - start < 0.15) continue;
+    normalized.push({ start, end });
+  }
+  return normalized.length ? normalized : [{ start: 0, end: Math.min(total, maxSec) }];
+};
+
+const splitAudioForComfy = async ({
+  audioPath = '',
+  maxSegmentSec = 7,
+  singleSegmentSec = 0,
+  fullAudioMode = false,
+  leadingSilenceSec = 1.5,
+  trimStartSec = 0,
+  trimEndSec = 0,
+  noiseDb = -34,
+  minSilenceSec = 0.22
+} = {}) => {
+  const sourcePath = path.resolve(expandHomePath(String(audioPath || '').trim()));
+  if (!sourcePath || !fs.existsSync(sourcePath)) throw new Error('Audio file not found.');
+  const totalDurationSec = await getAudioDurationSeconds(sourcePath);
+  const normalizedTrimStartSec = Math.max(0, Math.min(totalDurationSec, Number(trimStartSec || 0) || 0));
+  const normalizedTrimEndSecRaw = Number.isFinite(Number(trimEndSec)) ? Number(trimEndSec) : totalDurationSec;
+  const normalizedTrimEndSec = Math.max(normalizedTrimStartSec + 0.05, Math.min(totalDurationSec, normalizedTrimEndSecRaw || totalDurationSec));
+  const selectedDurationSec = Math.max(0.05, normalizedTrimEndSec - normalizedTrimStartSec);
+  const forcedSingleSegmentSec = Math.max(0, Number(singleSegmentSec || 0) || 0);
+  const useFullAudio = !!fullAudioMode;
+  const normalizedLeadingSilenceSec = Math.max(0, Math.min(4, Math.round((Number(leadingSilenceSec || 0) || 0) * 10) / 10));
+  const silencesRaw =
+    forcedSingleSegmentSec > 0 || useFullAudio ? [] : await detectAudioSilenceRanges(sourcePath, { noiseDb, minSilenceSec });
+  const silences = silencesRaw
+    .map((entry) => {
+      const start = Math.max(normalizedTrimStartSec, Number(entry?.start || 0));
+      const end = Math.min(normalizedTrimEndSec, Number(entry?.end || 0));
+      if (!(end > start)) return null;
+      return {
+        start: Math.max(0, start - normalizedTrimStartSec),
+        end: Math.max(0, end - normalizedTrimStartSec),
+        duration: Math.max(0, end - start)
+      };
+    })
+    .filter(Boolean);
+  const windows =
+    useFullAudio
+      ? [{ start: 0, end: selectedDurationSec }]
+      : forcedSingleSegmentSec > 0
+      ? [{ start: 0, end: Math.min(selectedDurationSec, forcedSingleSegmentSec) }]
+      : buildSpeechAwareAudioWindows({
+          durationSec: selectedDurationSec,
+          silences,
+          maxSegmentSec
+        });
+  fs.mkdirSync(COMFY_AUDIO_SEGMENTS_CACHE_DIR, { recursive: true });
+  const tmpRoot = fs.mkdtempSync(path.join(COMFY_AUDIO_SEGMENTS_CACHE_DIR, 'comfy-audio-'));
+  const ext = path.extname(sourcePath || '').trim() || '.m4a';
+  const baseName = path.basename(sourcePath, ext).replace(/[^\w.-]+/g, '_') || 'audio';
+  const segments = [];
+  for (let i = 0; i < windows.length; i += 1) {
+    const win = windows[i] || {};
+    const relativeStart = Math.max(0, Number(win.start || 0));
+    const relativeEnd = Math.min(selectedDurationSec, Math.max(relativeStart + 0.2, Number(win.end || 0)));
+    const rawStart = normalizedTrimStartSec + relativeStart;
+    const rawEnd = Math.min(normalizedTrimEndSec, normalizedTrimStartSec + relativeEnd);
+    const rawDurationSec = Math.max(0.2, rawEnd - rawStart);
+    const delayedDurationSec = rawDurationSec + normalizedLeadingSilenceSec;
+    const targetLengthSec =
+      useFullAudio
+        ? Math.max(1, Math.ceil(selectedDurationSec + normalizedLeadingSilenceSec))
+        : forcedSingleSegmentSec > 0
+        ? Math.max(1, Math.ceil(Math.min(forcedSingleSegmentSec, selectedDurationSec) + normalizedLeadingSilenceSec))
+        : Math.max(1, Math.ceil(delayedDurationSec));
+    const outputPath = path.join(tmpRoot, `${baseName}-seg-${String(i + 1).padStart(2, '0')}.m4a`);
+    const delayMs = Math.round(normalizedLeadingSilenceSec * 1000);
+    const padDurSec = Math.max(0, targetLengthSec - delayedDurationSec);
+    const audioFilter = delayMs > 0
+      ? `adelay=${delayMs}:all=1,apad=pad_dur=${padDurSec.toFixed(3)},atrim=0:${targetLengthSec.toFixed(3)}`
+      : `apad=pad_dur=${Math.max(0, targetLengthSec - rawDurationSec).toFixed(3)},atrim=0:${targetLengthSec.toFixed(3)}`;
+    const trim = await runLocalProcessCapture({
+      command: 'ffmpeg',
+      args: [
+        '-hide_banner',
+        '-ss',
+        rawStart.toFixed(3),
+        '-t',
+        rawDurationSec.toFixed(3),
+        '-i',
+        sourcePath,
+        '-af',
+        audioFilter,
+        '-vn',
+        '-c:a',
+        'aac',
+        '-b:a',
+        '192k',
+        '-y',
+        outputPath
+      ],
+      timeoutMs: 180_000
+    });
+    if (trim.code !== 0 || !fs.existsSync(outputPath)) {
+      throw new Error(`Failed to create segment ${i + 1}: ${String(trim.stderr || trim.stdout || '').trim() || 'ffmpeg error'}`);
+    }
+    segments.push({
+      id: `seg-${i + 1}`,
+      index: i + 1,
+      path: outputPath,
+      startSec: Number(rawStart.toFixed(3)),
+      endSec: Number(rawEnd.toFixed(3)),
+      rawDurationSec: Number(rawDurationSec.toFixed(3)),
+      videoLengthSec: targetLengthSec,
+      leadingSilenceSec: normalizedLeadingSilenceSec
+    });
+  }
+  return {
+    sourcePath,
+    totalDurationSec: Number(selectedDurationSec.toFixed(3)),
+    sourceDurationSec: Number(totalDurationSec.toFixed(3)),
+    trimStartSec: Number(normalizedTrimStartSec.toFixed(3)),
+    trimEndSec: Number(normalizedTrimEndSec.toFixed(3)),
+    silenceCount: silences.length,
+    segments
+  };
+};
+
+const cloneJsonSafe = (value = null) => {
+  if (value == null) return value;
+  try {
+    return JSON.parse(JSON.stringify(value));
+  } catch (_err) {
+    return null;
+  }
+};
+
+const normalizeComfyWorkflowPrompt = (value = null) => {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    throw new Error('Workflow JSON must be an API-format object keyed by node IDs.');
+  }
+  if (Array.isArray(value?.nodes) && value?.last_node_id) {
+    throw new Error('Workflow JSON is UI format. Export it with "Save (API Format)" in ComfyUI.');
+  }
+  const keys = Object.keys(value || {});
+  if (!keys.length) throw new Error('Workflow JSON is empty.');
+  const firstNode = value[keys[0]];
+  if (!firstNode || typeof firstNode !== 'object' || !firstNode.class_type) {
+    throw new Error('Workflow JSON does not look like Comfy API format.');
+  }
+  return value;
+};
+
+const loadComfyWorkflowTemplateFromFile = (filePath = '') => {
+  const target = path.resolve(expandHomePath(String(filePath || '').trim()));
+  if (!target || !fs.existsSync(target)) {
+    throw new Error(`Workflow file not found: ${filePath || target}`);
+  }
+  let parsed = null;
+  try {
+    const raw = fs.readFileSync(target, 'utf8');
+    parsed = JSON.parse(raw);
+  } catch (err) {
+    throw new Error(`Workflow file is invalid JSON: ${String(err?.message || '').trim() || target}`);
+  }
+  const template = normalizeComfyWorkflowPrompt(parsed);
+  return {
+    template,
+    source: 'file',
+    name: path.basename(target),
+    path: target
+  };
+};
+
+const getComfyWorkflowStorageFiles = (target = 'video') => {
+  const clean = String(target || '').trim().toLowerCase();
+  if (clean === 'image') {
+    return {
+      apiFile: RUNPOD_COMFY_IMAGE_WORKFLOW_FILE,
+      editableFile: RUNPOD_COMFY_IMAGE_EDITABLE_WORKFLOW_FILE,
+      defaultApiName: 'boreal_qwen_image_workflow_api.json',
+      defaultEditableName: 'boreal_qwen_image_workflow.json'
+    };
+  }
+  return {
+    apiFile: RUNPOD_COMFY_WORKFLOW_FILE,
+    editableFile: RUNPOD_COMFY_EDITABLE_WORKFLOW_FILE,
+    defaultApiName: 'runpod_comfy_workflow_api_v1.json',
+    defaultEditableName: 'editable_workflow.json'
+  };
+};
+
+const loadPersistedComfyWorkflowTemplate = (target = 'video') => {
+  const files = getComfyWorkflowStorageFiles(target);
+  if (!fs.existsSync(files.apiFile)) return null;
+  let parsed = null;
+  try {
+    const raw = fs.readFileSync(files.apiFile, 'utf8');
+    parsed = JSON.parse(raw);
+  } catch (_err) {
+    return null;
+  }
+  const template = normalizeComfyWorkflowPrompt(parsed?.workflowTemplate || parsed);
+  return {
+    template,
+    source: 'persisted',
+    name: String(parsed?.workflowName || files.defaultApiName).trim() || files.defaultApiName,
+    path: files.apiFile
+  };
+};
+
+const persistComfyWorkflowTemplate = ({ workflowTemplate = null, workflowName = '', target = 'video' } = {}) => {
+  const files = getComfyWorkflowStorageFiles(target);
+  const template = normalizeComfyWorkflowPrompt(cloneJsonSafe(workflowTemplate));
+  const cleanName = String(workflowName || '').trim() || files.defaultApiName;
+  const payload = {
+    workflowName: cleanName,
+    workflowTemplate: template,
+    updatedAt: Date.now()
+  };
+  fs.writeFileSync(files.apiFile, JSON.stringify(payload, null, 2), 'utf8');
+  return {
+    template,
+    source: 'persisted',
+    name: cleanName,
+    path: files.apiFile
+  };
+};
+
+const looksLikeComfyUiWorkflow = (value = null) =>
+  !!(
+    value &&
+    typeof value === 'object' &&
+    !Array.isArray(value) &&
+    Array.isArray(value.nodes) &&
+    (Array.isArray(value.links) || value.version != null || value.extra != null)
+  );
+
+const loadComfyEditableWorkflowSnapshot = (target = 'video') => {
+  const files = getComfyWorkflowStorageFiles(target);
+  if (!fs.existsSync(files.editableFile)) return null;
+  try {
+    const parsed = JSON.parse(fs.readFileSync(files.editableFile, 'utf8'));
+    const workflow = parsed?.workflow && typeof parsed.workflow === 'object' ? parsed.workflow : parsed;
+    if (!looksLikeComfyUiWorkflow(workflow)) return null;
+    return {
+      workflow,
+      name: String(parsed?.workflowName || files.defaultEditableName).trim() || files.defaultEditableName,
+      path: files.editableFile,
+      updatedAt: Number(parsed?.updatedAt || 0) || 0
+    };
+  } catch (_err) {
+    return null;
+  }
+};
+
+const persistComfyEditableWorkflowSnapshot = ({ workflow = null, workflowName = '', target = 'video' } = {}) => {
+  const files = getComfyWorkflowStorageFiles(target);
+  if (!looksLikeComfyUiWorkflow(workflow)) {
+    throw new Error('Comfy editor did not return a valid visual workflow graph.');
+  }
+  const cleanName = String(workflowName || files.defaultEditableName).trim() || files.defaultEditableName;
+  const payload = {
+    workflowName: cleanName,
+    workflow,
+    updatedAt: Date.now()
+  };
+  fs.writeFileSync(files.editableFile, JSON.stringify(payload, null, 2), 'utf8');
+  return {
+    workflow,
+    name: cleanName,
+    path: files.editableFile
+  };
+};
+
+const discoverComfyWorkflowTemplateFromDownloads = () => {
+  const downloadsDir = path.join(os.homedir(), 'Downloads');
+  if (!fs.existsSync(downloadsDir)) return null;
+  const entries = fs
+    .readdirSync(downloadsDir, { withFileTypes: true })
+    .filter((entry) => entry?.isFile?.() && /\.json$/i.test(String(entry.name || '').trim()))
+    .map((entry) => {
+      const filePath = path.join(downloadsDir, entry.name);
+      const stat = fs.statSync(filePath);
+      return {
+        name: String(entry.name || '').trim(),
+        path: filePath,
+        mtimeMs: Number(stat?.mtimeMs || 0) || 0,
+        size: Number(stat?.size || 0) || 0
+      };
+    })
+    .filter((entry) => entry.size > 0 && entry.size <= 8 * 1024 * 1024)
+    .sort((a, b) => b.mtimeMs - a.mtimeMs)
+    .slice(0, 24);
+
+  for (const entry of entries) {
+    try {
+      const loaded = loadComfyWorkflowTemplateFromFile(entry.path);
+      if (loaded?.template) {
+        return {
+          ...loaded,
+          source: 'downloads-auto'
+        };
+      }
+    } catch (_err) {}
+  }
+  return null;
+};
+
+const resolveComfyWorkflowTemplate = ({
+  workflowTemplate = null,
+  workflowName = '',
+  workflowPath = ''
+} = {}) => {
+  if (workflowTemplate && typeof workflowTemplate === 'object') {
+    try {
+      return persistComfyWorkflowTemplate({ workflowTemplate, workflowName });
+    } catch (err) {
+      const msg = String(err?.message || '').trim();
+      throw new Error(msg || 'Provided workflow template is invalid.');
+    }
+  }
+  const explicitPath = String(workflowPath || '').trim();
+  if (explicitPath) {
+    return loadComfyWorkflowTemplateFromFile(explicitPath);
+  }
+  const envPath = String(process.env.COMFY_WORKFLOW_API_PATH || '').trim();
+  if (envPath) {
+    try {
+      return loadComfyWorkflowTemplateFromFile(envPath);
+    } catch (_err) {}
+  }
+  try {
+    const persisted = loadPersistedComfyWorkflowTemplate();
+    if (persisted?.template) return persisted;
+  } catch (_err) {}
+  try {
+    const discovered = discoverComfyWorkflowTemplateFromDownloads();
+    if (discovered?.template) {
+      const persisted = persistComfyWorkflowTemplate({
+        workflowTemplate: discovered.template,
+        workflowName: discovered.name
+      });
+      return {
+        ...persisted,
+        source: discovered.source || 'downloads-auto'
+      };
+    }
+  } catch (_err) {}
+  throw new Error(
+    'No Comfy API workflow template is configured. Set COMFY_WORKFLOW_API_PATH or save one via the app workflow profile, then retry.'
+  );
+};
+
+const findWorkflowNodeId = (workflow = {}, { classType = '', titleIncludes = '' } = {}) => {
+  const cleanClass = String(classType || '').trim().toLowerCase();
+  const cleanTitle = String(titleIncludes || '').trim().toLowerCase();
+  const entries = Object.entries(workflow || {});
+  for (const [nodeId, node] of entries) {
+    const nodeClass = String(node?.class_type || '').trim().toLowerCase();
+    const nodeTitle = String(node?._meta?.title || '').trim().toLowerCase();
+    if (cleanClass && nodeClass !== cleanClass) continue;
+    if (cleanTitle && !nodeTitle.includes(cleanTitle)) continue;
+    return nodeId;
+  }
+  return '';
+};
+
+const setWorkflowNodeInputValue = (workflow = {}, nodeId = '', key = '', value = null) => {
+  if (!workflow || typeof workflow !== 'object') return false;
+  const node = workflow[nodeId];
+  if (!node || typeof node !== 'object') return false;
+  if (!node.inputs || typeof node.inputs !== 'object') node.inputs = {};
+  node.inputs[String(key || '').trim()] = value;
+  return true;
+};
+
+const normalizeComfyLengthSeconds = (lengthSeconds = 7) =>
+  Math.max(1, Math.min(3600, Math.round(Number(lengthSeconds || 7) || 7)));
+
+const patchWorkflowLengthTargets = (workflow = {}, lengthSeconds = 10) => {
+  const lenSec = normalizeComfyLengthSeconds(lengthSeconds);
+  const patched = [];
+  let hasVideoLength = false;
+  let hasLengthInSeconds = false;
+  let hasTrimAudioVideoLength = false;
+  let hasStage1SamplerLengthInSeconds = false;
+  let hasVideoLengthAlias = false;
+  let hasLengthInSecondsAlias = false;
+  let usedFallbackKeyMatch = false;
+  const matchedNodes = [];
+  const entries = Object.entries(workflow || {});
+  const canonicalKeys = new Set([
+    'length_in_seconds',
+    'video_length',
+    'seconds',
+    'duration_seconds',
+    'duration'
+  ]);
+  for (const [nodeId, node] of entries) {
+    const title = String(node?._meta?.title || '').trim().toLowerCase();
+    const classType = String(node?.class_type || '').trim();
+    const inputs = node?.inputs && typeof node.inputs === 'object' ? node.inputs : null;
+    if (!inputs) continue;
+    const inputKeys = Object.keys(inputs || {});
+    for (const key of inputKeys) {
+      const cleanKey = String(key || '').trim().toLowerCase();
+      const byKey = canonicalKeys.has(cleanKey);
+      const byTrimAudio =
+        /trim\s*audio/i.test(title) &&
+        (cleanKey === 'video_length' || cleanKey === 'length_in_seconds' || cleanKey === 'seconds' || cleanKey === 'duration');
+      const byLengthControl =
+        /length\s*in\s*seconds/i.test(title) &&
+        (cleanKey === 'value' || cleanKey === 'length_in_seconds' || cleanKey === 'seconds');
+      if (!byKey && !byTrimAudio && !byLengthControl) continue;
+      setWorkflowNodeInputValue(workflow, nodeId, key, lenSec);
+      if (cleanKey === 'video_length') hasVideoLength = true;
+      if (cleanKey === 'length_in_seconds') hasLengthInSeconds = true;
+      if (cleanKey === 'duration' || cleanKey === 'duration_seconds' || cleanKey === 'seconds') hasVideoLengthAlias = true;
+      if (cleanKey === 'value') hasLengthInSecondsAlias = true;
+      if (/trim\s*audio/i.test(title) && cleanKey === 'video_length') hasTrimAudioVideoLength = true;
+      if (/stage\s*1\s*sampler/i.test(title) && cleanKey === 'length_in_seconds') hasStage1SamplerLengthInSeconds = true;
+      if (byKey && !byTrimAudio && !byLengthControl) usedFallbackKeyMatch = true;
+      patched.push({
+        nodeId: String(nodeId || '').trim(),
+        classType,
+        title: String(node?._meta?.title || '').trim(),
+        key: String(key || '').trim(),
+        value: lenSec
+      });
+      matchedNodes.push({
+        nodeId: String(nodeId || '').trim(),
+        classType,
+        title: String(node?._meta?.title || '').trim(),
+        key: String(key || '').trim()
+      });
+    }
+  }
+  const strictLengthTargetsSatisfied = hasTrimAudioVideoLength && hasStage1SamplerLengthInSeconds;
+  const relaxedLengthTargetsSatisfied =
+    (hasVideoLength || hasVideoLengthAlias) &&
+    (hasLengthInSeconds || hasLengthInSecondsAlias);
+  const verificationMode = strictLengthTargetsSatisfied
+    ? 'strict-title-and-key'
+    : relaxedLengthTargetsSatisfied
+    ? 'relaxed-key-match'
+    : 'missing-required-keys';
+  return {
+    lenSec,
+    patched,
+    flags: {
+      hasVideoLength,
+      hasLengthInSeconds,
+      hasTrimAudioVideoLength,
+      hasStage1SamplerLengthInSeconds,
+      hasVideoLengthAlias,
+      hasLengthInSecondsAlias,
+      strictLengthTargetsSatisfied,
+      relaxedLengthTargetsSatisfied,
+      verificationMode,
+      usedFallbackKeyMatch,
+      matchedNodes,
+      sameValueApplied: true
+    }
+  };
+};
+
+const findWorkflowStage1SeedTargets = (workflow = {}, allowedKeys = ['seed']) => {
+  const keys = Array.isArray(allowedKeys) && allowedKeys.length ? allowedKeys : ['seed'];
+  const preferred = [];
+  const fallback = [];
+  for (const [nodeId, node] of Object.entries(workflow || {})) {
+    const title = String(node?._meta?.title || '').trim();
+    const titleLc = title.toLowerCase();
+    const classType = String(node?.class_type || '').trim();
+    const classLc = classType.toLowerCase();
+    const inputs = node?.inputs && typeof node.inputs === 'object' ? node.inputs : null;
+    if (!inputs) continue;
+    for (const key of keys) {
+      const inputKey = String(key || '').trim();
+      if (!inputKey || !Object.prototype.hasOwnProperty.call(inputs, inputKey)) continue;
+      const candidate = {
+        nodeId: String(nodeId || '').trim(),
+        title,
+        classType,
+        key: inputKey,
+        value: inputs[inputKey]
+      };
+      if (/stage\s*1\s*(seed|sampler)/i.test(titleLc)) preferred.push(candidate);
+      else if (/randomnoise|sampler|ksampler/.test(classLc) || /seed|sampler/.test(titleLc)) fallback.push(candidate);
+    }
+  }
+  return preferred.length ? preferred : fallback;
+};
+
+const normalizeWorkflowSeedValue = (seedValue = '') => {
+  const raw = String(seedValue ?? '').trim();
+  if (!raw) return '';
+  if (!/^\d+$/.test(raw)) throw new Error('Stage 1 seed must be an unsigned integer.');
+  try {
+    const n = BigInt(raw);
+    if (n < 0n) throw new Error('Stage 1 seed must be non-negative.');
+    const max = BigInt(Number.MAX_SAFE_INTEGER);
+    return (n > max ? max : n).toString();
+  } catch (_err) {
+    throw new Error('Stage 1 seed is invalid.');
+  }
+};
+
+const coerceWorkflowSeedForInput = (seed = '', previousValue = null) => {
+  const normalized = normalizeWorkflowSeedValue(seed);
+  if (!normalized) return '';
+  if (typeof previousValue === 'number') {
+    const numeric = Number(normalized);
+    return Number.isFinite(numeric) ? numeric : Number.MAX_SAFE_INTEGER;
+  }
+  return normalized;
+};
+
+const patchWorkflowStage1SeedControl = (workflow = {}, controlAfterGenerate = 'random') => {
+  const control = String(controlAfterGenerate || '').trim().toLowerCase() === 'fixed' ? 'fixed' : 'random';
+  const targets = findWorkflowStage1SeedTargets(workflow, ['control_after_generate']);
+  if (!targets.length) {
+    return {
+      patched: false,
+      controlAfterGenerate: control,
+      nodeId: '',
+      title: '',
+      classType: '',
+      patches: []
+    };
+  }
+  for (const target of targets) {
+    setWorkflowNodeInputValue(workflow, target.nodeId, target.key, control);
+  }
+  return {
+    patched: true,
+    controlAfterGenerate: control,
+    nodeId: targets[0]?.nodeId || '',
+    title: targets[0]?.title || '',
+    classType: targets[0]?.classType || '',
+    patches: targets.map((target) => ({
+      nodeId: target.nodeId,
+      title: target.title,
+      classType: target.classType,
+      key: target.key,
+      value: control
+    }))
+  };
+};
+
+const patchWorkflowStage1Seed = (workflow = {}, seedValue = '') => {
+  let normalized = normalizeWorkflowSeedValue(seedValue);
+  const targets = findWorkflowStage1SeedTargets(workflow, ['seed', 'noise_seed']);
+  if (!normalized && targets.length) normalized = normalizeWorkflowSeedValue(targets[0]?.value);
+  if (!normalized) {
+    return {
+      patched: false,
+      seed: '',
+      nodeId: '',
+      title: '',
+      classType: '',
+      key: '',
+      patches: []
+    };
+  }
+  if (!targets.length) {
+    return {
+      patched: false,
+      seed: normalized,
+      nodeId: '',
+      title: '',
+      classType: '',
+      key: '',
+      patches: []
+    };
+  }
+  const patches = [];
+  for (const target of targets) {
+    const value = coerceWorkflowSeedForInput(normalized, target.value);
+    setWorkflowNodeInputValue(workflow, target.nodeId, target.key, value);
+    patches.push({
+      nodeId: target.nodeId,
+      title: target.title,
+      classType: target.classType,
+      key: target.key,
+      value
+    });
+  }
+  return {
+    patched: true,
+    seed: normalized,
+    nodeId: targets[0]?.nodeId || '',
+    title: targets[0]?.title || '',
+    classType: targets[0]?.classType || '',
+    key: targets[0]?.key || '',
+    patches
+  };
+};
+
+const createRandomStage1Seed = () => {
+  try {
+    return crypto.randomBytes(6).readUIntBE(0, 6).toString();
+  } catch (_err) {
+    return String(Math.floor(Math.random() * Number.MAX_SAFE_INTEGER));
+  }
+};
+
+const patchComfyWorkflowInputs = ({
+  workflowTemplate = null,
+  promptText = '',
+  audioFileName = '',
+  imageFileName = '',
+  lengthSeconds = 10,
+  stage1SeedControl = 'random',
+  stage1Seed = ''
+} = {}) => {
+  const template = normalizeComfyWorkflowPrompt(cloneJsonSafe(workflowTemplate));
+  const audioNodeId =
+    findWorkflowNodeId(template, { classType: 'LoadAudio', titleIncludes: 'load audio' }) ||
+    findWorkflowNodeId(template, { classType: 'LoadAudio' });
+  const imageNodeId =
+    findWorkflowNodeId(template, { classType: 'LoadImage', titleIncludes: 'first frame' }) ||
+    findWorkflowNodeId(template, { classType: 'LoadImage' });
+  const promptNodeId =
+    findWorkflowNodeId(template, { classType: 'CLIPTextEncode', titleIncludes: 'positive prompt' }) ||
+    findWorkflowNodeId(template, { classType: 'CLIPTextEncode' });
+  const stage2VideoNodeId =
+    findWorkflowNodeId(template, { classType: 'VHS_VideoCombine', titleIncludes: 'stage 2 video' }) ||
+    findWorkflowNodeId(template, { classType: 'VHS_VideoCombine' });
+
+  if (!audioNodeId) throw new Error('Workflow is missing a LoadAudio node.');
+  if (!imageNodeId) throw new Error('Workflow is missing a LoadImage node for first frame.');
+  if (!promptNodeId) throw new Error('Workflow is missing a CLIPTextEncode positive prompt node.');
+
+  const textValue = String(promptText || '').trim();
+  const audioName = String(audioFileName || '').trim();
+  const imageName = String(imageFileName || '').trim();
+  const lenSec = normalizeComfyLengthSeconds(lengthSeconds);
+  if (!audioName) throw new Error('Audio file name is missing after upload.');
+  if (!imageName) throw new Error('Image file name is missing after upload.');
+
+  setWorkflowNodeInputValue(template, audioNodeId, 'audio', audioName);
+  setWorkflowNodeInputValue(template, imageNodeId, 'image', imageName);
+  setWorkflowNodeInputValue(template, promptNodeId, 'text', textValue);
+  const lengthPatch = patchWorkflowLengthTargets(template, lenSec);
+  const stage1SeedPatch = patchWorkflowStage1SeedControl(template, stage1SeedControl);
+  let stage1SeedValuePatch = patchWorkflowStage1Seed(template, stage1Seed);
+  const seedControlMode = String(stage1SeedPatch?.controlAfterGenerate || '').trim().toLowerCase() === 'fixed' ? 'fixed' : 'random';
+  if (!String(stage1SeedValuePatch?.seed || '').trim() && seedControlMode === 'random') {
+    const randomSeed = createRandomStage1Seed();
+    stage1SeedValuePatch = patchWorkflowStage1Seed(template, randomSeed);
+  }
+  if (!stage1SeedValuePatch?.patched) {
+    throw new Error(
+      'Workflow is missing a patchable Stage 1 seed input. Expected a Stage 1 Seed/RandomNoise noise_seed or sampler seed input so retries can force a fresh generation.'
+    );
+  }
+  if (!Array.isArray(lengthPatch?.patched) || !lengthPatch.patched.length) {
+    throw new Error('Workflow is missing recognizable length controls (expected length_in_seconds/video_length).');
+  }
+  const strictMatch = !!lengthPatch?.flags?.strictLengthTargetsSatisfied;
+  const relaxedMatch = !!lengthPatch?.flags?.relaxedLengthTargetsSatisfied;
+  if (!strictMatch && !relaxedMatch) {
+    const matchedSummary = Array.isArray(lengthPatch?.flags?.matchedNodes)
+      ? lengthPatch.flags.matchedNodes.slice(0, 8).map((n) => `${n.nodeId}:${n.key}`).join(', ')
+      : '';
+    throw new Error(
+      `Workflow must include length controls for both keys: video_length and length_in_seconds. Could not verify both in API workflow JSON.${matchedSummary ? ` Matched keys: ${matchedSummary}.` : ''}`
+    );
+  }
+
+  return {
+    prompt: template,
+    patchedNodeIds: {
+      audioNodeId,
+      imageNodeId,
+      promptNodeId,
+      stage2VideoNodeId,
+      stage1SamplerNodeId: stage1SeedPatch?.nodeId || stage1SeedValuePatch?.nodeId || '',
+      stage1SeedNodeId: stage1SeedValuePatch?.nodeId || ''
+    },
+    patchedLengthTargets: lengthPatch.patched,
+    lengthPatchFlags: lengthPatch.flags,
+    lengthSeconds: lenSec,
+    stage1SeedControl: stage1SeedPatch?.controlAfterGenerate || 'random',
+    stage1SeedPatch,
+    stage1Seed: stage1SeedValuePatch?.seed || '',
+    stage1SeedValuePatch
+  };
+};
+
+const createRandomComfySeed = () => Math.max(1, Math.floor(Math.random() * Number.MAX_SAFE_INTEGER));
+
+const patchComfyImageWorkflowInputs = ({ workflowTemplate = null, promptText = '', seed = '' } = {}) => {
+  const template = normalizeComfyWorkflowPrompt(cloneJsonSafe(workflowTemplate));
+  const textValue = String(promptText || '').trim();
+  if (!textValue) throw new Error('Image prompt is required.');
+  const seedValue = String(seed || createRandomComfySeed()).trim();
+  let patchedPrompt = false;
+  let patchedSeed = false;
+  let promptOnlyLatentPatched = false;
+  const emptyLatentNodeId =
+    findWorkflowNodeId(template, { classType: 'EmptySD3LatentImage', titleIncludes: 'emptysd3latentimage' }) ||
+    findWorkflowNodeId(template, { classType: 'EmptySD3LatentImage' });
+  Object.entries(template).forEach(([nodeId, node]) => {
+    if (!node || typeof node !== 'object') return;
+    const classType = String(node?.class_type || '').trim();
+    const title = String(node?._meta?.title || '').trim();
+    const inputs = node.inputs && typeof node.inputs === 'object' ? node.inputs : {};
+    if (classType === 'CLIPTextEncode' && /positive/i.test(title)) {
+      inputs.text = textValue;
+      node.inputs = inputs;
+      patchedPrompt = true;
+    }
+    if ((classType === 'KSampler' || /sampler|noise/i.test(classType)) && Object.prototype.hasOwnProperty.call(inputs, 'seed')) {
+      inputs.seed = Number(seedValue);
+      node.inputs = inputs;
+      patchedSeed = true;
+    }
+    if (Object.prototype.hasOwnProperty.call(inputs, 'noise_seed')) {
+      inputs.noise_seed = Number(seedValue);
+      node.inputs = inputs;
+      patchedSeed = true;
+    }
+    if (
+      emptyLatentNodeId &&
+      classType === 'KSampler' &&
+      Array.isArray(inputs.latent_image) &&
+      inputs.latent_image.length >= 2
+    ) {
+      const upstreamNodeId = String(inputs.latent_image[0] || '').trim();
+      const upstreamNode = template?.[upstreamNodeId];
+      const upstreamClass = String(upstreamNode?.class_type || '').trim();
+      const upstreamInputs = upstreamNode?.inputs && typeof upstreamNode.inputs === 'object' ? upstreamNode.inputs : {};
+      const pixelsRef = Array.isArray(upstreamInputs.pixels) ? upstreamInputs.pixels : [];
+      const pixelsNodeId = String(pixelsRef[0] || '').trim();
+      const pixelsNode = template?.[pixelsNodeId];
+      const pixelsClass = String(pixelsNode?.class_type || '').trim();
+      if (upstreamClass === 'VAEEncode' && pixelsClass === 'LoadImage') {
+        inputs.latent_image = [emptyLatentNodeId, 0];
+        node.inputs = inputs;
+        promptOnlyLatentPatched = true;
+      }
+    }
+    if (classType === 'SaveImage' && Object.prototype.hasOwnProperty.call(inputs, 'filename_prefix')) {
+      inputs.filename_prefix = 'boreal_qwen';
+      node.inputs = inputs;
+    }
+    if (classType === 'CLIPTextEncode' && !patchedPrompt && Object.prototype.hasOwnProperty.call(inputs, 'text') && !/negative/i.test(title)) {
+      inputs.text = textValue;
+      node.inputs = inputs;
+      patchedPrompt = true;
+    }
+  });
+  if (!patchedPrompt) throw new Error('Image workflow is missing a patchable positive prompt node.');
+  return {
+    prompt: template,
+    promptText: textValue,
+    seed: seedValue,
+    patchedSeed,
+    promptOnlyLatentPatched,
+    emptyLatentNodeId: String(emptyLatentNodeId || '').trim()
+  };
+};
+
+const COMFY_MODEL_INPUT_DIRS = {
+  ckpt_name: ['checkpoints'],
+  checkpoint_name: ['checkpoints'],
+  unet_name: ['unet', 'diffusion_models'],
+  diffusion_model_name: ['diffusion_models', 'unet'],
+  model_name: ['checkpoints', 'diffusion_models', 'unet'],
+  vae_name: ['vae'],
+  clip_name: ['clip', 'text_encoders'],
+  clip_l_name: ['clip', 'text_encoders'],
+  clip_g_name: ['clip', 'text_encoders'],
+  t5xxl_name: ['clip', 'text_encoders'],
+  text_encoder_name: ['text_encoders', 'clip'],
+  lora_name: ['loras'],
+  lora: ['loras'],
+  control_net_name: ['controlnet'],
+  controlnet_name: ['controlnet'],
+  clip_vision_name: ['clip_vision'],
+  style_model_name: ['style_models'],
+  upscale_model: ['upscale_models'],
+  upscale_model_name: ['upscale_models'],
+  gligen_name: ['gligen'],
+  hypernetwork_name: ['hypernetworks'],
+  embedding_name: ['embeddings'],
+  photomaker_model_name: ['photomaker'],
+  instantid_file: ['insightface', 'controlnet'],
+  bbox_detector: ['ultralytics', 'bbox'],
+  segm_detector: ['ultralytics', 'segm'],
+  sam_model_name: ['sams'],
+  grounding_dino_model: ['grounding-dino'],
+  facerestore_model: ['facerestore_models'],
+  facerestore_model_name: ['facerestore_models']
+};
+
+const COMFY_MODEL_URL_KEYS = new Set([
+  'url',
+  'model_url',
+  'download_url',
+  'ckpt_url',
+  'checkpoint_url',
+  'lora_url',
+  'vae_url',
+  'unet_url',
+  'diffusion_model_url',
+  'clip_url',
+  'controlnet_url',
+  'source_url'
+]);
+
+const isComfyModelFileName = (value = '') =>
+  /\.(safetensors|ckpt|pt|pth|bin|gguf|onnx|engine|pkl)$/i.test(String(value || '').trim());
+
+const normalizeComfyDownloadUrl = (value = '') => {
+  const raw = String(value || '').trim();
+  if (!/^https?:\/\//i.test(raw)) return '';
+  try {
+    const parsed = new URL(raw);
+    if (/huggingface\.co$/i.test(parsed.hostname) || /\.huggingface\.co$/i.test(parsed.hostname)) {
+      parsed.pathname = parsed.pathname.replace('/blob/', '/resolve/');
+    }
+    return parsed.toString();
+  } catch (_err) {
+    return raw;
+  }
+};
+
+const COMFY_KNOWN_MODEL_URLS = {
+  'qwen_image_fp8_e4m3fn.safetensors': 'https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI/resolve/main/split_files/diffusion_models/qwen_image_fp8_e4m3fn.safetensors',
+  'qwen_2.5_vl_7b_fp8_scaled.safetensors': 'https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI/resolve/main/split_files/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors',
+  'qwen_image_vae.safetensors': 'https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI/resolve/main/split_files/vae/qwen_image_vae.safetensors',
+  'qwen-boreal-general-discrete-low-rank.safetensors': 'https://huggingface.co/kudzueye/boreal-qwen-image/resolve/main/qwen-boreal-general-discrete-low-rank.safetensors',
+  'qwen-boreal-small-discrete-low-rank.safetensors': 'https://huggingface.co/kudzueye/boreal-qwen-image/resolve/main/qwen-boreal-small-discrete-low-rank.safetensors',
+  'qwen-boreal-portraits-portraits-high-rank.safetensors': 'https://huggingface.co/kudzueye/boreal-qwen-image/resolve/main/qwen-boreal-portraits-portraits-high-rank.safetensors'
+};
+
+const collectComfyWorkflowAssetReferences = (workflowTemplate = null) => {
+  const workflow = normalizeComfyWorkflowPrompt(cloneJsonSafe(workflowTemplate));
+  const nodeClassTypes = new Set();
+  const modelRefs = [];
+  const seenModels = new Set();
+  for (const [nodeId, node] of Object.entries(workflow || {})) {
+    const classType = String(node?.class_type || '').trim();
+    if (classType) nodeClassTypes.add(classType);
+    const title = String(node?._meta?.title || '').trim();
+    const inputs = node?.inputs && typeof node.inputs === 'object' ? node.inputs : {};
+    const urlByStem = new Map();
+    for (const [key, value] of Object.entries(inputs || {})) {
+      const cleanKey = String(key || '').trim().toLowerCase();
+      const url = normalizeComfyDownloadUrl(value);
+      if (!url) continue;
+      urlByStem.set(cleanKey.replace(/_?url$/i, '').replace(/_?download$/i, ''), url);
+      urlByStem.set('', url);
+    }
+    for (const [key, value] of Object.entries(inputs || {})) {
+      const cleanKey = String(key || '').trim().toLowerCase();
+      const stringValue = String(value || '').trim();
+      if (!stringValue || /^https?:\/\//i.test(stringValue)) continue;
+      const dirs = COMFY_MODEL_INPUT_DIRS[cleanKey] || [];
+      const looksLikeModel = dirs.length > 0 || isComfyModelFileName(stringValue);
+      if (!looksLikeModel) continue;
+      const safeName = stringValue.replace(/\\/g, '/').replace(/^\/+/g, '');
+      if (!safeName || safeName === 'undefined' || safeName === 'none') continue;
+      const stem = cleanKey.replace(/_?name$/i, '').replace(/_?file$/i, '');
+      const sourceUrl =
+        urlByStem.get(stem) ||
+        urlByStem.get(cleanKey) ||
+        urlByStem.get(`${stem}_model`) ||
+        urlByStem.get('') ||
+        COMFY_KNOWN_MODEL_URLS[String(path.basename(safeName || '')).trim().toLowerCase()] ||
+        '';
+      const keyId = `${safeName.toLowerCase()}::${(dirs[0] || 'models').toLowerCase()}`;
+      if (seenModels.has(keyId)) continue;
+      seenModels.add(keyId);
+      modelRefs.push({
+        nodeId: String(nodeId || '').trim(),
+        classType,
+        title,
+        inputKey: String(key || '').trim(),
+        name: safeName,
+        dirs: dirs.length ? dirs : ['checkpoints', 'loras', 'vae', 'diffusion_models', 'unet', 'clip', 'text_encoders', 'controlnet'],
+        url: sourceUrl || ''
+      });
+    }
+  }
+  return {
+    nodeClassTypes: [...nodeClassTypes].sort((a, b) => a.localeCompare(b)),
+    modelRefs
+  };
+};
+
+const runComfyAssetSshCommand = async ({ apiKey = '', sshKeyPath = '', command = '', timeoutMs = 60_000 } = {}) => {
+  const env = getRunpodComfyEnv({ apiKey, sshKeyPath });
+  const state = loadRunpodComfyState();
+  const podId = String(state.podId || env.podId || '').trim();
+  if (!env.apiKey) throw new Error('RUNPOD_API_KEY is missing.');
+  if (!podId) throw new Error('No Comfy pod is selected.');
+  const pod = await findPodSnapshotById(env.apiKey, podId);
+  if (!pod) throw new Error(`Pod ${podId} was not found.`);
+  const sshPod = (await hydratePodForSsh(env.apiKey, pod)) || pod;
+  try {
+    return {
+      mode: 'tcp',
+      podId,
+      ...(await runSshExposedTcpCommand({
+        pod: sshPod,
+        sshKeyPath: env.sshKeyPath,
+        command,
+        timeoutMs
+      }))
+    };
+  } catch (tcpErr) {
+    const keyPath = path.resolve(expandHomePath(String(env.sshKeyPath || '').trim() || '~/.ssh/id_ed25519'));
+    try {
+      return {
+        mode: 'proxy',
+        podId,
+        ...(await runSshViaRunpodProxyCommand({
+          pod: sshPod,
+          keyPath,
+          command,
+          timeoutMs: Math.max(timeoutMs, 70_000)
+        }))
+      };
+    } catch (_proxyErr) {
+      throw tcpErr;
+    }
+  }
+};
+
+const buildComfyAssetRemoteCommand = ({ modelRefs = [], missingNodeTypes = [], autoDownload = true } = {}) => {
+  const payload = Buffer.from(
+    JSON.stringify({
+      modelRefs: Array.isArray(modelRefs) ? modelRefs : [],
+      missingNodeTypes: Array.isArray(missingNodeTypes) ? missingNodeTypes : [],
+      autoDownload: !!autoDownload
+    }),
+    'utf8'
+  ).toString('base64');
+  return `
+set -e
+export COMFY_ASSET_PAYLOAD_B64=${quoteShellArg(payload)}
+/workspace/venvs/comfyui/bin/python - <<'PY'
+import base64, json, os, re, subprocess, sys, urllib.request
+from pathlib import Path
+
+payload = json.loads(base64.b64decode(os.environ.get("COMFY_ASSET_PAYLOAD_B64", "")).decode("utf-8"))
+root = Path("/workspace/ComfyUI")
+models_root = root / "models"
+custom_root = root / "custom_nodes"
+auto_download = bool(payload.get("autoDownload"))
+result = {
+  "checkedModels": [],
+  "missingModels": [],
+  "downloadedModels": [],
+  "downloadErrors": [],
+  "missingNodes": payload.get("missingNodeTypes") or [],
+  "installedNodes": [],
+  "nodeInstallErrors": [],
+  "restartRequired": False
+}
+
+def safe_rel(name):
+  cleaned = str(name or "").replace("\\\\", "/").lstrip("/")
+  parts = [p for p in cleaned.split("/") if p not in ("", ".", "..")]
+  return "/".join(parts)
+
+def model_exists(name, dirs):
+  rel = safe_rel(name)
+  if not rel:
+    return ""
+  for d in dirs or []:
+    base = models_root / safe_rel(d)
+    candidates = [base / rel, base / Path(rel).name]
+    for candidate in candidates:
+      if candidate.exists():
+        return str(candidate)
+  return ""
+
+def download_file(url, dest):
+  dest.parent.mkdir(parents=True, exist_ok=True)
+  tmp = dest.with_suffix(dest.suffix + ".part")
+  req = urllib.request.Request(url, headers={"User-Agent": "ContentStudio-ComfyAssetInstaller/1.0"})
+  with urllib.request.urlopen(req, timeout=120) as response, open(tmp, "wb") as out:
+    while True:
+      chunk = response.read(1024 * 1024)
+      if not chunk:
+        break
+      out.write(chunk)
+  tmp.replace(dest)
+
+for ref in payload.get("modelRefs") or []:
+  name = safe_rel(ref.get("name"))
+  dirs = [safe_rel(d) for d in (ref.get("dirs") or []) if safe_rel(d)]
+  if not dirs:
+    dirs = ["checkpoints"]
+  found = model_exists(name, dirs)
+  row = dict(ref)
+  row["foundPath"] = found
+  result["checkedModels"].append(row)
+  if found:
+    continue
+  url = str(ref.get("url") or "").strip()
+  missing = dict(ref)
+  missing["reason"] = "missing-file"
+  result["missingModels"].append(missing)
+  if not auto_download or not url.startswith(("http://", "https://")):
+    continue
+  dest = models_root / dirs[0] / safe_rel(name)
+  try:
+    download_file(url, dest)
+    result["downloadedModels"].append({**ref, "path": str(dest)})
+  except Exception as exc:
+    result["downloadErrors"].append({**ref, "error": str(exc)})
+
+def load_json(path):
+  try:
+    return json.loads(Path(path).read_text(encoding="utf-8", errors="ignore"))
+  except Exception:
+    return None
+
+def walk(value):
+  if isinstance(value, dict):
+    yield value
+    for child in value.values():
+      yield from walk(child)
+  elif isinstance(value, list):
+    for child in value:
+      yield from walk(child)
+
+def github_url_from_entry(entry):
+  text = json.dumps(entry)
+  urls = re.findall(r"https://github\\.com/[^\\s\\\"'<>]+", text)
+  for url in urls:
+    return url.rstrip("/,;)")
+  return ""
+
+def find_node_repo(node_type):
+  cache_roots = [
+    root / "user" / "__manager" / "cache",
+    custom_root / "ComfyUI-Manager",
+    custom_root / "comfyui-manager",
+  ]
+  for cache_root in cache_roots:
+    if not cache_root.exists():
+      continue
+    for json_path in cache_root.rglob("*.json"):
+      data = load_json(json_path)
+      if data is None:
+        continue
+      for entry in walk(data):
+        haystack = json.dumps(entry)
+        if node_type not in haystack:
+          continue
+        url = github_url_from_entry(entry)
+        if url:
+          return url
+  return ""
+
+def repo_dir_name(url):
+  clean = url.split("#", 1)[0].split("?", 1)[0].rstrip("/")
+  name = clean.rsplit("/", 1)[-1]
+  return re.sub(r"[^A-Za-z0-9_.-]+", "-", name.replace(".git", "")) or "custom-node"
+
+for node_type in payload.get("missingNodeTypes") or []:
+  node_type = str(node_type or "").strip()
+  if not node_type or not auto_download:
+    continue
+  try:
+    repo = find_node_repo(node_type)
+    if not repo:
+      result["nodeInstallErrors"].append({"nodeType": node_type, "error": "No ComfyUI-Manager registry match found."})
+      continue
+    target = custom_root / repo_dir_name(repo)
+    if not target.exists():
+      subprocess.check_call(["git", "clone", "--depth", "1", repo, str(target)], cwd=str(custom_root))
+    req = target / "requirements.txt"
+    if req.exists():
+      subprocess.check_call([sys.executable, "-m", "pip", "install", "-r", str(req)])
+    result["installedNodes"].append({"nodeType": node_type, "repo": repo, "path": str(target)})
+    result["restartRequired"] = True
+  except Exception as exc:
+    result["nodeInstallErrors"].append({"nodeType": node_type, "error": str(exc)})
+
+print("__COMFY_ASSET_RESULT__" + json.dumps(result, ensure_ascii=True))
+PY
+`.trim();
+};
+
+const parseComfyAssetRemoteResult = (stdout = '') => {
+  const line = String(stdout || '')
+    .split(/\r?\n/)
+    .reverse()
+    .find((entry) => String(entry || '').startsWith('__COMFY_ASSET_RESULT__'));
+  if (!line) throw new Error('Remote asset check did not return a result payload.');
+  return JSON.parse(line.replace('__COMFY_ASSET_RESULT__', '').trim());
+};
+
+const ensureComfyWorkflowAssets = async ({
+  proxyUrl = '',
+  workflowTemplate = null,
+  workflowName = '',
+  workflowPath = '',
+  target = 'video',
+  apiKey = '',
+  sshKeyPath = '',
+  autoDownload = true
+} = {}) => {
+  const workflowResolution = workflowTemplate
+    ? { template: normalizeComfyWorkflowPrompt(cloneJsonSafe(workflowTemplate)), name: workflowName || 'workflow_api.json', source: 'payload' }
+    : workflowPath
+    ? loadComfyWorkflowTemplateFromFile(workflowPath)
+    : loadPersistedComfyWorkflowTemplate(target);
+  if (!workflowResolution?.template) throw new Error('No workflow template is available for asset validation.');
+  const proxy = sanitizeComfyProxyUrl(proxyUrl || loadRunpodComfyState().proxyUrl || '');
+  if (!proxy) throw new Error('Comfy proxy URL is unavailable. Connect ComfyUI first.');
+
+  const refs = collectComfyWorkflowAssetReferences(workflowResolution.template);
+  const objectInfo = await comfyApiRequest({ proxyUrl: proxy, endpoint: '/object_info', method: 'GET', timeoutMs: 30_000 });
+  const knownNodeTypes =
+    objectInfo.ok && objectInfo.json && typeof objectInfo.json === 'object'
+      ? new Set(Object.keys(objectInfo.json || {}).map((key) => String(key || '').trim()).filter(Boolean))
+      : new Set();
+  const missingNodeTypes = refs.nodeClassTypes.filter((classType) => classType && knownNodeTypes.size && !knownNodeTypes.has(classType));
+  const command = buildComfyAssetRemoteCommand({
+    modelRefs: refs.modelRefs,
+    missingNodeTypes,
+    autoDownload
+  });
+  const remote = await runComfyAssetSshCommand({
+    apiKey,
+    sshKeyPath,
+    command,
+    timeoutMs: 15 * 60_000
+  });
+  const remoteResult = parseComfyAssetRemoteResult(remote?.stdout || '');
+  const unresolvedModels = (Array.isArray(remoteResult?.missingModels) ? remoteResult.missingModels : []).filter((entry) => {
+    const name = String(entry?.name || '').trim();
+    const downloaded = (remoteResult.downloadedModels || []).some((item) => String(item?.name || '').trim() === name);
+    return !downloaded;
+  });
+  const unresolvedNodes = missingNodeTypes.filter((nodeType) => {
+    const installed = (remoteResult.installedNodes || []).some((entry) => String(entry?.nodeType || '').trim() === nodeType);
+    return !installed;
+  });
+  return {
+    success: true,
+    workflowName: String(workflowResolution?.name || workflowName || '').trim(),
+    nodeTypes: refs.nodeClassTypes,
+    checkedModels: Array.isArray(remoteResult?.checkedModels) ? remoteResult.checkedModels : [],
+    missingNodes: missingNodeTypes,
+    installedNodes: Array.isArray(remoteResult?.installedNodes) ? remoteResult.installedNodes : [],
+    nodeInstallErrors: Array.isArray(remoteResult?.nodeInstallErrors) ? remoteResult.nodeInstallErrors : [],
+    missingModels: Array.isArray(remoteResult?.missingModels) ? remoteResult.missingModels : [],
+    downloadedModels: Array.isArray(remoteResult?.downloadedModels) ? remoteResult.downloadedModels : [],
+    downloadErrors: Array.isArray(remoteResult?.downloadErrors) ? remoteResult.downloadErrors : [],
+    unresolvedModels,
+    unresolvedNodes,
+    restartRequired: !!remoteResult?.restartRequired,
+    mode: String(remote?.mode || '').trim(),
+    podId: String(remote?.podId || '').trim()
+  };
+};
+
+const runComfyImageWorkflow = async ({ proxyUrl = '', promptText = '', seed = '', historyTimeoutMs = 15 * 60_000 } = {}) => {
+  const cleanProxy = sanitizeComfyProxyUrl(proxyUrl);
+  if (!cleanProxy) throw new Error('Comfy proxy URL is required.');
+  const workflow = loadPersistedComfyWorkflowTemplate('image');
+  if (!workflow?.template) {
+    throw new Error('No saved Boreal image API workflow found. Open the Boreal workflow, then save it as the image API workflow first.');
+  }
+  const patched = patchComfyImageWorkflowInputs({
+    workflowTemplate: workflow.template,
+    promptText,
+    seed
+  });
+  const clientId = `amelia-comfy-image-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const enqueue = await comfyApiRequest({
+    proxyUrl: cleanProxy,
+    endpoint: '/prompt',
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ prompt: patched.prompt, client_id: clientId }),
+    timeoutMs: 60_000
+  });
+  const formatComfyImageErrorDetail = (value = null) => {
+    if (value == null) return '';
+    if (typeof value === 'string') return value.trim();
+    if (typeof value === 'object') {
+      try {
+        const reason = String(value?.message || value?.error || value?.type || '').trim();
+        const details = Array.isArray(value?.details)
+          ? value.details.map((entry) => String(entry || '').trim()).filter(Boolean).join(' • ')
+          : '';
+        const fallback = JSON.stringify(value);
+        return [reason, details].filter(Boolean).join(' • ') || fallback;
+      } catch (_err) {
+        return String(value);
+      }
+    }
+    return String(value).trim();
+  };
+  if (!enqueue.ok || !enqueue.json || !enqueue.json.prompt_id) {
+    throw new Error(
+      `Comfy image submit failed (${enqueue.status || 'network'}): ${
+        formatComfyImageErrorDetail(enqueue.json?.error || enqueue.json?.message || enqueue.text || enqueue.error || 'unknown error')
+      }`
+    );
+  }
+  const promptId = String(enqueue.json.prompt_id || '').trim();
+  const startedAt = Date.now();
+  let latestEntry = null;
+  while (Date.now() - startedAt < Math.max(20_000, Number(historyTimeoutMs || 0))) {
+    const history = await comfyApiRequest({
+      proxyUrl: cleanProxy,
+      endpoint: `/history/${encodeURIComponent(promptId)}`,
+      method: 'GET',
+      timeoutMs: 20_000
+    });
+    if (history.ok && history.json) {
+      const entry = comfyExtractHistoryEntry(history.json, promptId);
+      if (entry) {
+        latestEntry = entry;
+        const statusText = String(entry?.status?.status_str || '').trim().toLowerCase();
+        if (entry?.status?.completed === true) break;
+        if (/error|failed|interrupted|cancel/i.test(statusText)) {
+          const workflowExecution = buildComfyWorkflowExecutionModel(patched.prompt);
+          const failure = extractComfyHistoryFailureMessage(entry, workflowExecution);
+          throw new Error(failure.message);
+        }
+      }
+    }
+    await new Promise((resolve) => setTimeout(resolve, 2500));
+  }
+  if (!latestEntry) throw new Error('Timed out waiting for Comfy image history entry.');
+  const filesWithUrls = collectComfyOutputFiles(latestEntry).map((file) => ({
+    ...file,
+    url: buildComfyViewFileUrl(cleanProxy, file)
+  }));
+  const imageFile =
+    filesWithUrls.filter((file) => /\.(png|jpe?g|webp|bmp)$/i.test(String(file?.filename || ''))).pop() ||
+    filesWithUrls[filesWithUrls.length - 1] ||
+    null;
+  if (!imageFile) throw new Error('Comfy completed but no image output was found in history.');
+  return {
+    promptId,
+    workflowName: String(workflow?.name || '').trim(),
+    promptText: patched.promptText,
+    seed: patched.seed,
+    patchedSeed: patched.patchedSeed,
+    files: filesWithUrls,
+    primaryFile: imageFile
+  };
+};
+
+const sanitizeComfyProxyUrl = (value = '') => {
+  const raw = String(value || '').trim();
+  if (!raw) return '';
+  try {
+    const parsed = new URL(raw);
+    if (!/^https?:$/i.test(parsed.protocol)) return '';
+    parsed.pathname = parsed.pathname.replace(/\/+$/g, '') || '';
+    parsed.search = '';
+    parsed.hash = '';
+    return parsed.toString().replace(/\/+$/g, '');
+  } catch (_err) {
+    return '';
+  }
+};
+
+const buildComfyApiUrl = (proxyUrl = '', endpointPath = '') => {
+  const base = sanitizeComfyProxyUrl(proxyUrl);
+  if (!base) throw new Error('Comfy proxy URL is missing or invalid.');
+  const endpoint = `/${String(endpointPath || '').trim().replace(/^\/+/g, '')}`;
+  return `${base}${endpoint}`;
+};
+
+const comfyApiRequest = async ({
+  proxyUrl = '',
+  endpoint = '',
+  method = 'GET',
+  headers = {},
+  body = null,
+  timeoutMs = 60_000
+} = {}) => {
+  const url = buildComfyApiUrl(proxyUrl, endpoint);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), Math.max(3_000, Number(timeoutMs || 60_000)));
+  try {
+    const res = await fetch(url, {
+      method: String(method || 'GET').trim().toUpperCase(),
+      headers: headers && typeof headers === 'object' ? headers : {},
+      body,
+      signal: controller.signal
+    });
+    const text = await res.text();
+    let json = null;
+    try {
+      json = text ? JSON.parse(text) : null;
+    } catch (_err) {}
+    return {
+      ok: !!res.ok,
+      status: Number(res.status || 0) || 0,
+      json,
+      text: text || ''
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      status: 0,
+      json: null,
+      text: '',
+      error: String(err?.message || 'request failed').trim() || 'request failed'
+    };
+  } finally {
+    clearTimeout(timer);
+  }
+};
+
+const parseComfyWsPayload = (raw = '') => {
+  const text = String(raw || '').trim();
+  if (!text) return null;
+  let parsed = null;
+  try {
+    parsed = JSON.parse(text);
+  } catch (_err) {
+    return null;
+  }
+  if (Array.isArray(parsed) && parsed.length >= 2) {
+    return { type: String(parsed[0] || '').trim(), data: parsed[1] && typeof parsed[1] === 'object' ? parsed[1] : {} };
+  }
+  if (parsed && typeof parsed === 'object') {
+    const type = String(parsed.type || '').trim();
+    const data = parsed.data && typeof parsed.data === 'object' ? parsed.data : parsed;
+    if (type) return { type, data };
+  }
+  return null;
+};
+
+const createComfyWsMonitor = ({
+  proxyUrl = '',
+  clientId = '',
+  promptId = '',
+  nodeLabelById = new Map(),
+  nodeMainIdById = new Map(),
+  onEvent = null
+} = {}) => {
+  const emit = typeof onEvent === 'function' ? onEvent : () => {};
+  const cleanProxy = sanitizeComfyProxyUrl(proxyUrl);
+  const cleanClientId = String(clientId || '').trim();
+  const cleanPromptId = String(promptId || '').trim();
+  if (!cleanProxy || !cleanClientId || typeof WebSocket !== 'function') return () => {};
+  const wsBase = cleanProxy.replace(/^http/i, 'ws').replace(/\/+$/g, '');
+  const wsUrl = `${wsBase}/ws?clientId=${encodeURIComponent(cleanClientId)}`;
+  let ws = null;
+  let closed = false;
+  try {
+    ws = new WebSocket(wsUrl);
+  } catch (_err) {
+    return () => {};
+  }
+  ws.addEventListener('open', () => {
+    emit({ phase: 'ws-open', detail: 'Comfy WebSocket connected for live execution events.' });
+  });
+  ws.addEventListener('message', (event) => {
+    if (closed) return;
+    const payload = parseComfyWsPayload(event?.data);
+    if (!payload) return;
+    const type = String(payload.type || '').trim().toLowerCase();
+    const data = payload.data && typeof payload.data === 'object' ? payload.data : {};
+    const msgPromptId = String(data?.prompt_id || '').trim();
+    if (msgPromptId && cleanPromptId && msgPromptId !== cleanPromptId) return;
+    if (type === 'status') {
+      const queueRemaining = Number(data?.exec_info?.queue_remaining || 0) || 0;
+      emit({ phase: 'ws-status', detail: `Queue update: ${queueRemaining} remaining.`, queueRemaining });
+      return;
+    }
+    if (type === 'executing') {
+      const nodeId = String(data?.node || '').trim();
+      const mainNodeId = nodeMainIdById.get(nodeId) || nodeId;
+      const nodeLabel = nodeLabelById.get(nodeId) || nodeLabelById.get(mainNodeId) || '';
+      emit({
+        phase: 'executing',
+        detail: nodeLabel ? `Executing node: ${nodeLabel}` : nodeId ? `Executing node: ${nodeId}` : 'Execution completed.',
+        currentNode: mainNodeId,
+        currentNodeLabel: nodeLabel,
+        meta: nodeId && nodeId !== mainNodeId ? { rawNodeId: nodeId } : undefined,
+        promptId: cleanPromptId || msgPromptId
+      });
+      return;
+    }
+    if (type === 'progress') {
+      const nodeId = String(data?.node || '').trim();
+      const mainNodeId = nodeMainIdById.get(nodeId) || nodeId;
+      const nodeLabel = nodeLabelById.get(nodeId) || nodeLabelById.get(mainNodeId) || '';
+      const value = Number(data?.value || 0) || 0;
+      const max = Number(data?.max || 0) || 0;
+      const pct = max > 0 ? Math.max(0, Math.min(100, Math.round((value / max) * 100))) : 0;
+      emit({
+        phase: 'executing',
+        detail: nodeLabel ? `Executing node: ${nodeLabel}` : nodeId ? `Executing node: ${nodeId}` : 'Executing node...',
+        currentNode: mainNodeId,
+        currentNodeLabel: nodeLabel,
+        progressPercent: pct,
+        progressValue: value,
+        progressMax: max,
+        meta: nodeId && nodeId !== mainNodeId ? { rawNodeId: nodeId } : undefined,
+        promptId: cleanPromptId || msgPromptId
+      });
+      return;
+    }
+    if (type === 'execution_cached') {
+      const cachedCount = Array.isArray(data?.nodes) ? data.nodes.length : 0;
+      emit({ phase: 'ws-cached', detail: `Execution cache used for ${cachedCount} node(s).`, promptId: cleanPromptId || msgPromptId });
+      return;
+    }
+    if (type === 'execution_error') {
+      const rawNodeId = String(data?.node_id || data?.node || '').trim();
+      const mainNodeId = nodeMainIdById.get(rawNodeId) || rawNodeId;
+      const nodeLabel = nodeLabelById.get(rawNodeId) || nodeLabelById.get(mainNodeId) || '';
+      const msg = formatComfyFailureMessage({
+        message: data?.exception_message || data?.message || '',
+        exceptionType: data?.exception_type || '',
+        nodeId: rawNodeId,
+        nodeLabel,
+        traceback: data?.traceback || data?.exception_traceback || []
+      });
+      emit({
+        phase: 'error',
+        detail: msg,
+        status: 'error',
+        currentNode: mainNodeId,
+        currentNodeLabel: nodeLabel,
+        promptId: cleanPromptId || msgPromptId,
+        meta: { error: msg, rawNodeId }
+      });
+      return;
+    }
+    if (type === 'execution_success') {
+      emit({ phase: 'ws-success', detail: 'Comfy reported execution_success.', promptId: cleanPromptId || msgPromptId });
+    }
+  });
+  ws.addEventListener('error', () => {
+    emit({ phase: 'ws-error', detail: 'Comfy WebSocket error (continuing via HTTP polling).' });
+  });
+  ws.addEventListener('close', () => {
+    emit({ phase: 'ws-close', detail: 'Comfy WebSocket closed.' });
+  });
+  return () => {
+    closed = true;
+    try {
+      ws?.close?.();
+    } catch (_err) {}
+  };
+};
+
+const comfyWorkflowPathFromValue = (value = '') => {
+  let raw = String(value || '').trim();
+  if (!raw) return '';
+  if (/^https?:\/\//i.test(raw)) {
+    try {
+      const parsed = new URL(raw);
+      raw = `${parsed.pathname || ''}${parsed.search || ''}`.trim();
+    } catch (_err) {}
+  }
+  raw = raw.replace(/\\/g, '/').trim();
+  if (!raw) return '';
+  raw = raw.replace(/^\/+/, '');
+  raw = raw.replace(/^api\/workflow_templates\/+/i, '');
+  raw = raw.replace(/^workflow_templates\/+/i, '');
+  raw = raw.replace(/^\/+/, '');
+  const qIndex = raw.indexOf('?');
+  const hIndex = raw.indexOf('#');
+  const cutAt = [qIndex, hIndex].filter((idx) => idx >= 0).sort((a, b) => a - b)[0];
+  if (Number.isFinite(cutAt)) raw = raw.slice(0, cutAt).trim();
+  return raw.replace(/^\/+/, '');
+};
+
+const comfyWorkflowDisplayNameFromPath = (pathValue = '', fallback = 'workflow_api.json') => {
+  const normalized = comfyWorkflowPathFromValue(pathValue);
+  const fileName = path.basename(normalized || '').trim();
+  if (fileName) return fileName;
+  return String(fallback || 'workflow_api.json').trim() || 'workflow_api.json';
+};
+
+const looksLikeComfyWorkflowTemplate = (value = null) => {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+  const keys = Object.keys(value);
+  if (!keys.length) return false;
+  const firstNode = value[keys[0]];
+  return !!(firstNode && typeof firstNode === 'object' && firstNode.class_type);
+};
+
+const collectComfyWorkflowCatalogCandidates = (payload = null) => {
+  const dedup = new Map();
+  const visited = new WeakSet();
+
+  const pushCandidate = ({ pathValue = '', name = '', category = '', source = '' } = {}) => {
+    let cleanPath = comfyWorkflowPathFromValue(pathValue);
+    const cleanCategory = String(category || '').trim().replace(/\\/g, '/').replace(/^\/+|\/+$/g, '');
+    const cleanName = String(name || '').trim();
+    if (!cleanPath && cleanName) {
+      cleanPath = cleanCategory ? `${cleanCategory}/${cleanName}` : cleanName;
+    }
+    cleanPath = comfyWorkflowPathFromValue(cleanPath);
+    if (!cleanPath) return;
+    const key = cleanPath.toLowerCase();
+    if (dedup.has(key)) return;
+    dedup.set(key, {
+      id: cleanPath,
+      path: cleanPath,
+      name: comfyWorkflowDisplayNameFromPath(cleanPath, cleanName || 'workflow_api.json'),
+      category: cleanCategory,
+      source: String(source || '').trim() || 'catalog'
+    });
+  };
+
+  const visit = (value, context = {}) => {
+    if (value == null) return;
+    if (typeof value === 'string') {
+      const text = String(value || '').trim();
+      if (!text) return;
+      const hasCategory = String(context?.category || '').trim();
+      if (/\.json(\?|#|$)/i.test(text) || /workflow_templates/i.test(text) || hasCategory) {
+        pushCandidate({
+          pathValue: text,
+          name: context?.name || '',
+          category: context?.category || '',
+          source: context?.source || 'catalog'
+        });
+      }
+      return;
+    }
+    if (Array.isArray(value)) {
+      value.forEach((entry) => {
+        const entryName = String(entry?.name || entry?.title || entry?.label || '').trim();
+        visit(entry, {
+          ...context,
+          name: entryName || context?.name || ''
+        });
+      });
+      return;
+    }
+    if (typeof value !== 'object') return;
+    if (visited.has(value)) return;
+    visited.add(value);
+    if (looksLikeComfyWorkflowTemplate(value)) return;
+
+    const explicitPath =
+      value?.path ||
+      value?.file ||
+      value?.filename ||
+      value?.workflow ||
+      value?.workflowPath ||
+      value?.workflow_path ||
+      value?.url ||
+      value?.href ||
+      '';
+    const explicitName = String(value?.name || value?.title || value?.label || value?.id || context?.name || '').trim();
+    const explicitCategory = String(value?.category || value?.bundle || value?.pack || context?.category || '').trim();
+    if (explicitPath) {
+      pushCandidate({
+        pathValue: explicitPath,
+        name: explicitName,
+        category: explicitCategory,
+        source: context?.source || 'catalog'
+      });
+    }
+
+    Object.entries(value).forEach(([key, child]) => {
+      const cleanKey = String(key || '').trim();
+      if (!cleanKey) return;
+      const isMetaKey = /^(name|title|label|id|path|file|filename|workflow|workflowPath|workflow_path|url|href|description|thumbnail|icon|preview|tags|type|version)$/i.test(
+        cleanKey
+      );
+      if (isMetaKey) return;
+      const nextCategory =
+        context?.category ||
+        (/^(templates?|workflows?|items?|entries?|data|results|list)$/i.test(cleanKey) ? '' : cleanKey);
+      visit(child, {
+        ...context,
+        category: nextCategory || context?.category || '',
+        name: context?.name || ''
+      });
+    });
+  };
+
+  visit(payload, { category: '', name: '', source: 'catalog' });
+  return [...dedup.values()];
+};
+
+const buildComfyWorkflowFetchEndpoints = ({ pathValue = '', category = '', name = '' } = {}) => {
+  const cleanPath = comfyWorkflowPathFromValue(pathValue);
+  const cleanCategory = String(category || '').trim().replace(/\\/g, '/').replace(/^\/+|\/+$/g, '');
+  const cleanName = String(name || '').trim();
+  const candidates = [];
+  const seen = new Set();
+
+  const encodeWorkflowPath = (value = '') =>
+    String(value || '')
+      .split('/')
+      .filter(Boolean)
+      .map((part) => encodeURIComponent(String(part || '').trim()))
+      .join('/');
+
+  const add = (value = '') => {
+    const raw = encodeWorkflowPath(String(value || '').trim());
+    if (!raw) return;
+    const endpoint = `/${raw.replace(/^\/+/g, '')}`;
+    const key = endpoint.toLowerCase();
+    if (seen.has(key)) return;
+    seen.add(key);
+    candidates.push(endpoint);
+  };
+
+  const withJsonVariants = (value = '') => {
+    const raw = String(value || '').trim().replace(/^\/+/g, '');
+    if (!raw) return [];
+    if (/\.json$/i.test(raw)) {
+      return [raw, raw.replace(/\.json$/i, '')].filter(Boolean);
+    }
+    return [raw, `${raw}.json`];
+  };
+
+  if (cleanPath) {
+    const relVariants = withJsonVariants(cleanPath);
+    relVariants.forEach((rel) => {
+      add(`api/workflow_templates/${rel}`);
+      add(`workflow_templates/${rel}`);
+      add(rel);
+    });
+  }
+  if (cleanCategory && cleanName) {
+    const relBase = `${cleanCategory}/${cleanName}`.replace(/^\/+/g, '');
+    const relVariants = withJsonVariants(relBase);
+    relVariants.forEach((rel) => {
+      add(`api/workflow_templates/${rel}`);
+      add(`workflow_templates/${rel}`);
+    });
+  }
+  return candidates;
+};
+
+const fetchComfyWorkflowTemplateFromCatalogEntry = async ({ proxyUrl = '', entry = null, timeoutMs = 25_000 } = {}) => {
+  const base = sanitizeComfyProxyUrl(proxyUrl);
+  if (!base) throw new Error('Comfy proxy URL is missing.');
+  const pathValue = String(entry?.path || entry?.id || entry?.workflowPath || '').trim();
+  const name = String(entry?.name || '').trim();
+  const category = String(entry?.category || '').trim();
+  const endpoints = buildComfyWorkflowFetchEndpoints({ pathValue, category, name });
+  if (!endpoints.length) {
+    throw new Error('Workflow entry is missing a template path.');
+  }
+  let lastError = '';
+  for (const endpoint of endpoints) {
+    const res = await comfyApiRequest({
+      proxyUrl: base,
+      endpoint,
+      method: 'GET',
+      timeoutMs: Math.max(4_000, Number(timeoutMs || 25_000))
+    });
+    if (!res.ok || !res.json || typeof res.json !== 'object') {
+      lastError = String(res?.error || res?.text || `HTTP ${res?.status || 0}`).trim();
+      continue;
+    }
+    try {
+      const template = normalizeComfyWorkflowPrompt(res.json);
+      return {
+        template,
+        endpoint,
+        workflowName: comfyWorkflowDisplayNameFromPath(pathValue || endpoint, name || 'workflow_api.json')
+      };
+    } catch (err) {
+      lastError = String(err?.message || '').trim() || 'Workflow is not API format.';
+    }
+  }
+  throw new Error(lastError || 'Could not load API workflow JSON from selected template.');
+};
+
+const resolveComfyProxyUrlForCatalog = ({ proxyUrl = '', podId = '' } = {}) => {
+  const direct = sanitizeComfyProxyUrl(proxyUrl);
+  if (direct) return direct;
+  const env = getRunpodComfyEnv({});
+  const state = loadRunpodComfyState();
+  const statePodId = String(podId || state?.podId || env?.podId || '').trim();
+  const guessed = sanitizeComfyProxyUrl(state?.proxyUrl || '');
+  if (guessed) return guessed;
+  return buildComfyProxyUrl(statePodId, env.comfyPort);
+};
+
+const listComfyApiWorkflowTemplates = async ({ proxyUrl = '', target = 'video' } = {}) => {
+  const base = sanitizeComfyProxyUrl(proxyUrl);
+  if (!base) throw new Error('Comfy proxy URL is unavailable. Connect ComfyUI first.');
+
+  let catalogPayload = null;
+  let catalogEndpoint = '';
+  const endpoints = ['/api/workflow_templates', '/workflow_templates'];
+  let catalogError = '';
+  for (const endpoint of endpoints) {
+    const res = await comfyApiRequest({
+      proxyUrl: base,
+      endpoint,
+      method: 'GET',
+      timeoutMs: 25_000
+    });
+    if (res.ok && res.json && typeof res.json === 'object') {
+      catalogPayload = res.json;
+      catalogEndpoint = endpoint;
+      break;
+    }
+    catalogError = String(res?.error || res?.text || `HTTP ${res?.status || 0}`).trim();
+  }
+  if (!catalogPayload) {
+    throw new Error(catalogError || 'Comfy did not return workflow templates.');
+  }
+
+  const rawCandidates = collectComfyWorkflowCatalogCandidates(catalogPayload);
+  const candidateLimit = 500;
+  const candidates = rawCandidates.slice(0, candidateLimit);
+  const apiWorkflows = candidates.map((candidate) => {
+    const pathValue = String(candidate?.path || candidate?.id || '').trim();
+    const category = String(candidate?.category || '').trim();
+    const name = String(candidate?.name || comfyWorkflowDisplayNameFromPath(pathValue, pathValue || 'workflow_api')).trim();
+    const previewEndpoint = buildComfyWorkflowFetchEndpoints({ pathValue, category, name })[0] || '';
+    return {
+      id: pathValue,
+      path: pathValue,
+      name: name || 'workflow_api',
+      category,
+      endpoint: String(previewEndpoint || '').trim(),
+      validated: false
+    };
+  });
+
+  apiWorkflows.sort((a, b) => {
+    const catA = String(a?.category || '').trim().toLowerCase();
+    const catB = String(b?.category || '').trim().toLowerCase();
+    if (catA !== catB) return catA.localeCompare(catB);
+    return String(a?.name || '').trim().toLowerCase().localeCompare(String(b?.name || '').trim().toLowerCase());
+  });
+
+  try {
+    const persisted = loadPersistedComfyWorkflowTemplate(target);
+    if (persisted?.template) {
+      const savedId = 'persisted://current';
+      const existingIdx = apiWorkflows.findIndex((entry) => String(entry?.id || '').trim() === savedId);
+      const savedEntry = {
+        id: savedId,
+        path: savedId,
+        name: String(persisted?.name || 'saved_workflow_api.json').trim() || 'saved_workflow_api.json',
+        category: 'saved',
+        endpoint: '',
+        source: 'persisted',
+        workflowPath: String(persisted?.path || '').trim()
+      };
+      if (existingIdx >= 0) apiWorkflows[existingIdx] = { ...apiWorkflows[existingIdx], ...savedEntry };
+      else apiWorkflows.unshift(savedEntry);
+    }
+  } catch (_err) {}
+
+  return {
+    workflows: apiWorkflows,
+    catalogEndpoint: String(catalogEndpoint || '').trim(),
+    scannedCandidates: Number(candidates.length || 0) || 0,
+    totalCandidates: Number(rawCandidates.length || 0) || 0
+  };
+};
+
+const buildComfyEditorLoadWorkflowScript = (workflow = null) => `
+(async () => {
+  const workflow = ${JSON.stringify(workflow)};
+  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const resolveApp = () => globalThis.app || globalThis.comfyApp || globalThis.ComfyApp?.app || null;
+  let app = resolveApp();
+  for (let i = 0; i < 80 && (!app || typeof app.loadGraphData !== 'function'); i += 1) {
+    await sleep(250);
+    app = resolveApp();
+  }
+  if (!app || typeof app.loadGraphData !== 'function') {
+    return { loaded: false, error: 'Comfy visual editor is not ready yet.' };
+  }
+  await app.loadGraphData(workflow);
+  try { app.graph?.setDirtyCanvas?.(true, true); } catch (_err) {}
+  return { loaded: true };
+})()
+`;
+
+const fetchComfyUiWorkflowJson = async (url = '') => {
+  const cleanUrl = String(url || '').trim();
+  if (!/^https?:\/\//i.test(cleanUrl)) throw new Error('Workflow URL must be http(s).');
+  const res = await fetch(cleanUrl);
+  if (!res.ok) throw new Error(`Workflow download failed: HTTP ${res.status}`);
+  const json = await res.json();
+  if (!looksLikeComfyUiWorkflow(json)) throw new Error('Downloaded workflow is not Comfy UI workflow format.');
+  return json;
+};
+
+const COMFY_EDITOR_CAPTURE_WORKFLOW_SCRIPT = `
+(async () => {
+  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const resolveApp = () => globalThis.app || globalThis.comfyApp || globalThis.ComfyApp?.app || null;
+  let app = resolveApp();
+  for (let i = 0; i < 80 && (!app || !app.graph); i += 1) {
+    await sleep(250);
+    app = resolveApp();
+  }
+  if (!app || !app.graph) {
+    return { success: false, error: 'Comfy visual editor is not ready yet.' };
+  }
+  if (typeof app.graph.serialize !== 'function') {
+    return { success: false, error: 'Comfy graph serializer is unavailable.' };
+  }
+  const workflow = app.graph.serialize();
+  let apiWorkflow = null;
+  if (typeof app.graphToPrompt === 'function') {
+    const promptResult = await app.graphToPrompt();
+    apiWorkflow = promptResult?.output || promptResult?.prompt || promptResult?.api || null;
+  } else if (typeof globalThis.graphToPrompt === 'function') {
+    const promptResult = await globalThis.graphToPrompt();
+    apiWorkflow = promptResult?.output || promptResult?.prompt || promptResult?.api || null;
+  }
+  if (!apiWorkflow || typeof apiWorkflow !== 'object' || Array.isArray(apiWorkflow)) {
+    return { success: false, error: 'Could not export API prompt from the Comfy visual editor.' };
+  }
+  return {
+    success: true,
+    workflow,
+    apiWorkflow,
+    workflowName: String(document.title || 'comfy_visual_workflow').trim() || 'comfy_visual_workflow'
+  };
+})()
+`;
+
+const openComfyWorkflowEditorWindow = async ({ proxyUrl = '', loadSavedEditable = true, target = 'video', workflowUrl = '' } = {}) => {
+  const base = sanitizeComfyProxyUrl(proxyUrl);
+  if (!base) throw new Error('Comfy proxy URL is unavailable. Connect ComfyUI first.');
+  let loadedEditable = false;
+  let loadWarning = '';
+  let created = false;
+  let workflowToLoad = null;
+  let workflowLoadedFromUrl = false;
+  const cleanWorkflowUrl = String(workflowUrl || '').trim();
+  if (cleanWorkflowUrl) {
+    workflowToLoad = await fetchComfyUiWorkflowJson(cleanWorkflowUrl);
+    workflowLoadedFromUrl = true;
+  }
+  if (!comfyWorkflowEditorWindow || comfyWorkflowEditorWindow.isDestroyed()) {
+    created = true;
+    comfyWorkflowEditorWindow = new BrowserWindow({
+      width: 1500,
+      height: 980,
+      autoHideMenuBar: false,
+      title: 'ComfyUI Visual Workflow Editor',
+      webPreferences: {
+        contextIsolation: true,
+        sandbox: true,
+        nodeIntegration: false
+      }
+    });
+    comfyWorkflowEditorWindow.on('closed', () => {
+      comfyWorkflowEditorWindow = null;
+    });
+  }
+  comfyWorkflowEditorWindow.show();
+  comfyWorkflowEditorWindow.focus();
+  const currentUrl = String(comfyWorkflowEditorWindow.webContents.getURL() || '').trim().replace(/\/+$/g, '');
+  if (currentUrl !== base.replace(/\/+$/g, '')) {
+    await comfyWorkflowEditorWindow.loadURL(base);
+  }
+  if (workflowToLoad || (loadSavedEditable && created)) {
+    const snapshot = workflowToLoad ? { workflow: workflowToLoad } : loadComfyEditableWorkflowSnapshot(target);
+    if (snapshot?.workflow) {
+      try {
+        const loadResult = await comfyWorkflowEditorWindow.webContents.executeJavaScript(
+          buildComfyEditorLoadWorkflowScript(snapshot.workflow),
+          true
+        );
+        loadedEditable = !!loadResult?.loaded;
+        loadWarning = loadedEditable ? '' : String(loadResult?.error || 'Saved editable workflow could not be loaded.').trim();
+      } catch (err) {
+        loadWarning = String(err?.message || 'Saved editable workflow could not be loaded.').trim();
+      }
+    }
+  }
+  return {
+    success: true,
+    editorOpen: true,
+    loadedEditable,
+    loadedWorkflowUrl: workflowLoadedFromUrl ? cleanWorkflowUrl : '',
+    editableWorkflowPath: fs.existsSync(getComfyWorkflowStorageFiles(target).editableFile) ? getComfyWorkflowStorageFiles(target).editableFile : '',
+    warning: loadWarning
+  };
+};
+
+const saveComfyEditorWorkflowAsApi = async ({ workflowName = '', target = 'video' } = {}) => {
+  if (!comfyWorkflowEditorWindow || comfyWorkflowEditorWindow.isDestroyed()) {
+    throw new Error('Open the Comfy visual workflow editor first.');
+  }
+  const capture = await comfyWorkflowEditorWindow.webContents.executeJavaScript(COMFY_EDITOR_CAPTURE_WORKFLOW_SCRIPT, true);
+  if (!capture?.success) {
+    throw new Error(String(capture?.error || 'Could not capture Comfy editor workflow.').trim() || 'Could not capture Comfy editor workflow.');
+  }
+  const cleanName =
+    String(workflowName || capture?.workflowName || 'visual_editor_workflow')
+      .trim()
+      .replace(/\.json$/i, '')
+      .replace(/[^\w.-]+/g, '_')
+      .replace(/^_+|_+$/g, '') || 'visual_editor_workflow';
+  const apiName = `${cleanName}_api.json`;
+  const savedApi = persistComfyWorkflowTemplate({
+    workflowTemplate: capture.apiWorkflow,
+    workflowName: apiName,
+    target
+  });
+  const savedEditable = persistComfyEditableWorkflowSnapshot({
+    workflow: capture.workflow,
+    workflowName: `${cleanName}.json`,
+    target
+  });
+  return {
+    success: true,
+    workflowName: String(savedApi?.name || apiName).trim(),
+    workflowPath: String(savedApi?.path || '').trim(),
+    editableWorkflowPath: String(savedEditable?.path || '').trim(),
+    workflowSource: 'visual-editor'
+  };
+};
+
+const comfyUploadInputFile = async ({ proxyUrl = '', filePath = '', subfolder = '', overwrite = true } = {}) => {
+  const sourcePath = path.resolve(expandHomePath(String(filePath || '').trim()));
+  if (!sourcePath || !fs.existsSync(sourcePath)) throw new Error(`Input file not found: ${filePath}`);
+  const fileName = path.basename(sourcePath);
+  const mime = guessMime(fileName) || 'application/octet-stream';
+  const form = new FormData();
+  form.append('image', new Blob([fs.readFileSync(sourcePath)], { type: mime }), fileName);
+  if (String(subfolder || '').trim()) form.append('subfolder', String(subfolder || '').trim());
+  form.append('overwrite', overwrite ? 'true' : 'false');
+  const upload = await comfyApiRequest({
+    proxyUrl,
+    endpoint: '/upload/image',
+    method: 'POST',
+    body: form,
+    timeoutMs: 120_000
+  });
+  if (!upload.ok || !upload.json || typeof upload.json !== 'object') {
+    throw new Error(
+      `Comfy upload failed (${upload.status || 'network'}): ${String(upload.json?.error || upload.text || upload.error || 'unknown error').trim()}`
+    );
+  }
+  return {
+    name: String(upload.json?.name || fileName).trim() || fileName,
+    subfolder: String(upload.json?.subfolder || '').trim(),
+    type: String(upload.json?.type || 'input').trim() || 'input'
+  };
+};
+
+const comfyExtractHistoryEntry = (historyPayload = null, promptId = '') => {
+  if (!historyPayload || typeof historyPayload !== 'object') return null;
+  const id = String(promptId || '').trim();
+  if (id && historyPayload[id] && typeof historyPayload[id] === 'object') return historyPayload[id];
+  if (id && Array.isArray(historyPayload?.history)) {
+    const match = historyPayload.history.find((entry) => String(entry?.prompt_id || '').trim() === id);
+    if (match && typeof match === 'object') return match;
+  }
+  if (id && Array.isArray(historyPayload)) {
+    const match = historyPayload.find((entry) => String(entry?.prompt_id || '').trim() === id);
+    if (match && typeof match === 'object') return match;
+  }
+  return null;
+};
+
+const collectComfyOutputFiles = (entry = null) => {
+  const files = [];
+  const visit = (value) => {
+    if (!value) return;
+    if (Array.isArray(value)) {
+      value.forEach((item) => visit(item));
+      return;
+    }
+    if (typeof value !== 'object') return;
+    const filename = String(value?.filename || '').trim();
+    if (filename) {
+      files.push({
+        filename,
+        subfolder: String(value?.subfolder || '').trim(),
+        type: String(value?.type || 'output').trim() || 'output',
+        format: String(value?.format || '').trim()
+      });
+    }
+    Object.values(value).forEach((nested) => visit(nested));
+  };
+  visit(entry?.outputs || entry);
+  const dedup = new Map();
+  files.forEach((file) => {
+    const key = `${file.filename}||${file.subfolder}||${file.type}`;
+    if (!dedup.has(key)) dedup.set(key, file);
+  });
+  return [...dedup.values()];
+};
+
+const buildComfyViewFileUrl = (proxyUrl = '', file = null) => {
+  if (!file || !file.filename) return '';
+  const base = sanitizeComfyProxyUrl(proxyUrl);
+  if (!base) return '';
+  const params = new URLSearchParams();
+  params.set('filename', String(file.filename || '').trim());
+  params.set('subfolder', String(file.subfolder || '').trim());
+  params.set('type', String(file.type || 'output').trim() || 'output');
+  return `${base}/view?${params.toString()}`;
+};
+
+const classifyComfyFailure = (text = '') => {
+  const raw = String(text || '').trim();
+  if (/cuda.*out of memory|outofmemory|vram|allocation on device|memory allocation|not enough.*memory/i.test(raw)) {
+    return 'GPU memory / VRAM';
+  }
+  if (/system ram|ram|cannot allocate memory|std::bad_alloc|malloc|oom-kill|killed/i.test(raw)) {
+    return 'System RAM';
+  }
+  if (/model.*not found|checkpoint.*not found|no such file|filenotfound|missing.*model|does not exist/i.test(raw)) {
+    return 'Missing model/file';
+  }
+  if (/invalid.*input|validation|bad request|required input|prompt outputs failed validation/i.test(raw)) {
+    return 'Workflow validation';
+  }
+  if (/interrupt|cancel/i.test(raw)) {
+    return 'Interrupted';
+  }
+  return 'ComfyUI execution';
+};
+
+const formatComfyFailureMessage = ({
+  message = '',
+  exceptionType = '',
+  nodeId = '',
+  nodeLabel = '',
+  traceback = []
+} = {}) => {
+  const parts = [];
+  const base = String(message || '').trim();
+  const type = String(exceptionType || '').trim();
+  const node = String(nodeLabel || nodeId || '').trim();
+  const traceText = Array.isArray(traceback) ? traceback.map((line) => String(line || '').trim()).filter(Boolean).join('\n') : String(traceback || '').trim();
+  const combined = [base, type, traceText].filter(Boolean).join('\n');
+  const category = classifyComfyFailure(combined);
+  parts.push(`${category}: ${base || type || 'ComfyUI reported an execution failure.'}`);
+  if (type && !parts[0].includes(type)) parts.push(`Exception: ${type}`);
+  if (node) parts.push(`Node: ${node}${nodeId && node !== nodeId ? ` (${nodeId})` : ''}`);
+  if (/gpu memory|vram/i.test(category)) {
+    parts.push('Likely fix: use a GPU with more VRAM, reduce resolution/frames/batch size, or unload other models.');
+  } else if (/system ram/i.test(category)) {
+    parts.push('Likely fix: choose a pod with more RAM or reduce model/workflow memory use.');
+  }
+  return parts.join('\n');
+};
+
+const getComfyMainNodeId = (nodeId = '') => {
+  const clean = String(nodeId || '').trim();
+  if (!clean) return '';
+  return clean.includes(':') ? clean.split(':')[0].trim() : clean;
+};
+
+const looksLikeUuidText = (value = '') =>
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(value || '').trim());
+
+const formatComfyEditableNodeLabel = (node = null, fallbackId = '') => {
+  if (!node || typeof node !== 'object') return String(fallbackId || '').trim();
+  const title = String(node?.title || '').trim();
+  if (title) return title;
+  const nodeName = String(node?.properties?.['Node name for S&R'] || '').trim();
+  if (nodeName) return nodeName;
+  const type = String(node?.type || '').trim();
+  if (type && !looksLikeUuidText(type)) return type;
+  const id = String(fallbackId || node?.id || '').trim();
+  return id ? `Subgraph ${id}` : 'Workflow node';
+};
+
+const buildComfyWorkflowExecutionModel = (prompt = null) => {
+  const promptObj = prompt && typeof prompt === 'object' && !Array.isArray(prompt) ? prompt : {};
+  const rawEntries = Object.entries(promptObj).filter(([, node]) => node && typeof node === 'object' && node.class_type);
+  const rootOrder = [];
+  const rootChildren = new Map();
+  const nodeMainIdById = new Map();
+  rawEntries.forEach(([rawNodeId]) => {
+    const rawId = String(rawNodeId || '').trim();
+    const mainId = getComfyMainNodeId(rawId);
+    if (!rawId || !mainId) return;
+    nodeMainIdById.set(rawId, mainId);
+    if (!rootChildren.has(mainId)) {
+      rootChildren.set(mainId, []);
+      rootOrder.push(mainId);
+    }
+    rootChildren.get(mainId).push(rawId);
+  });
+
+  const editableNodes = new Map();
+  try {
+    const snapshot = loadComfyEditableWorkflowSnapshot();
+    const nodes = Array.isArray(snapshot?.workflow?.nodes) ? snapshot.workflow.nodes : [];
+    nodes.forEach((node, index) => {
+      const id = String(node?.id || '').trim();
+      if (!id) return;
+      editableNodes.set(id, { node, index });
+    });
+  } catch (_err) {}
+
+  const nodeLabelById = new Map();
+  const workflowNodes = rootOrder
+    .map((mainId, index) => {
+      const children = rootChildren.get(mainId) || [];
+      const rootApiNode = promptObj[mainId] && typeof promptObj[mainId] === 'object' ? promptObj[mainId] : null;
+      const firstChildNode = promptObj[children[0]] && typeof promptObj[children[0]] === 'object' ? promptObj[children[0]] : null;
+      const editable = editableNodes.get(mainId);
+      const title = String(editable?.node?.title || rootApiNode?._meta?.title || '').trim();
+      const classType = String(rootApiNode?.class_type || editable?.node?.type || firstChildNode?.class_type || '').trim();
+      const apiTitle = String(rootApiNode?._meta?.title || firstChildNode?._meta?.title || '').trim();
+      const visualLabel = editable?.node ? formatComfyEditableNodeLabel(editable.node, mainId) : '';
+      const label = String(visualLabel || apiTitle || (children.length > 1 ? `Subgraph ${mainId}` : classType) || mainId).trim();
+      nodeLabelById.set(mainId, label);
+      children.forEach((rawId) => nodeLabelById.set(rawId, label));
+      return {
+        nodeId: mainId,
+        order: Number(editable?.index ?? index) || index,
+        title: title || label,
+        classType: looksLikeUuidText(classType) ? 'Subgraph' : classType,
+        label,
+        rawNodeCount: children.length,
+        isMainGraphNode: true
+      };
+    })
+    .sort((a, b) => {
+      const byOrder = Number(a?.order || 0) - Number(b?.order || 0);
+      if (byOrder !== 0) return byOrder;
+      return String(a?.nodeId || '').localeCompare(String(b?.nodeId || ''), undefined, { numeric: true });
+    })
+    .map((node, order) => ({ ...node, order }));
+
+  return { workflowNodes, nodeLabelById, nodeMainIdById };
+};
+
+const extractComfyHistoryFailureMessage = (entry = null, { nodeLabelById = new Map(), nodeMainIdById = new Map() } = {}) => {
+  const messages = Array.isArray(entry?.status?.messages) ? entry.status.messages : [];
+  let best = {};
+  const visit = (value = null) => {
+    if (value == null) return;
+    if (Array.isArray(value)) {
+      const type = String(value[0] || '').trim();
+      const payload = value[1] && typeof value[1] === 'object' ? value[1] : null;
+      if (/error|failed|exception|interrupt|cancel/i.test(type)) {
+        best = { ...best, type, ...(payload || {}) };
+      }
+      value.forEach((item) => visit(item));
+      return;
+    }
+    if (typeof value === 'object') {
+      const type = String(value?.type || value?.message_type || '').trim();
+      const data = value?.data && typeof value.data === 'object' ? value.data : null;
+      const msg = String(value?.message || value?.exception_message || data?.exception_message || data?.message || '').trim();
+      if (msg || /error|failed|exception|interrupt|cancel/i.test(type)) {
+        best = {
+          ...best,
+          ...value,
+          ...(data || {}),
+          type: type || best.type || '',
+          message: msg || best.message || ''
+        };
+      }
+      Object.values(value).forEach((item) => visit(item));
+      return;
+    }
+    const text = String(value || '').trim();
+    if (text && /error|failed|exception|interrupt|cancel|memory|cuda|traceback|validation/i.test(text)) {
+      best = { ...best, message: [best.message, text].filter(Boolean).join(' | ') };
+    }
+  };
+  messages.forEach((msg) => visit(msg));
+  const rawNodeId = String(best?.node_id || best?.node || best?.executed_node_id || best?.current_node || '').trim();
+  const mainNodeId = nodeMainIdById.get(rawNodeId) || rawNodeId;
+  const nodeLabel = nodeLabelById.get(rawNodeId) || nodeLabelById.get(mainNodeId) || '';
+  const statusText = String(entry?.status?.status_str || '').trim();
+  const message = String(best?.exception_message || best?.message || '').trim() || `Comfy workflow failed with status "${statusText || 'unknown'}".`;
+  return {
+    message: formatComfyFailureMessage({
+      message,
+      exceptionType: best?.exception_type || best?.type || '',
+      nodeId: rawNodeId || mainNodeId,
+      nodeLabel,
+      traceback: best?.traceback || best?.exception_traceback || []
+    }),
+    rawNodeId,
+    mainNodeId,
+    nodeLabel
+  };
+};
+
+const runComfyWorkflowSegment = async ({
+  proxyUrl = '',
+  workflowTemplate = null,
+  audioSegmentPath = '',
+  imagePath = '',
+  promptText = '',
+  lengthSeconds = 10,
+  stage1SeedControl = 'random',
+  stage1Seed = '',
+  preferredOutputNodeId = '',
+  segmentIndex = 1,
+  segmentTotal = 1,
+  historyTimeoutMs = 15 * 60_000,
+  onProgress = null
+} = {}) => {
+  const notify = (payload = {}) => {
+    if (typeof onProgress !== 'function') return;
+    try {
+      onProgress({
+        segmentIndex: Number(segmentIndex || 1) || 1,
+        segmentTotal: Number(segmentTotal || 1) || 1,
+        ...payload
+      });
+    } catch (_err) {}
+  };
+  const cleanProxy = sanitizeComfyProxyUrl(proxyUrl);
+  if (!cleanProxy) throw new Error('Comfy proxy URL is required.');
+  notify({ phase: 'start', detail: 'Starting segment generation.' });
+  notify({ phase: 'upload-audio', detail: 'Sending audio segment to ComfyUI...' });
+  const audioUpload = await comfyUploadInputFile({ proxyUrl: cleanProxy, filePath: audioSegmentPath, subfolder: '' });
+  notify({
+    phase: 'upload-audio-received',
+    detail: `ComfyUI received audio input: ${String(audioUpload?.name || '').trim() || 'audio'}.`,
+    meta: { audioFileName: String(audioUpload?.name || '').trim() }
+  });
+  notify({ phase: 'upload-image', detail: 'Sending first-frame image to ComfyUI...' });
+  const imageUpload = await comfyUploadInputFile({ proxyUrl: cleanProxy, filePath: imagePath, subfolder: '' });
+  notify({
+    phase: 'upload-image-received',
+    detail: `ComfyUI received image input: ${String(imageUpload?.name || '').trim() || 'image'}.`,
+    meta: { imageFileName: String(imageUpload?.name || '').trim() }
+  });
+  notify({ phase: 'patch-workflow', detail: 'Injecting prompt and length values into workflow...' });
+  const patched = patchComfyWorkflowInputs({
+    workflowTemplate,
+    promptText,
+    audioFileName: audioUpload.name,
+    imageFileName: imageUpload.name,
+    lengthSeconds,
+    stage1SeedControl,
+    stage1Seed
+  });
+  const workflowExecution = buildComfyWorkflowExecutionModel(patched?.prompt || {});
+  const workflowNodes = workflowExecution.workflowNodes;
+  const nodeLabelById = workflowExecution.nodeLabelById;
+  const nodeMainIdById = workflowExecution.nodeMainIdById;
+  notify({
+    phase: 'patch-workflow-received',
+    detail: `Comfy workflow inputs patched successfully (prompt + length${String(patched?.stage1Seed || '').trim() ? ` + seed ${String(patched.stage1Seed).trim()}` : ''}).`,
+    meta: {
+      promptText: String(promptText || '').trim(),
+      lengthSeconds: Number(patched?.lengthSeconds || 0) || 0,
+      stage1SeedControl: String(patched?.stage1SeedControl || 'random').trim(),
+      stage1Seed: String(patched?.stage1Seed || '').trim(),
+      lengthPatchFlags: patched?.lengthPatchFlags || {},
+      patchedLengthTargets: Array.isArray(patched?.patchedLengthTargets) ? patched.patchedLengthTargets : [],
+      workflowNodes
+    }
+  });
+  const clientId = `amelia-comfy-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const enqueue = await comfyApiRequest({
+    proxyUrl: cleanProxy,
+    endpoint: '/prompt',
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      prompt: patched.prompt,
+      client_id: clientId
+    }),
+    timeoutMs: 60_000
+  });
+  if (!enqueue.ok || !enqueue.json || !enqueue.json.prompt_id) {
+    throw new Error(
+      `Comfy prompt submit failed (${enqueue.status || 'network'}): ${String(enqueue.json?.error || enqueue.json?.message || enqueue.text || enqueue.error || 'unknown error').trim()}`
+    );
+  }
+  const promptId = String(enqueue.json.prompt_id || '').trim();
+  if (!promptId) throw new Error('Comfy prompt submit did not return a prompt_id.');
+  notify({
+    phase: 'prompt-submitted',
+    detail: `Prompt submitted to Comfy queue (${promptId}).`,
+    promptId,
+    meta: {
+      promptId,
+      promptText: String(promptText || '').trim(),
+      audioFileName: String(audioUpload?.name || '').trim(),
+      imageFileName: String(imageUpload?.name || '').trim(),
+      lengthSeconds: Number(patched?.lengthSeconds || 0) || 0,
+      stage1SeedControl: String(patched?.stage1SeedControl || 'random').trim(),
+      stage1Seed: String(patched?.stage1Seed || '').trim()
+    }
+  });
+
+  const startedAt = Date.now();
+  let latestRuntimeStats = {};
+  const pollComfyRuntimeStats = async () => {
+    const probe = await comfyApiRequest({
+      proxyUrl: cleanProxy,
+      endpoint: '/system_stats',
+      method: 'GET',
+      timeoutMs: 8_000
+    });
+    if (!probe.ok || !probe.json || typeof probe.json !== 'object') return latestRuntimeStats;
+    const devices = Array.isArray(probe?.json?.devices) ? probe.json.devices : [];
+    const gpu = devices.find((d) => String(d?.type || '').trim().toLowerCase() === 'cuda') || devices[0] || {};
+    const vramTotal = Number(gpu?.vram_total ?? gpu?.total_vram ?? gpu?.memory_total ?? 0) || 0;
+    const vramFree = Number(gpu?.vram_free ?? gpu?.free_vram ?? gpu?.memory_free ?? 0) || 0;
+    const vramUsed = Math.max(0, vramTotal - vramFree);
+    const ramTotal = Number(probe?.json?.system?.ram_total ?? probe?.json?.ram_total ?? 0) || 0;
+    const ramFree = Number(probe?.json?.system?.ram_free ?? probe?.json?.ram_free ?? 0) || 0;
+    const ramUsed = Math.max(0, ramTotal - ramFree);
+    const processRss = Number(
+      probe?.json?.system?.process_rss ??
+      probe?.json?.process?.rss ??
+      probe?.json?.python?.rss ??
+      0
+    ) || 0;
+    const toGb = (bytes = 0) => (Number(bytes || 0) > 0 ? Number(bytes) / (1024 ** 3) : 0);
+    const gpuUsedGb = toGb(vramUsed);
+    const gpuTotalGb = toGb(vramTotal);
+    const ramUsedGb = toGb(ramUsed);
+    const ramTotalGb = toGb(ramTotal);
+    const processRssGb = toGb(processRss);
+    latestRuntimeStats = {
+      gpuUsedGb,
+      gpuTotalGb,
+      gpuPct: gpuTotalGb > 0 ? Math.max(0, Math.min(100, Math.round((gpuUsedGb / gpuTotalGb) * 100))) : 0,
+      ramUsedGb,
+      ramTotalGb,
+      ramPct: ramTotalGb > 0 ? Math.max(0, Math.min(100, Math.round((ramUsedGb / ramTotalGb) * 100))) : 0,
+      processRssGb
+    };
+    return latestRuntimeStats;
+  };
+  const stopWsMonitor = createComfyWsMonitor({
+    proxyUrl: cleanProxy,
+    clientId,
+    promptId,
+    nodeLabelById,
+    nodeMainIdById,
+    onEvent: (payload) => notify(payload)
+  });
+  let latestEntry = null;
+  let latestEntryWithOutputs = null;
+  let lastStatus = '';
+  let pollCount = 0;
+  let lastPollEmitAt = 0;
+  let lastPollEmitSig = '';
+  try {
+    while (Date.now() - startedAt < Math.max(20_000, Number(historyTimeoutMs || 0))) {
+    pollCount += 1;
+    const elapsedSec = Math.max(0, Math.round((Date.now() - startedAt) / 1000));
+    let queueRemaining = 0;
+    let queueStateLabel = '';
+    const queueProbe = await comfyApiRequest({
+      proxyUrl: cleanProxy,
+      endpoint: '/prompt',
+      method: 'GET',
+      timeoutMs: 10_000
+    });
+    if (queueProbe.ok && queueProbe.json && typeof queueProbe.json === 'object') {
+      queueRemaining = Number(
+        queueProbe?.json?.exec_info?.queue_remaining ??
+        queueProbe?.json?.status?.exec_info?.queue_remaining ??
+        0
+      ) || 0;
+    }
+    const queueDetailProbe = await comfyApiRequest({
+      proxyUrl: cleanProxy,
+      endpoint: '/queue',
+      method: 'GET',
+      timeoutMs: 10_000
+    });
+    if (queueDetailProbe.ok && queueDetailProbe.json && typeof queueDetailProbe.json === 'object') {
+      const running = Array.isArray(queueDetailProbe?.json?.queue_running) ? queueDetailProbe.json.queue_running : [];
+      const pending = Array.isArray(queueDetailProbe?.json?.queue_pending) ? queueDetailProbe.json.queue_pending : [];
+      const findPromptId = (entry = null) => {
+        if (!entry) return '';
+        if (Array.isArray(entry)) {
+          for (const item of entry) {
+            const nested = findPromptId(item);
+            if (nested) return nested;
+          }
+          return '';
+        }
+        if (typeof entry === 'object') {
+          const direct = String(entry?.prompt_id || entry?.promptId || entry?.id || '').trim();
+          if (direct) return direct;
+          for (const value of Object.values(entry)) {
+            const nested = findPromptId(value);
+            if (nested) return nested;
+          }
+          return '';
+        }
+        const text = String(entry || '').trim();
+        if (/^[a-f0-9-]{20,}$/i.test(text)) return text;
+        return '';
+      };
+      const runningPromptIds = running.map((entry) => findPromptId(entry)).filter(Boolean);
+      const pendingPromptIds = pending.map((entry) => findPromptId(entry)).filter(Boolean);
+      const runningPos = runningPromptIds.findIndex((id) => id === promptId);
+      const pendingPos = pendingPromptIds.findIndex((id) => id === promptId);
+      if (runningPos >= 0) {
+        queueStateLabel = `running now (slot ${runningPos + 1}/${Math.max(1, runningPromptIds.length)})`;
+      } else if (pendingPos >= 0) {
+        queueStateLabel = `pending in queue (position ${pendingPos + 1}/${Math.max(1, pendingPromptIds.length)})`;
+      } else if (runningPromptIds.length || pendingPromptIds.length) {
+        queueStateLabel = `queue running ${runningPromptIds.length}, pending ${pendingPromptIds.length}`;
+      }
+    }
+    let progressPct = 0;
+    let progressValue = 0;
+    let progressMax = 0;
+    const progressProbe = await comfyApiRequest({
+      proxyUrl: cleanProxy,
+      endpoint: '/progress',
+      method: 'GET',
+      timeoutMs: 8_000
+    });
+    if (progressProbe.ok && progressProbe.json && typeof progressProbe.json === 'object') {
+      const value = Number(progressProbe?.json?.value || 0) || 0;
+      const max = Number(progressProbe?.json?.max || 0) || 0;
+      const pct = max > 0 ? Math.max(0, Math.min(100, Math.round((value / max) * 100))) : 0;
+      progressValue = value;
+      progressMax = max;
+      progressPct = pct;
+    }
+    if (pollCount <= 2 || pollCount % 2 === 0) {
+      try {
+        await pollComfyRuntimeStats();
+      } catch (_err) {}
+    }
+    const history = await comfyApiRequest({
+      proxyUrl: cleanProxy,
+      endpoint: `/history/${encodeURIComponent(promptId)}`,
+      method: 'GET',
+      timeoutMs: 20_000
+    });
+    const pollHints = [];
+    if (queueStateLabel) pollHints.push(queueStateLabel);
+    if (queueRemaining > 0) pollHints.push(`queue_remaining ${queueRemaining}`);
+    if (elapsedSec >= 45 && !queueStateLabel) pollHints.push('still waiting for queue telemetry');
+    if (elapsedSec >= 90 && queueRemaining > 0) pollHints.push('likely waiting behind another workflow');
+    const pollSig = JSON.stringify({
+      queueRemaining,
+      queueStateLabel,
+      progressPct,
+      progressValue,
+      progressMax
+    });
+    const nowMs = Date.now();
+    const shouldEmitPoll =
+      pollCount <= 3 ||
+      pollSig !== lastPollEmitSig ||
+      nowMs - lastPollEmitAt >= 15_000;
+    if (shouldEmitPoll) {
+      lastPollEmitSig = pollSig;
+      lastPollEmitAt = nowMs;
+      notify({
+        phase: 'poll-history',
+        detail: `Polling Comfy history (${pollCount})${pollHints.length ? ` • ${pollHints.join(' • ')}` : ''}.`,
+        promptId,
+        queueRemaining,
+        elapsedSec,
+        progressPercent: progressPct,
+        progressValue,
+        progressMax,
+        meta: { runtimeStats: { ...latestRuntimeStats } }
+      });
+    }
+    if (history.ok && history.json) {
+      const entry = comfyExtractHistoryEntry(history.json, promptId);
+      if (entry) {
+        latestEntry = entry;
+        const statusText = String(entry?.status?.status_str || '').trim().toLowerCase();
+        lastStatus = statusText;
+        const rawCurrentNode = String(
+          entry?.status?.executing?.node ??
+          entry?.status?.executing_node ??
+          entry?.executing?.node ??
+          ''
+        ).trim();
+        const currentNode = nodeMainIdById.get(rawCurrentNode) || rawCurrentNode;
+        const currentNodeLabel = nodeLabelById.get(rawCurrentNode) || nodeLabelById.get(currentNode) || '';
+        notify({
+          phase: 'executing',
+          detail: statusText ? `Comfy status: ${statusText}` : 'Comfy executing workflow...',
+          promptId,
+          queueRemaining,
+          currentNode,
+          currentNodeLabel,
+          progressPercent: progressPct,
+          progressValue,
+          progressMax,
+          elapsedSec,
+          rawStatus: statusText,
+          meta: {
+            ...(rawCurrentNode && rawCurrentNode !== currentNode ? { rawNodeId: rawCurrentNode } : {}),
+            runtimeStats: { ...latestRuntimeStats }
+          }
+        });
+        const completed = entry?.status?.completed === true;
+        const hasOutputs = !!(entry?.outputs && typeof entry.outputs === 'object' && Object.keys(entry.outputs).length);
+        if (hasOutputs) latestEntryWithOutputs = entry;
+        if (hasOutputs && !completed) {
+          const partialFiles = collectComfyOutputFiles(entry);
+          const partialVideos = partialFiles.filter((file) => /\.(mp4|mov|webm|mkv|avi)$/i.test(String(file?.filename || '')));
+          const partialFilesWithUrls = partialFiles.map((file) => ({
+            ...file,
+            url: buildComfyViewFileUrl(cleanProxy, file)
+          }));
+          notify({
+            phase: 'partial-output',
+            detail: `Comfy has produced ${partialVideos.length || partialFiles.length} output file${(partialVideos.length || partialFiles.length) === 1 ? '' : 's'} while the workflow is still running.`,
+            promptId,
+            queueRemaining,
+            currentNode,
+            currentNodeLabel,
+            progressPercent: progressPct,
+            progressValue,
+            progressMax,
+            elapsedSec,
+            rawStatus: statusText,
+            meta: {
+              partialOutputCount: partialFiles.length,
+              partialVideoCount: partialVideos.length,
+              partialOutputs: partialFilesWithUrls,
+              runtimeStats: { ...latestRuntimeStats }
+            }
+          });
+        }
+        if (completed) {
+          notify({
+            phase: 'completed',
+            detail: hasOutputs
+              ? 'Comfy reported completion and output files are available.'
+              : 'Comfy reported completion, but no output files were listed in history.',
+            promptId,
+            queueRemaining,
+            currentNode,
+            currentNodeLabel,
+            progressPercent: progressPct,
+            progressValue,
+            progressMax,
+            elapsedSec,
+            status: 'done',
+            rawStatus: statusText,
+            meta: {
+              ...(rawCurrentNode && rawCurrentNode !== currentNode ? { rawNodeId: rawCurrentNode } : {}),
+              runtimeStats: { ...latestRuntimeStats }
+            }
+          });
+          break;
+        }
+        if (/error|failed|interrupted|cancel/i.test(statusText)) {
+          const failure = extractComfyHistoryFailureMessage(entry, { nodeLabelById, nodeMainIdById });
+          notify({
+            phase: 'error',
+            detail: failure.message,
+            promptId,
+            queueRemaining,
+            currentNode: failure.mainNodeId || currentNode,
+            currentNodeLabel: failure.nodeLabel || currentNodeLabel,
+            progressPercent: progressPct,
+            progressValue,
+            progressMax,
+            elapsedSec,
+            status: 'error',
+            rawStatus: statusText,
+            meta: {
+              error: failure.message,
+              rawNodeId: failure.rawNodeId || rawCurrentNode || '',
+              runtimeStats: { ...latestRuntimeStats }
+            }
+          });
+          throw new Error(failure.message);
+        }
+      }
+    }
+      await new Promise((resolve) => setTimeout(resolve, 2500));
+    }
+  } finally {
+    stopWsMonitor();
+  }
+  if (!latestEntry) throw new Error('Timed out waiting for Comfy history entry.');
+  let files = collectComfyOutputFiles(latestEntry);
+  let outputEntry = latestEntry;
+  let usedPartialOutputFallback = false;
+  if (!files.length && latestEntryWithOutputs) {
+    const fallbackFiles = collectComfyOutputFiles(latestEntryWithOutputs);
+    if (fallbackFiles.length) {
+      files = fallbackFiles;
+      outputEntry = latestEntryWithOutputs;
+      usedPartialOutputFallback = true;
+    }
+  }
+  if (!files.length) {
+    throw new Error(`Comfy completed but no output files were found in history (status: ${lastStatus || 'unknown'}).`);
+  }
+  const filesWithUrls = files.map((file) => ({
+    ...file,
+    url: buildComfyViewFileUrl(cleanProxy, file)
+  }));
+  let preferredVideo = null;
+  let preferredNonVideo = null;
+  let outputSelectionReason = 'fallback-first-video';
+  const isVideoOutput = (file = null) => /\.(mp4|mov|webm|mkv|avi)$/i.test(String(file?.filename || ''));
+  const allVideos = filesWithUrls.filter(isVideoOutput);
+  const cleanPreferredOutputNodeId = String(preferredOutputNodeId || '').trim();
+  if (cleanPreferredOutputNodeId && outputEntry?.outputs && typeof outputEntry.outputs === 'object') {
+    const preferredNodeOutputs = collectComfyOutputFiles(outputEntry.outputs[cleanPreferredOutputNodeId]);
+    const preferredMapped = preferredNodeOutputs
+      .map((file) => filesWithUrls.find((item) => item.filename === file.filename && item.subfolder === file.subfolder && item.type === file.type))
+      .filter(Boolean);
+    const preferredVideos = preferredMapped.filter(isVideoOutput);
+    if (preferredVideos.length) {
+      preferredVideo = preferredVideos[preferredVideos.length - 1] || null;
+      outputSelectionReason = `preferred-node:${cleanPreferredOutputNodeId}`;
+    } else if (preferredMapped.length) {
+      preferredNonVideo = preferredMapped[preferredMapped.length - 1] || null;
+      outputSelectionReason = `preferred-node-nonvideo:${cleanPreferredOutputNodeId}`;
+    }
+  }
+  const stage2NodeId = String(patched?.patchedNodeIds?.stage2VideoNodeId || '').trim();
+  if (!preferredVideo && stage2NodeId && outputEntry?.outputs && typeof outputEntry.outputs === 'object') {
+    const stage2Files = collectComfyOutputFiles(outputEntry.outputs[stage2NodeId]);
+    const mappedStage2 = stage2Files
+      .map((file) => filesWithUrls.find((item) => item.filename === file.filename && item.subfolder === file.subfolder && item.type === file.type))
+      .filter(Boolean);
+    const stage2Videos = mappedStage2.filter(isVideoOutput);
+    if (stage2Videos.length) {
+      const scored = stage2Videos
+        .map((file, idx) => {
+          const name = String(file?.filename || '').trim().toLowerCase();
+          let score = idx;
+          if (/final|stage[\s_-]*2|output/i.test(name)) score += 100;
+          return { file, score };
+        })
+        .sort((a, b) => b.score - a.score);
+      preferredVideo = scored[0]?.file || null;
+      outputSelectionReason = 'stage2-node-video';
+    } else if (mappedStage2.length) {
+      preferredNonVideo = preferredNonVideo || mappedStage2[mappedStage2.length - 1] || null;
+      outputSelectionReason = 'stage2-node-nonvideo-last';
+    }
+  }
+  if (!preferredVideo) {
+    preferredVideo = allVideos[allVideos.length - 1] || preferredNonVideo || filesWithUrls[0];
+    outputSelectionReason = allVideos.length ? 'last-video-in-history' : outputSelectionReason || 'first-output-in-history';
+  }
+  return {
+    promptId,
+    segmentIndex: Number(segmentIndex || 1) || 1,
+    segmentTotal: Number(segmentTotal || 1) || 1,
+    lengthSeconds: patched.lengthSeconds,
+    patchedNodeIds: patched.patchedNodeIds,
+    patchedLengthTargets: patched.patchedLengthTargets || [],
+    lengthPatchFlags: patched.lengthPatchFlags || {},
+    workflowNodes,
+    submittedInputs: {
+      audioFileName: String(audioUpload?.name || '').trim(),
+      imageFileName: String(imageUpload?.name || '').trim(),
+      promptText: String(promptText || '').trim(),
+      audioInputDurationSec: patched.lengthSeconds,
+      stage1LengthInSeconds: patched.lengthSeconds,
+      trimAudioVideoLength: patched.lengthSeconds,
+      rawAudioDurationSec: Number(segment?.rawDurationSec || 0) || 0,
+      leadingSilenceSec: Math.max(0, Math.min(4, Number(segment?.leadingSilenceSec ?? 0) || 0)),
+      stage1SeedControl: String(patched?.stage1SeedControl || 'random').trim(),
+      stage1Seed: String(patched?.stage1Seed || '').trim(),
+      stage1SeedTargets: Array.isArray(patched?.stage1SeedValuePatch?.patches)
+        ? patched.stage1SeedValuePatch.patches.map((entry) => ({
+            nodeId: String(entry?.nodeId || '').trim(),
+            title: String(entry?.title || '').trim(),
+            classType: String(entry?.classType || '').trim(),
+            key: String(entry?.key || '').trim(),
+            value: entry?.value
+          }))
+        : []
+    },
+    outputSelection: {
+      reason: outputSelectionReason,
+      preferredOutputNodeId: cleanPreferredOutputNodeId,
+      stage2NodeId,
+      selectedFilename: String(preferredVideo?.filename || '').trim(),
+      allOutputCount: filesWithUrls.length,
+      usedPartialOutputFallback
+    },
+    files: filesWithUrls,
+    primaryFile: preferredVideo
+  };
+};
+
+const setComfyProgress = ({ podStatus = '', statusDetail = '', patch = {} } = {}) =>
+  saveRunpodComfyState({
+    ...(patch && typeof patch === 'object' ? patch : {}),
+    ...(podStatus ? { podStatus } : {}),
+    ...(statusDetail ? { statusDetail } : {})
+  });
+
+const connectRunpodComfy = async (payload = {}) => {
+  const env = getRunpodComfyEnv(payload);
+  if (!env.apiKey) throw new Error('RUNPOD_API_KEY is missing.');
+  await stopComfyTunnel();
+  const connectRunId = `run-${new Date().toISOString()}`;
+  let comfyChecksState = createDefaultComfyChecks();
+  setComfyProgress({
+    podStatus: 'starting',
+    statusDetail: `Starting new Comfy connect session (${connectRunId}).`,
+    patch: { lastError: '', comfyChecks: comfyChecksState, migrationReport: null, remoteTerminalIo: [] }
+  });
+  setComfyProgress({ podStatus: 'starting', statusDetail: 'Validating RunPod API key and account access...' });
+  try {
+    await runpodGraphqlRequest(
+      env.apiKey,
+      `
+query ContentStudioRunpodAuthProbe {
+  myself {
+    id
+  }
+}
+`,
+      {}
+    );
+  } catch (err) {
+    const msg = String(err?.message || 'RunPod auth failed.').trim() || 'RunPod auth failed.';
+    if (/401|403|unauthori|forbidden|invalid/i.test(msg)) {
+      throw new Error(
+        `${msg} Your RunPod key likely lacks required API permissions for GraphQL/Pods. Create a new key in RunPod Settings > API Keys with full Runpod API access, then retry.`
+      );
+    }
+    throw err;
+  }
+  let state = loadRunpodComfyState();
+  let podId = String(state.podId || env.podId || '').trim();
+  setComfyProgress({ podStatus: 'starting', statusDetail: 'Selecting most recent pod...' });
+  try {
+    const newest = await getMostRecentPodSnapshot(env.apiKey);
+    if (newest?.id) {
+      podId = String(newest.id || '').trim();
+    }
+  } catch (_err) {}
+  setComfyProgress({ podStatus: 'starting', statusDetail: podId ? `Loading pod ${podId}...` : 'Selecting most recent pod...' });
+  let pod = podId ? await findPodSnapshotById(env.apiKey, podId) : null;
+  if (!podId) {
+    throw new Error('No pod could be selected from your RunPod account. Create or start a pod first.');
+  }
+  if (!pod && env.podId && env.podId !== podId) {
+    podId = env.podId;
+    pod = await findPodSnapshotById(env.apiKey, podId);
+  }
+  if (!pod) {
+    const recent = await getMostRecentPodSnapshot(env.apiKey);
+    if (recent?.id) {
+      pod = recent;
+      podId = String(recent.id || '').trim();
+      saveRunpodComfyState({
+        podId,
+        proxyUrl: buildComfyProxyUrl(podId, env.comfyPort),
+        templateId: String(recent.templateId || '').trim(),
+        networkVolumeId: String(recent.networkVolumeId || '').trim(),
+        gpuTypeId: String(recent.gpuTypeId || '').trim(),
+        dataCenterId: String(recent.dataCenterId || '').trim(),
+        lastError: ''
+      });
+    }
+  }
+  if (!podId || !pod) {
+    setComfyProgress({ podStatus: 'migrating', statusDetail: 'No reusable pod found. Creating a new pod with your existing /workspace volume...' });
+    const resolved = await resolveComfyDeployConfig(env, pod);
+    if (!resolved.templateId || !resolved.networkVolumeId || !resolved.gpuTypeId) {
+      throw new Error('Could not prepare a pod automatically. Use the pod list controls to start a pod, then retry.');
+    }
+    env.templateId = resolved.templateId;
+    env.networkVolumeId = resolved.networkVolumeId;
+    env.gpuTypeId = resolved.gpuTypeId;
+    if (!env.dataCenterId) env.dataCenterId = resolved.dataCenterId;
+    setComfyProgress({ podStatus: 'migrating', statusDetail: 'Creating replacement pod (same template, volume, GPU)...', patch: { lastError: '' } });
+    pod = await createComfyPod(env);
+    podId = String(pod.id || '').trim();
+    saveRunpodComfyState({
+      podId,
+      proxyUrl: buildComfyProxyUrl(podId, env.comfyPort),
+      templateId: env.templateId,
+      networkVolumeId: env.networkVolumeId,
+      gpuTypeId: env.gpuTypeId,
+      dataCenterId: env.dataCenterId,
+      podStatus: 'starting',
+      lastStartedTime: Date.now(),
+      lastError: ''
+    });
+  } else if (isRunpodPodRunning(pod)) {
+    const quickProxyUrl = buildComfyProxyUrl(podId, env.comfyPort);
+    if (quickProxyUrl) {
+      setComfyProgress({ podStatus: 'waiting for comfyui', statusDetail: `Pod already running. Quick health check at ${quickProxyUrl}...` });
+      const quickProbe = await runpodProbeUrl(quickProxyUrl, { timeoutMs: 6000 });
+      if (quickProbe.success && Number(quickProbe.status || 0) === 200) {
+        state = saveRunpodComfyState({
+          podId,
+          proxyUrl: quickProxyUrl,
+          podStatus: 'ready',
+          statusDetail: 'ComfyUI is already reachable. Loading embedded UI...',
+          lastError: ''
+        });
+        const ssh = buildRunpodSshMeta({ pod, sshKeyPath: env.sshKeyPath });
+        const runtimePorts = getRunpodPodRuntimePorts(pod);
+        return {
+          podId,
+          proxyUrl: quickProxyUrl,
+          status: state.podStatus,
+          statusDetail: String(state.statusDetail || '').trim(),
+          podName: String(pod?.name || '').trim(),
+          runpodStatus: String(pod?.desiredStatus || '').trim(),
+          runtimePorts,
+          ssh,
+          comfyPort: Number(env.comfyPort || 8188) || 8188,
+          comfyUrl: quickProxyUrl,
+          tunnelWarning: '',
+          migrationReport: state.migrationReport || null,
+          remoteTerminalIo: Array.isArray(state.remoteTerminalIo) ? state.remoteTerminalIo : [],
+          comfyChecks: normalizeComfyChecks(state.comfyChecks)
+        };
+      }
+    }
+  } else if (!isRunpodPodRunning(pod)) {
+    setComfyProgress({ podStatus: 'starting', statusDetail: `Starting pod ${podId}...`, patch: { podId, lastError: '' } });
+    try {
+      const resumed = await runpodGraphqlRequest(env.apiKey, RUNPOD_START_POD_MUTATION, { podId, gpuCount: 1 });
+      pod = normalizeRunpodPod(resumed?.podResume || pod);
+    } catch (err) {
+      if (!isRunpodCapacityError(err?.message || '')) throw err;
+      setComfyProgress({
+        podStatus: 'migrating',
+        statusDetail: `GPU unavailable for ${podId}. Starting RunPod native pod migration...`,
+        patch: { lastError: '' }
+      });
+      try {
+        const migrated = await migrateRunpodPodNatively({
+          apiKey: env.apiKey,
+          sourcePodId: podId,
+          timeoutMs: 10 * 60_000,
+          onProgress: (progress) => {
+            const statusLine = String(progress?.statusLine || '').trim();
+            if (statusLine) {
+              setComfyProgress({
+                podStatus: 'migrating',
+                statusDetail: statusLine,
+                patch: { migrationReport: progress || null }
+              });
+            }
+          }
+        });
+        pod = normalizeRunpodPod(migrated?.pod || null);
+        if (!pod?.id) throw new Error('RunPod native migration completed without a target pod.');
+        const oldPodId = podId;
+        podId = String(pod.id || '').trim();
+        env.templateId = String(pod.templateId || env.templateId || '').trim();
+        env.networkVolumeId = String(pod.networkVolumeId || env.networkVolumeId || '').trim();
+        env.gpuTypeId = String(pod.gpuTypeId || env.gpuTypeId || '').trim();
+        env.dataCenterId = String(pod.dataCenterId || env.dataCenterId || '').trim();
+        setComfyProgress({
+          podStatus: 'migrating',
+          statusDetail: `RunPod native migration completed: ${oldPodId} -> ${podId}. Waiting for the migrated pod startup ports...`,
+          patch: { migrationReport: migrated?.migration || null }
+        });
+      } catch (nativeMigrationErr) {
+        if (!shouldUseRestFallbackMigration()) {
+          const migrationMessage = buildRunpodNativeMigrationMessage(
+            `${String(err?.message || '').trim()} ${String(nativeMigrationErr?.message || '').trim()}`.trim()
+          );
+          setComfyProgress({
+            podStatus: 'failed',
+            statusDetail: 'RunPod native migration failed.',
+            patch: { podId, lastError: migrationMessage }
+          });
+          throw new Error(migrationMessage);
+        }
+        setComfyProgress({
+          podStatus: 'migrating',
+          statusDetail: `RunPod native migration failed (${String(nativeMigrationErr?.message || 'unknown error').trim()}). Trying REST recreate fallback because RUNPOD_COMFY_ALLOW_RECREATE_MIGRATION=1...`,
+          patch: { lastError: '' }
+        });
+        try {
+          const migrated = await createMigratedPodFromSource({
+            apiKey: env.apiKey,
+            sourcePodId: podId,
+            comfyPort: env.comfyPort,
+            preferredDataCenterId: env.dataCenterId
+          });
+          pod = normalizeRunpodPod(migrated?.pod || null);
+          if (!pod?.id) throw new Error('RunPod did not return migrated pod details.');
+          podId = String(pod.id || '').trim();
+          env.templateId = String(migrated?.config?.templateId || pod?.templateId || '').trim();
+          env.networkVolumeId = String(migrated?.config?.networkVolumeId || pod?.networkVolumeId || '').trim();
+          env.gpuTypeId = String(migrated?.config?.gpuTypeId || pod?.gpuTypeId || '').trim();
+          if (!env.dataCenterId) env.dataCenterId = String(migrated?.config?.dataCenterId || pod?.dataCenterId || '').trim();
+          const migratedFrom = String(migrated?.parity?.sourcePodId || '').trim();
+          const migratedTo = String(migrated?.parity?.newPodId || podId).trim();
+          setComfyProgress({
+            podStatus: 'migrating',
+            statusDetail: `REST fallback created replacement pod ${migratedTo} from ${migratedFrom || 'previous pod'} with copied template, /workspace volume, GPU, startup config, and ports.`,
+            patch: { migrationReport: migrated?.parity || null }
+          });
+        } catch (_migrateErr) {
+          const resolved = await resolveComfyDeployConfig(env, pod);
+          env.templateId = resolved.templateId;
+          env.networkVolumeId = resolved.networkVolumeId;
+          env.gpuTypeId = resolved.gpuTypeId;
+          if (!env.dataCenterId) env.dataCenterId = resolved.dataCenterId;
+          if (!env.templateId || !env.networkVolumeId || !env.gpuTypeId) {
+            throw new Error('Could not prepare a fallback pod automatically. Start a pod manually from the list, then retry.');
+          }
+          pod = await createComfyPod(env);
+          podId = String(pod.id || '').trim();
+        }
+      }
+      saveRunpodComfyState({
+        podId,
+        proxyUrl: buildComfyProxyUrl(podId, env.comfyPort),
+        templateId: env.templateId,
+        networkVolumeId: env.networkVolumeId,
+        gpuTypeId: env.gpuTypeId,
+        dataCenterId: env.dataCenterId,
+        podStatus: 'starting',
+        lastStartedTime: Date.now(),
+        lastError: ''
+      });
+    }
+  }
+  saveRunpodComfyState({
+    podId,
+    proxyUrl: buildComfyProxyUrl(podId, env.comfyPort),
+    templateId: String(env.templateId || pod?.templateId || '').trim(),
+    networkVolumeId: String(env.networkVolumeId || pod?.networkVolumeId || '').trim(),
+    gpuTypeId: String(env.gpuTypeId || pod?.gpuTypeId || '').trim(),
+    dataCenterId: String(env.dataCenterId || pod?.dataCenterId || '').trim(),
+    podStatus: 'starting',
+    lastStartedTime: Date.now(),
+    lastError: ''
+  });
+  const startWait = Date.now();
+  const runTimeoutMs = 8 * 60_000;
+  let runningPodSnapshot = pod;
+  setComfyProgress({ podStatus: 'starting', statusDetail: `Waiting for pod ${podId} to enter running state...` });
+  let lastRunpodState = '';
+  let lastRunpodLogAt = 0;
+  while (Date.now() - startWait < runTimeoutMs) {
+    const snapshot = await findPodSnapshotById(env.apiKey, podId);
+    const runpodState = String(snapshot?.desiredStatus || '').trim() || 'unknown';
+    const now = Date.now();
+    if (runpodState !== lastRunpodState || now - lastRunpodLogAt >= 12_000) {
+      const elapsedSec = Math.max(0, Math.round((now - startWait) / 1000));
+      setComfyProgress({
+        podStatus: 'starting',
+        statusDetail: `Waiting for pod ${podId} to run... current RunPod state: ${runpodState} (${elapsedSec}s)`
+      });
+      lastRunpodState = runpodState;
+      lastRunpodLogAt = now;
+    }
+    if (snapshot && isRunpodPodRunning(snapshot)) {
+      runningPodSnapshot = snapshot;
+      break;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+  }
+  if (!runningPodSnapshot || !isRunpodPodRunning(runningPodSnapshot)) {
+    throw new Error('Pod did not become running in time.');
+  }
+  const proxyUrl = buildComfyProxyUrl(podId, env.comfyPort);
+  let comfyUrl = proxyUrl;
+  let tunnelWarning = '';
+  let bootstrapPortStates = [];
+  setComfyProgress({
+    podStatus: 'starting',
+    statusDetail: 'Pod is running. Fast path: checking ComfyUI, then launching over SSH if needed...'
+  });
+  setComfyProgress({ podStatus: 'launching comfyui', statusDetail: `Checking ComfyUI endpoint at ${proxyUrl}...` });
+  const waitForComfyReady = async ({ timeoutMs = 60_000 } = {}) => {
+    const startedAt = Date.now();
+    let lastStatus = 0;
+    let lastHealthLogAt = 0;
+    while (Date.now() - startedAt < Math.max(5_000, Number(timeoutMs || 60_000))) {
+      const probePrimary = await runpodProbeUrl(comfyUrl, { timeoutMs: 2500 });
+      const primaryStatus = Number(probePrimary?.status || 0) || 0;
+      if (probePrimary.success && primaryStatus === 200) return { ready: true, lastStatus: primaryStatus, readyUrl: comfyUrl, readyVia: 'primary' };
+      const probeProxy = comfyUrl === proxyUrl ? probePrimary : await runpodProbeUrl(proxyUrl, { timeoutMs: 2500 });
+      lastStatus = Number(probeProxy?.status || 0) || primaryStatus;
+      if (probeProxy.success && Number(probeProxy.status || 0) === 200) {
+        return {
+          ready: true,
+          lastStatus: Number(probeProxy.status || 0) || 200,
+          readyUrl: proxyUrl,
+          readyVia: 'proxy'
+        };
+      }
+      const now = Date.now();
+      if (now - lastHealthLogAt >= 3000) {
+        const elapsedSec = Math.max(0, Math.round((now - startedAt) / 1000));
+        setComfyProgress({
+          podStatus: 'waiting for comfyui',
+          statusDetail: `Comfy health check pending... local/proxy HTTP status: ${lastStatus || 'no response'} (${elapsedSec}s)`
+        });
+        lastHealthLogAt = now;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+    }
+    return { ready: false, lastStatus, readyUrl: '', readyVia: '' };
+  };
+  const comfyVramMode = normalizeComfyVramMode(env.comfyVramMode);
+
+  // First, trust the pod/template startup process before forcing a remote SSH relaunch.
+  setComfyProgress({ podStatus: 'waiting for comfyui', statusDetail: `Waiting for ComfyUI health check (URL: ${comfyUrl || proxyUrl})...`, patch: { proxyUrl, lastError: '' } });
+  const initialHealth = await waitForComfyReady({ timeoutMs: 5_000 });
+  if (initialHealth.ready && !env.forceRelaunch) {
+    if (initialHealth.readyUrl) comfyUrl = initialHealth.readyUrl;
+    const finalSnapshot = (await findPodSnapshotById(env.apiKey, podId)) || runningPodSnapshot || null;
+    const ssh = buildRunpodSshMeta({ pod: finalSnapshot, sshKeyPath: env.sshKeyPath });
+    const runtimePorts = getRunpodPodRuntimePorts(finalSnapshot);
+    state = saveRunpodComfyState({
+      podId,
+      proxyUrl,
+      podStatus: 'ready',
+      statusDetail: 'ComfyUI is reachable. Loading embedded UI...',
+      lastError: '',
+      comfyVramMode
+    });
+    return {
+      podId,
+      proxyUrl,
+      status: state.podStatus,
+      statusDetail: String(state.statusDetail || '').trim(),
+      podName: String(finalSnapshot?.name || '').trim(),
+      runpodStatus: String(finalSnapshot?.desiredStatus || '').trim(),
+      runtimePorts,
+      ssh,
+      comfyPort: Number(env.comfyPort || 8188) || 8188,
+      comfyUrl,
+      tunnelWarning,
+      portStates: bootstrapPortStates,
+      migrationReport: state.migrationReport || null,
+      comfyVramMode,
+      remoteTerminalIo: Array.isArray(state.remoteTerminalIo) ? state.remoteTerminalIo : [],
+      comfyChecks: normalizeComfyChecks(state.comfyChecks)
+    };
+  } else if (initialHealth.ready && env.forceRelaunch) {
+    setComfyProgress({
+      podStatus: 'launching comfyui',
+      statusDetail: `ComfyUI is already reachable, but manual connect requested a relaunch using ${comfyVramMode} VRAM mode.`
+    });
+  }
+
+  setComfyProgress({
+    podStatus: 'waiting for comfyui',
+    statusDetail: 'RunPod proxy ports are still initializing. Waiting before SSH preflight...',
+    patch: { proxyUrl, lastError: '' }
+  });
+  const bootstrapReady = await waitForRunpodComfyBootstrap({
+    apiKey: env.apiKey,
+    podId,
+    comfyPort: env.comfyPort,
+    timeoutMs: 90_000,
+    onProgress: ({ snapshot = null, portStates = [], detail = '' } = {}) => {
+      if (snapshot && isRunpodPodRunning(snapshot)) runningPodSnapshot = snapshot;
+      bootstrapPortStates = Array.isArray(portStates) ? portStates : bootstrapPortStates;
+      setComfyProgress({
+        podStatus: 'waiting for comfyui',
+        statusDetail: String(detail || 'Waiting for RunPod ports to initialize...').trim(),
+        patch: { proxyUrl, lastError: '' }
+      });
+    }
+  });
+  bootstrapPortStates = Array.isArray(bootstrapReady?.portStates) ? bootstrapReady.portStates : bootstrapPortStates;
+  if (bootstrapReady?.snapshot && isRunpodPodRunning(bootstrapReady.snapshot)) {
+    runningPodSnapshot = bootstrapReady.snapshot;
+  }
+  const bootComfyState = bootstrapPortStates.find((entry) => Number(entry?.port || 0) === Number(env.comfyPort || 8188));
+  if (Number(bootComfyState?.status || 0) === 200 && !env.forceRelaunch) {
+    comfyUrl = String(bootComfyState?.url || proxyUrl).trim() || proxyUrl;
+    const finalSnapshot = bootstrapReady?.snapshot || (await findPodSnapshotById(env.apiKey, podId)) || runningPodSnapshot || null;
+    const ssh = buildRunpodSshMeta({ pod: finalSnapshot, sshKeyPath: env.sshKeyPath });
+    const runtimePorts = getRunpodPodRuntimePorts(finalSnapshot);
+    state = saveRunpodComfyState({
+      podId,
+      proxyUrl,
+      podStatus: 'ready',
+      statusDetail: 'ComfyUI is reachable. Loading embedded UI...',
+      lastError: ''
+    });
+    return {
+      podId,
+      proxyUrl,
+      status: state.podStatus,
+      statusDetail: String(state.statusDetail || '').trim(),
+      podName: String(finalSnapshot?.name || '').trim(),
+      runpodStatus: String(finalSnapshot?.desiredStatus || '').trim(),
+      runtimePorts,
+      ssh,
+      comfyPort: Number(env.comfyPort || 8188) || 8188,
+      comfyUrl,
+      tunnelWarning,
+      portStates: bootstrapPortStates,
+      migrationReport: state.migrationReport || null,
+      comfyVramMode: normalizeComfyVramMode(env.comfyVramMode),
+      remoteTerminalIo: Array.isArray(state.remoteTerminalIo) ? state.remoteTerminalIo : [],
+      comfyChecks: normalizeComfyChecks(state.comfyChecks)
+    };
+  } else if (Number(bootComfyState?.status || 0) === 200 && env.forceRelaunch) {
+    setComfyProgress({
+      podStatus: 'launching comfyui',
+      statusDetail: `ComfyUI is already reachable, but manual connect requested a relaunch using ${normalizeComfyVramMode(env.comfyVramMode)} VRAM mode.`
+    });
+  }
+
+  setComfyProgress({
+    podStatus: 'launching comfyui',
+    statusDetail: `ComfyUI not ready yet. Running remote launch command now (${comfyVramMode} VRAM mode)...`,
+    patch: { proxyUrl, lastError: '', comfyVramMode }
+  });
+  setComfyProgress({
+    podStatus: 'launching comfyui',
+    statusDetail: 'Preflight: verifying SSH-over-TCP access and /workspace ComfyUI paths...'
+  });
+  const preflightSnapshot = ((await findPodSnapshotById(env.apiKey, podId)) || runningPodSnapshot || null);
+  const preflightPod = (await hydratePodForSsh(env.apiKey, preflightSnapshot)) || preflightSnapshot;
+  let sshPreflightBlockedLaunch = false;
+  let sshPreflightError = '';
+  try {
+    await runComfySshPreflightChecks({
+      pod: preflightPod,
+      sshKeyPath: env.sshKeyPath,
+      timeoutMs: 20_000,
+      apiKey: env.apiKey,
+      fast: true,
+      onProgress: (event = null) => {
+        const payloadEvent = event && typeof event === 'object' ? event : { message: String(event || '').trim() };
+        const line = String(payloadEvent?.message || '').trim();
+        if (!line) return;
+        const step = String(payloadEvent?.step || '').trim();
+        const status = String(payloadEvent?.status || '').trim() || 'running';
+        if (step && COMFY_CHECK_IDS.includes(step)) {
+          comfyChecksState = withComfyCheck(comfyChecksState, step, status, line);
+        }
+        setComfyProgress({
+          podStatus: 'launching comfyui',
+          statusDetail: line,
+          patch: { comfyChecks: comfyChecksState }
+        });
+      }
+    });
+  } catch (preflightErr) {
+    sshPreflightError = String(preflightErr?.message || 'SSH preflight failed.').trim() || 'SSH preflight failed.';
+    if (!isRecoverableComfySshPreflightError(sshPreflightError)) {
+      throw preflightErr;
+    }
+    sshPreflightBlockedLaunch = true;
+    setComfyProgress({
+      podStatus: 'waiting for comfyui',
+      statusDetail: `SSH preflight unavailable. Waiting for template startup on ${comfyUrl || proxyUrl} instead...`,
+      patch: {
+        comfyChecks: comfyChecksState,
+        lastError: sshPreflightError
+      }
+    });
+    const delayedHealth = await waitForComfyReady({ timeoutMs: 45_000 });
+    if (delayedHealth.ready) {
+      if (delayedHealth.readyUrl) comfyUrl = delayedHealth.readyUrl;
+      const finalSnapshot = (await findPodSnapshotById(env.apiKey, podId)) || runningPodSnapshot || null;
+      const ssh = buildRunpodSshMeta({ pod: finalSnapshot, sshKeyPath: env.sshKeyPath });
+      const runtimePorts = getRunpodPodRuntimePorts(finalSnapshot);
+      state = saveRunpodComfyState({
+        podId,
+        proxyUrl,
+        podStatus: 'ready',
+        statusDetail: 'ComfyUI is reachable. Loading embedded UI...',
+        lastError: ''
+      });
+      return {
+        podId,
+        proxyUrl,
+        status: state.podStatus,
+        statusDetail: String(state.statusDetail || '').trim(),
+        podName: String(finalSnapshot?.name || '').trim(),
+        runpodStatus: String(finalSnapshot?.desiredStatus || '').trim(),
+        runtimePorts,
+        ssh,
+        comfyPort: Number(env.comfyPort || 8188) || 8188,
+        comfyUrl,
+        tunnelWarning,
+        portStates: bootstrapPortStates,
+        migrationReport: state.migrationReport || null,
+        remoteTerminalIo: Array.isArray(state.remoteTerminalIo) ? state.remoteTerminalIo : [],
+        comfyChecks: normalizeComfyChecks(state.comfyChecks)
+      };
+    }
+  }
+  if (sshPreflightBlockedLaunch) {
+    const waitMsg = `ComfyUI not reachable yet. SSH preflight also failed: ${sshPreflightError}. Template startup may not have launched ComfyUI, or SSH/TCP 22 is still unavailable.`;
+    saveRunpodComfyState({
+      podId,
+      proxyUrl,
+      podStatus: 'failed',
+      statusDetail: 'ComfyUI connection failed.',
+      lastError: waitMsg,
+      comfyChecks: comfyChecksState
+    });
+    throw new Error(waitMsg);
+  }
+  let launchError = '';
+  const launchStart = Date.now();
+  const launchTimeoutMs = 35_000;
+  let launchAttempts = 0;
+  while (Date.now() - launchStart < launchTimeoutMs) {
+    try {
+      launchAttempts += 1;
+      const elapsedSec = Math.max(0, Math.round((Date.now() - launchStart) / 1000));
+      comfyChecksState = withComfyCheck(comfyChecksState, 'launch_handoff', 'running', `Launch attempt ${launchAttempts} in progress...`);
+      setComfyProgress({
+        podStatus: 'launching comfyui',
+        statusDetail: `Running remote ComfyUI launch command (attempt ${launchAttempts}, ${elapsedSec}s)...`,
+        patch: { comfyChecks: comfyChecksState }
+      });
+      const latest = (await findPodSnapshotById(env.apiKey, podId)) || runningPodSnapshot;
+      const sshPod = (await hydratePodForSsh(env.apiKey, latest)) || latest;
+      try {
+        await runSshExposedTcpCommand({
+          pod: sshPod,
+          sshKeyPath: env.sshKeyPath,
+          command: buildComfyLaunchCommand(env.comfyPort, comfyVramMode),
+          timeoutMs: 25_000
+        });
+      } catch (tcpErr) {
+        const keyPath = path.resolve(expandHomePath(String(env.sshKeyPath || '').trim() || '~/.ssh/id_ed25519'));
+        await runSshViaRunpodProxyCommand({
+          pod: sshPod,
+          keyPath,
+          command: buildComfyLaunchCommand(env.comfyPort, comfyVramMode),
+          timeoutMs: 25_000
+        });
+      }
+      launchError = '';
+      break;
+    } catch (err) {
+      launchError = String(err?.message || 'Failed to launch ComfyUI remotely.').trim() || 'Failed to launch ComfyUI remotely.';
+      comfyChecksState = withComfyCheck(comfyChecksState, 'launch_handoff', 'failed', launchError.slice(0, 300));
+      setComfyProgress({
+        podStatus: 'launching comfyui',
+        statusDetail: `Launch attempt ${launchAttempts} failed: ${launchError.slice(0, 220)}`,
+        patch: { comfyChecks: comfyChecksState }
+      });
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+    }
+  }
+  if (launchError) {
+    throw new Error(`${launchError} Ensure your SSH public key is added in RunPod account settings and the private key path is correct.`);
+  }
+  setComfyProgress({ podStatus: 'waiting for comfyui', statusDetail: `ComfyUI launched. Re-checking health at ${comfyUrl || proxyUrl}...`, patch: { proxyUrl, lastError: '' } });
+  const finalHealth = await waitForComfyReady({ timeoutMs: 90_000 });
+  if (finalHealth.ready) {
+    if (finalHealth.readyUrl) comfyUrl = finalHealth.readyUrl;
+    const finalSnapshot = (await findPodSnapshotById(env.apiKey, podId)) || runningPodSnapshot || null;
+    const ssh = buildRunpodSshMeta({ pod: finalSnapshot, sshKeyPath: env.sshKeyPath });
+    const runtimePorts = getRunpodPodRuntimePorts(finalSnapshot);
+    state = saveRunpodComfyState({
+      podId,
+      proxyUrl,
+      podStatus: 'ready',
+      statusDetail: 'ComfyUI is reachable. Loading embedded UI...',
+      lastError: ''
+    });
+    return {
+      podId,
+      proxyUrl,
+      status: state.podStatus,
+      statusDetail: String(state.statusDetail || '').trim(),
+      podName: String(finalSnapshot?.name || '').trim(),
+      runpodStatus: String(finalSnapshot?.desiredStatus || '').trim(),
+      runtimePorts,
+      ssh,
+      comfyPort: Number(env.comfyPort || 8188) || 8188,
+      comfyUrl,
+      tunnelWarning,
+      portStates: bootstrapPortStates,
+      migrationReport: state.migrationReport || null,
+      remoteTerminalIo: Array.isArray(state.remoteTerminalIo) ? state.remoteTerminalIo : [],
+      comfyChecks: normalizeComfyChecks(state.comfyChecks)
+    };
+  }
+  const localDiag = await collectComfyLocalDiagnostics({
+    apiKey: env.apiKey,
+    pod: (await findPodSnapshotById(env.apiKey, podId)) || runningPodSnapshot || null,
+    podId,
+    sshKeyPath: env.sshKeyPath,
+    comfyPort: env.comfyPort,
+    tailLines: 80
+  });
+  if (localDiag?.success) {
+    const diagLine = `Local pod check (${localDiag.mode}): http=${Number(localDiag.localHttpCode || 0) || 0}, listener=${localDiag.listenerReady ? 'yes' : 'no'}, main=${localDiag.mainPidReady ? 'yes' : 'no'}`;
+    setComfyProgress({
+      podStatus: 'waiting for comfyui',
+      statusDetail: `${diagLine}.`,
+      patch: { lastError: '' }
+    });
+    if (localDiag.localHttpReady) {
+      try {
+        const tunnel = await ensureComfyTunnel({
+          pod: localDiag.pod || ((await findPodSnapshotById(env.apiKey, podId)) || runningPodSnapshot || null),
+          sshKeyPath: env.sshKeyPath,
+          comfyPort: env.comfyPort
+        });
+        if (tunnel?.localUrl) {
+          comfyUrl = String(tunnel.localUrl || '').trim() || comfyUrl;
+          tunnelWarning = `RunPod proxy returned 502; using local SSH tunnel (${comfyUrl}).`;
+          const finalSnapshot = (await findPodSnapshotById(env.apiKey, podId)) || runningPodSnapshot || null;
+          const ssh = buildRunpodSshMeta({ pod: finalSnapshot, sshKeyPath: env.sshKeyPath });
+          const runtimePorts = getRunpodPodRuntimePorts(finalSnapshot);
+          state = saveRunpodComfyState({
+            podId,
+            proxyUrl,
+            podStatus: 'ready',
+            statusDetail: 'ComfyUI is reachable via local SSH tunnel. Loading embedded UI...',
+            lastError: ''
+          });
+          return {
+            podId,
+            proxyUrl,
+            status: state.podStatus,
+            statusDetail: String(state.statusDetail || '').trim(),
+            podName: String(finalSnapshot?.name || '').trim(),
+            runpodStatus: String(finalSnapshot?.desiredStatus || '').trim(),
+            runtimePorts,
+            ssh,
+            comfyPort: Number(env.comfyPort || 8188) || 8188,
+            comfyUrl,
+            tunnelWarning,
+            portStates: bootstrapPortStates,
+            migrationReport: state.migrationReport || null,
+            remoteTerminalIo: Array.isArray(state.remoteTerminalIo) ? state.remoteTerminalIo : [],
+            comfyChecks: normalizeComfyChecks(state.comfyChecks)
+          };
+        }
+      } catch (tunnelErr) {
+        tunnelWarning =
+          String(tunnelWarning || '').trim() ||
+          `Local Comfy is healthy but tunnel fallback failed: ${String(tunnelErr?.message || 'unknown error').trim()}`;
+      }
+    }
+    if ((localDiag.listenerReady || localDiag.mainPidReady) && !localDiag.localHttpReady) {
+      setComfyProgress({
+        podStatus: 'waiting for comfyui',
+        statusDetail: `${diagLine}. Comfy appears to be starting locally, waiting a bit longer for proxy health...`,
+        patch: { lastError: '' }
+      });
+      const extraHealth = await waitForComfyReady({ timeoutMs: 90_000 });
+      if (extraHealth.ready) {
+        if (extraHealth.readyUrl) comfyUrl = extraHealth.readyUrl;
+        const finalSnapshot = (await findPodSnapshotById(env.apiKey, podId)) || runningPodSnapshot || null;
+        const ssh = buildRunpodSshMeta({ pod: finalSnapshot, sshKeyPath: env.sshKeyPath });
+        const runtimePorts = getRunpodPodRuntimePorts(finalSnapshot);
+        state = saveRunpodComfyState({
+          podId,
+          proxyUrl,
+          podStatus: 'ready',
+          statusDetail: 'ComfyUI became reachable after extended wait.',
+          lastError: ''
+        });
+        return {
+          podId,
+          proxyUrl,
+          status: state.podStatus,
+          statusDetail: String(state.statusDetail || '').trim(),
+          podName: String(finalSnapshot?.name || '').trim(),
+          runpodStatus: String(finalSnapshot?.desiredStatus || '').trim(),
+          runtimePorts,
+          ssh,
+          comfyPort: Number(env.comfyPort || 8188) || 8188,
+          comfyUrl,
+          tunnelWarning,
+          portStates: bootstrapPortStates,
+          migrationReport: state.migrationReport || null,
+          remoteTerminalIo: Array.isArray(state.remoteTerminalIo) ? state.remoteTerminalIo : [],
+          comfyChecks: normalizeComfyChecks(state.comfyChecks)
+        };
+      }
+    }
+    if (localDiag.logTail) {
+      const preview = sanitizeSshOutput(String(localDiag.logTail || ''), 320);
+      if (preview) {
+        tunnelWarning = `${String(tunnelWarning || '').trim()}${tunnelWarning ? ' ' : ''}Local Comfy log tail: ${preview}`.trim();
+      }
+    }
+  }
+  const errMsg = `ComfyUI not reachable, check port ${env.comfyPort} and pod startup logs. Last HTTP status: ${finalHealth.lastStatus || 'no response'}.${tunnelWarning ? ` Tunnel warning: ${tunnelWarning}` : ''}`;
+  saveRunpodComfyState({ podId, proxyUrl, podStatus: 'failed', statusDetail: 'ComfyUI connection failed.', lastError: errMsg });
+  throw new Error(errMsg);
+};
+
+const buildComfyFailureHint = (message = '') => {
+  const msg = String(message || '').trim();
+  if (!msg) return 'Unknown failure during Comfy connect flow.';
+  if (/(401|403|unauthori|forbidden|invalid api|api key|runpod api)/i.test(msg)) {
+    return `${msg} Check RunPod API key permissions in RunPod Settings > API Keys.`;
+  }
+  if (/ssh endpoint not ready|connect to host .* port .* refused|timed out|ssh exited with 255|permission denied \(publickey\)/i.test(msg)) {
+    if (isSshEndpointNotReadyError(msg)) {
+      return `${msg} RunPod has exposed the mapping but the TCP service is not accepting connections yet. Wait for the pod ports to finish initializing, especially 8888/HTTP and 22/TCP, then retry.`;
+    }
+    return `${msg} SSH check failed. Verify pod TCP 22 is exposed and the app is using the same private key that matches your RunPod public key.`;
+  }
+  if (/no reusable pod|no pod could be selected|not found in your account/i.test(msg)) {
+    return `${msg} No usable pod could be selected. Start one pod from the list and retry auto-connect.`;
+  }
+  if (/did not become running in time|capacity|no longer any instances available|gpu/i.test(msg)) {
+    return `${msg} Pod scheduling/capacity issue. Use RunPod's built-in pod migration, then retry Auto Connect ComfyUI with the migrated pod.`;
+  }
+  if (/not reachable|http status: 502|http status: 404|health check/i.test(msg)) {
+    return `${msg} Pod is up but ComfyUI endpoint is not ready yet; startup command or port mapping may still be initializing.`;
+  }
+  return msg;
+};
+
+const collectComfyLocalDiagnostics = async ({
+  apiKey = '',
+  pod = null,
+  podId = '',
+  sshKeyPath = '',
+  comfyPort = 8188,
+  tailLines = 60
+} = {}) => {
+  const resolvedPodId = String(pod?.id || podId || '').trim();
+  if (!resolvedPodId) return { success: false, error: 'No pod selected for local Comfy diagnostics.' };
+  let snapshot = pod && typeof pod === 'object' ? pod : null;
+  if (!snapshot && apiKey) snapshot = await findPodSnapshotById(apiKey, resolvedPodId);
+  if (!snapshot) return { success: false, error: `Pod ${resolvedPodId} not found for diagnostics.` };
+  const sshPod = (await hydratePodForSsh(apiKey, snapshot)) || snapshot;
+  const port = Math.max(1, Number(comfyPort || 8188) || 8188);
+  const lines = Math.max(20, Math.min(200, Number(tailLines || 60) || 60));
+  const command = [
+    'PORT_PID=""',
+    `if command -v lsof >/dev/null 2>&1; then PORT_PID="$(lsof -ti tcp:${port} 2>/dev/null | head -n1 || true)"; fi`,
+    `if [ -z "$PORT_PID" ] && command -v ss >/dev/null 2>&1; then PORT_PID="$(ss -ltnp 2>/dev/null | awk '/:${port} / {print $NF}' | head -n1 || true)"; fi`,
+    'MAIN_PID="$(pgrep -f \'python .*main.py\' | head -n1 || true)"',
+    `HTTP_CODE="$(python3 - <<'PY'\nimport urllib.request\ntry:\n    r = urllib.request.urlopen('http://127.0.0.1:${port}', timeout=2)\n    print(getattr(r, 'status', 200))\nexcept Exception:\n    print('000')\nPY\n)"`,
+    'echo "__diag__ port_pid=${PORT_PID:-none} main_pid=${MAIN_PID:-none} http=${HTTP_CODE:-000}"',
+    'if [ -f /workspace/ComfyUI/comfyui.log ]; then',
+    `  echo "__log_tail__ $(tail -n ${lines} /workspace/ComfyUI/comfyui.log | tr '\\n' '|' | sed 's/|$//')"`,
+    'else',
+    '  echo "__log_tail__ none"',
+    'fi'
+  ].join('\n');
+
+  const runSshProbe = async () => {
+    try {
+      const tcpRes = await runSshExposedTcpCommand({
+        pod: sshPod,
+        sshKeyPath,
+        command,
+        timeoutMs: 30_000
+      });
+      return { mode: 'tcp', stdout: String(tcpRes?.stdout || ''), stderr: String(tcpRes?.stderr || '') };
+    } catch (tcpErr) {
+      const keyPath = path.resolve(expandHomePath(String(sshKeyPath || '').trim() || '~/.ssh/id_ed25519'));
+      const proxyRes = await runSshViaRunpodProxyCommand({
+        pod: sshPod,
+        keyPath,
+        command,
+        timeoutMs: 35_000
+      });
+      return { mode: 'proxy', stdout: String(proxyRes?.stdout || ''), stderr: String(proxyRes?.stderr || ''), tcpError: tcpErr };
+    }
+  };
+
+  try {
+    const probe = await runSshProbe();
+    const linesOut = String(probe?.stdout || '')
+      .split(/\r?\n/)
+      .map((line) => String(line || '').trim());
+    const diagLine = linesOut.find((line) => line.startsWith('__diag__')) || '';
+    const logLine = linesOut.find((line) => line.startsWith('__log_tail__')) || '';
+    const portPid = (diagLine.match(/port_pid=([^\s]+)/i)?.[1] || 'none').trim();
+    const mainPid = (diagLine.match(/main_pid=([^\s]+)/i)?.[1] || 'none').trim();
+    const httpCode = Number(diagLine.match(/http=([0-9]+)/i)?.[1] || 0) || 0;
+    const logTailRaw = logLine ? logLine.replace('__log_tail__', '').trim() : 'none';
+    const logTail = sanitizeSshOutput(logTailRaw.replace(/\|/g, '\n'), 2500);
+    return {
+      success: true,
+      pod: sshPod,
+      mode: String(probe?.mode || 'tcp').trim(),
+      listenerReady: !!portPid && portPid !== 'none',
+      mainPidReady: !!mainPid && mainPid !== 'none',
+      localHttpCode: httpCode,
+      localHttpReady: httpCode === 200,
+      logTail,
+      stderr: sanitizeSshOutput(String(probe?.stderr || ''), 1200)
+    };
+  } catch (err) {
+    return {
+      success: false,
+      pod: sshPod,
+      error: String(err?.message || 'Could not collect local Comfy diagnostics.').trim() || 'Could not collect local Comfy diagnostics.'
+    };
+  }
+};
+
+const isRecoverableComfySshPreflightError = (message = '') => {
+  const msg = String(message || '').trim();
+  if (!msg) return false;
+  return /(ssh authentication failed|ssh preflight|ssh-over-tcp|pod ssh-over-tcp endpoint is unavailable|connection refused|permission denied \(publickey\)|ssh exited with 255|timed out while checking pod access)/i.test(
+    msg
+  );
+};
+
+const waitForRunpodComfyBootstrap = async ({
+  apiKey = '',
+  podId = '',
+  comfyPort = 8188,
+  timeoutMs = 90_000,
+  onProgress = null
+} = {}) => {
+  const emit = typeof onProgress === 'function' ? onProgress : () => {};
+  const startedAt = Date.now();
+  const probePort = async (probePodId = '', port = 0) => {
+    const p = Math.max(1, Number(port || 0) || 0);
+    const url = buildComfyProxyUrl(probePodId, p);
+    if (!probePodId || !p || !url) return { port: p, state: 'unknown', status: 0, url: '' };
+    const probe = await runpodProbeUrl(url, { timeoutMs: 6000 });
+    const status = Number(probe?.status || 0) || 0;
+    let state = 'unknown';
+    if (status === 200) state = 'ready';
+    else if (status === 502 || status === 404 || status === 524 || status === 0) state = 'initializing';
+    else if (status === 403) state = 'forbidden';
+    else if (status > 0) state = 'error';
+    return { port: p, state, status, url };
+  };
+
+  let lastSnapshot = null;
+  let lastPortStates = [];
+  while (Date.now() - startedAt < Math.max(10_000, Number(timeoutMs || 90_000))) {
+    const snapshot = (await findPodSnapshotById(apiKey, podId)) || null;
+    lastSnapshot = snapshot;
+    const effectivePodId = String(snapshot?.id || podId || '').trim();
+    const sshEndpoint = getRunpodExposedSshEndpoint(snapshot);
+    const portStates = await Promise.all([probePort(effectivePodId, comfyPort), probePort(effectivePodId, 8888)]);
+    lastPortStates = portStates;
+    const comfyState = portStates.find((entry) => Number(entry?.port || 0) === Number(comfyPort || 8188)) || null;
+    const jupyterState = portStates.find((entry) => Number(entry?.port || 0) === 8888) || null;
+    const elapsedSec = Math.max(0, Math.round((Date.now() - startedAt) / 1000));
+    emit({
+      snapshot,
+      portStates,
+      sshEndpoint,
+      elapsedSec,
+      detail:
+        `Bootstrap wait: 8188 ${String(comfyState?.state || 'unknown')} ${comfyState?.status ? `(HTTP ${comfyState.status})` : ''} • ` +
+        `8888 ${String(jupyterState?.state || 'unknown')} ${jupyterState?.status ? `(HTTP ${jupyterState.status})` : ''} • ` +
+        `22/tcp ${sshEndpoint?.host && sshEndpoint?.port ? `exposed at ${sshEndpoint.host}:${sshEndpoint.port}` : 'not exposed yet'}`
+    });
+    if (
+      (Number(comfyState?.status || 0) === 200) ||
+      (Number(jupyterState?.status || 0) === 200)
+    ) {
+      return { snapshot, portStates, sshEndpoint, ready: true };
+    }
+    await new Promise((resolve) => setTimeout(resolve, 4000));
+  }
+  return { snapshot: lastSnapshot, portStates: lastPortStates, sshEndpoint: getRunpodExposedSshEndpoint(lastSnapshot), ready: false };
+};
+
+const tryAutoRecoverComfyFailure = async (payload = {}, originalError = '') => {
+  const env = getRunpodComfyEnv(payload);
+  if (!env.apiKey) return null;
+
+  const candidates = [];
+  const state = loadRunpodComfyState();
+  const persistedPodId = String(state.podId || '').trim();
+  if (persistedPodId) candidates.push(persistedPodId);
+
+  try {
+    const newest = await getMostRecentPodSnapshot(env.apiKey);
+    const newestId = String(newest?.id || '').trim();
+    if (newestId && !candidates.includes(newestId)) candidates.push(newestId);
+  } catch (_err) {}
+
+  for (const candidatePodId of candidates) {
+    const pod = await findPodSnapshotById(env.apiKey, candidatePodId);
+    if (!pod || !isRunpodPodRunning(pod)) continue;
+    const proxyUrl = buildComfyProxyUrl(candidatePodId, env.comfyPort);
+    if (!proxyUrl) continue;
+    const probe = await runpodProbeUrl(proxyUrl, { timeoutMs: 7000 });
+    const status = Number(probe?.status || 0) || 0;
+    if (probe.success && status === 200) {
+      const recovered = saveRunpodComfyState({
+        podId: candidatePodId,
+        proxyUrl,
+        podStatus: 'ready',
+        statusDetail: `Recovered automatically: pod ${candidatePodId} is already serving ComfyUI.`,
+        lastError: ''
+      });
+      const ssh = buildRunpodSshMeta({ pod, sshKeyPath: env.sshKeyPath });
+      const runtimePorts = getRunpodPodRuntimePorts(pod);
+      return {
+        success: true,
+        recovered: true,
+        podId: candidatePodId,
+        proxyUrl,
+        status: recovered.podStatus,
+        statusDetail: String(recovered.statusDetail || '').trim(),
+        podName: String(pod?.name || '').trim(),
+        runpodStatus: String(pod?.desiredStatus || '').trim(),
+        runtimePorts,
+        ssh,
+        comfyPort: Number(env.comfyPort || 8188) || 8188,
+        comfyUrl: proxyUrl,
+        error: '',
+        migrationReport: recovered.migrationReport || null,
+        remoteTerminalIo: Array.isArray(recovered.remoteTerminalIo) ? recovered.remoteTerminalIo : [],
+        comfyChecks: normalizeComfyChecks(recovered.comfyChecks)
+      };
+    }
+  }
+
+  const detailed = buildComfyFailureHint(originalError);
+  const failed = saveRunpodComfyState({
+    podStatus: 'failed',
+    statusDetail: 'Comfy connect failed.',
+    lastError: detailed
+  });
+  return {
+    success: false,
+    recovered: false,
+    error: detailed,
+    podId: failed.podId,
+    proxyUrl: failed.proxyUrl,
+    status: failed.podStatus,
+    statusDetail: failed.statusDetail,
+    migrationReport: failed.migrationReport || null,
+    remoteTerminalIo: Array.isArray(failed.remoteTerminalIo) ? failed.remoteTerminalIo : [],
+    comfyChecks: normalizeComfyChecks(failed.comfyChecks)
+  };
+};
+
+ipcMain.handle('runpod-comfy-connect', async (_event, payload = {}) => {
+  if (runpodComfyConnectInFlight) {
+    const state = loadRunpodComfyState();
+    return {
+      success: false,
+      inProgress: true,
+      error: 'Comfy connect is already in progress. Please wait for it to finish.',
+      podId: state.podId,
+      proxyUrl: state.proxyUrl,
+      status: state.podStatus,
+      statusDetail: state.statusDetail,
+      migrationReport: state.migrationReport || null,
+      remoteTerminalIo: Array.isArray(state.remoteTerminalIo) ? state.remoteTerminalIo : [],
+      comfyChecks: normalizeComfyChecks(state.comfyChecks)
+    };
+  }
+  runpodComfyConnectInFlight = true;
+  try {
+    const result = await connectRunpodComfy(payload);
+    return { success: true, ...result };
+  } catch (err) {
+    const message = String(err?.message || 'Failed to connect to RunPod ComfyUI.').trim() || 'Failed to connect to RunPod ComfyUI.';
+    const recovered = await tryAutoRecoverComfyFailure(payload, message);
+    if (recovered && recovered.success) {
+      return recovered;
+    }
+    if (recovered) return recovered;
+    const state = saveRunpodComfyState({ podStatus: 'failed', statusDetail: 'Comfy connect failed.', lastError: buildComfyFailureHint(message) });
+    return {
+      success: false,
+      error: String(state.lastError || message).trim(),
+      podId: state.podId,
+      proxyUrl: state.proxyUrl,
+      status: state.podStatus,
+      statusDetail: state.statusDetail,
+      migrationReport: state.migrationReport || null,
+      remoteTerminalIo: Array.isArray(state.remoteTerminalIo) ? state.remoteTerminalIo : [],
+      comfyChecks: normalizeComfyChecks(state.comfyChecks)
+    };
+  } finally {
+    runpodComfyConnectInFlight = false;
+  }
+});
+
+ipcMain.handle('runpod-comfy-migrate-gpu', async (_event, payload = {}) => {
+  const apiKey = sanitizeRunpodApiKey(payload?.apiKey || '');
+  const sourcePodId = String(payload?.sourcePodId || '').trim();
+  const gpuTypeId = String(payload?.gpuTypeId || '').trim();
+  const env = getRunpodComfyEnv(payload);
+  const comfyPort = Number(env.comfyPort || 8188) || 8188;
+  if (!apiKey) return { success: false, error: 'RUNPOD_API_KEY is missing.' };
+  if (!sourcePodId) return { success: false, error: 'Source pod ID is required.' };
+  if (!gpuTypeId) return { success: false, error: 'Select a GPU type first.' };
+  try {
+    try {
+      await stopComfyTunnel();
+    } catch (_err) {}
+    try {
+      await runpodGraphqlRequest(apiKey, RUNPOD_STOP_POD_MUTATION, { podId: sourcePodId });
+    } catch (stopErr) {
+      const msg = String(stopErr?.message || '').trim();
+      if (msg && !/already|stopped|not running|cannot stop/i.test(msg)) {
+        throw new Error(`Could not stop source pod before GPU migration: ${msg}`);
+      }
+    }
+    const migrated = await createMigratedPodFromSource({
+      apiKey,
+      sourcePodId,
+      comfyPort,
+      preferredGpuTypeId: gpuTypeId
+    });
+    const pod = normalizeRunpodPod(migrated?.pod || null);
+    if (!pod) throw new Error('RunPod did not return a migrated pod.');
+    const nextPodId = String(pod.id || '').trim();
+    const next = saveRunpodComfyState({
+      podId: nextPodId,
+      proxyUrl: buildComfyProxyUrl(nextPodId, comfyPort),
+      templateId: String(migrated?.config?.templateId || pod.templateId || '').trim(),
+      networkVolumeId: String(migrated?.config?.networkVolumeId || pod.networkVolumeId || '').trim(),
+      gpuTypeId: String(migrated?.config?.gpuTypeId || pod.gpuTypeId || gpuTypeId).trim(),
+      dataCenterId: String(migrated?.config?.dataCenterId || pod.dataCenterId || '').trim(),
+      podStatus: 'starting',
+      statusDetail: `GPU migration started: ${sourcePodId} -> ${nextPodId} (${gpuTypeId}).`,
+      lastStartedTime: Date.now(),
+      lastError: '',
+      migrationReport: migrated?.parity || null,
+      comfyChecks: createDefaultComfyChecks()
+    });
+    return {
+      success: true,
+      pod,
+      migrated: true,
+      migratedFromPodId: sourcePodId,
+      migratedToPodId: nextPodId,
+      selectedGpuTypeId: gpuTypeId,
+      proxyUrl: next.proxyUrl,
+      status: next.podStatus,
+      statusDetail: next.statusDetail,
+      cloudType: String(migrated?.config?.cloudType || '').trim(),
+      dataCenterId: String(migrated?.config?.dataCenterId || '').trim(),
+      migrationReport: migrated?.parity || null,
+      comfyChecks: normalizeComfyChecks(next.comfyChecks)
+    };
+  } catch (err) {
+    const message = String(err?.message || 'GPU migration failed.').trim() || 'GPU migration failed.';
+    const next = saveRunpodComfyState({
+      podStatus: 'failed',
+      statusDetail: 'GPU migration failed.',
+      lastError: message
+    });
+    return {
+      success: false,
+      error: message,
+      podId: next.podId,
+      proxyUrl: next.proxyUrl,
+      status: next.podStatus,
+      statusDetail: next.statusDetail,
+      migrationReport: next.migrationReport || null,
+      comfyChecks: normalizeComfyChecks(next.comfyChecks)
+    };
+  }
+});
+
+ipcMain.handle('runpod-comfy-stop', async (_event, payload = {}) => {
+  const env = getRunpodComfyEnv(payload);
+  const state = loadRunpodComfyState();
+  const podId = String(state.podId || env.podId || '').trim();
+  if (!env.apiKey) return { success: false, error: 'RUNPOD_API_KEY is missing.' };
+  if (!podId) return { success: false, error: 'No pod ID available to stop.' };
+  try {
+    await stopComfyTunnel();
+    await runpodGraphqlRequest(env.apiKey, RUNPOD_STOP_POD_MUTATION, { podId });
+    const next = saveRunpodComfyState({
+      podStatus: 'idle',
+      statusDetail: 'Pod stopped.',
+      lastError: '',
+      comfyChecks: createDefaultComfyChecks()
+    });
+    return {
+      success: true,
+      podId: next.podId,
+      proxyUrl: next.proxyUrl,
+      status: next.podStatus,
+      statusDetail: next.statusDetail,
+      remoteTerminalIo: Array.isArray(next.remoteTerminalIo) ? next.remoteTerminalIo : [],
+      comfyChecks: normalizeComfyChecks(next.comfyChecks)
+    };
+  } catch (err) {
+    const message = String(err?.message || 'Could not stop pod.').trim() || 'Could not stop pod.';
+    const next = saveRunpodComfyState({ podStatus: 'failed', statusDetail: 'Stop request failed.', lastError: message });
+    return {
+      success: false,
+      error: message,
+      podId: next.podId,
+      proxyUrl: next.proxyUrl,
+      status: next.podStatus,
+      statusDetail: next.statusDetail,
+      remoteTerminalIo: Array.isArray(next.remoteTerminalIo) ? next.remoteTerminalIo : [],
+      comfyChecks: normalizeComfyChecks(next.comfyChecks)
+    };
+  }
+});
+
+ipcMain.handle('runpod-comfy-health', async (_event, payload = {}) => {
+  const env = getRunpodComfyEnv(payload);
+  const state = loadRunpodComfyState();
+  const podId = String(state.podId || env.podId || '').trim();
+  const proxyUrl = buildComfyProxyUrl(podId, env.comfyPort);
+  if (!podId || !proxyUrl) return { success: true, ready: false, status: 0, podId: '', proxyUrl: '', comfyUrl: '' };
+  const comfyUrl = proxyUrl;
+  const probe = await runpodProbeUrl(comfyUrl, { timeoutMs: 10_000 });
+  const fallbackProbe = !probe.success || Number(probe.status || 0) !== 200 ? await runpodProbeUrl(proxyUrl, { timeoutMs: 10_000 }) : null;
+  const readyPrimary = probe.success && Number(probe.status || 0) === 200;
+  const readyFallback = !!(fallbackProbe?.success && Number(fallbackProbe?.status || 0) === 200);
+  return {
+    success: !!(probe.success || fallbackProbe?.success),
+    ready: readyPrimary || readyFallback,
+    status: readyPrimary ? Number(probe.status || 0) || 0 : Number(fallbackProbe?.status || probe.status || 0) || 0,
+    error: readyPrimary || readyFallback ? '' : String(probe.error || fallbackProbe?.error || '').trim(),
+    podId,
+    proxyUrl,
+    comfyUrl: readyPrimary ? comfyUrl : readyFallback ? proxyUrl : comfyUrl
+  };
+});
+
+ipcMain.handle('runpod-comfy-runtime-logs', async (_event, payload = {}) => {
+  const env = getRunpodComfyEnv(payload);
+  const state = loadRunpodComfyState();
+  const podId = String(payload?.podId || state.podId || env.podId || '').trim();
+  if (!env.apiKey) return { success: false, error: 'RUNPOD_API_KEY is missing.', text: '' };
+  if (!podId) return { success: false, error: 'No pod selected.', text: '' };
+  const lines = Math.max(40, Math.min(2000, Number(payload?.lines || 260) || 260));
+  const pod = await findPodSnapshotById(env.apiKey, podId);
+  if (!pod) return { success: false, error: `Pod ${podId} was not found.`, text: '' };
+  const sshPod = (await hydratePodForSsh(env.apiKey, pod)) || pod;
+  const command = [
+    `echo "__ts__ $(date -u +%Y-%m-%dT%H:%M:%SZ)"`,
+    `echo "__pod__ ${podId}"`,
+    `if [ -f /workspace/ComfyUI/comfyui.log ]; then`,
+    `  tail -n ${lines} /workspace/ComfyUI/comfyui.log`,
+    `else`,
+    `  echo "__missing__ /workspace/ComfyUI/comfyui.log not found"`,
+    `fi`
+  ].join('\n');
+  try {
+    const tcpRes = await runSshExposedTcpCommand({
+      pod: sshPod,
+      sshKeyPath: env.sshKeyPath,
+      command,
+      timeoutMs: 30_000
+    });
+    return {
+      success: true,
+      mode: 'tcp',
+      podId,
+      text: String(tcpRes?.stdout || '').trim(),
+      stderr: sanitizeSshOutput(String(tcpRes?.stderr || ''), 1200)
+    };
+  } catch (tcpErr) {
+    try {
+      const keyPath = path.resolve(expandHomePath(String(env.sshKeyPath || '').trim() || '~/.ssh/id_ed25519'));
+      const proxyRes = await runSshViaRunpodProxyCommand({
+        pod: sshPod,
+        keyPath,
+        command,
+        timeoutMs: 35_000
+      });
+      return {
+        success: true,
+        mode: 'proxy',
+        podId,
+        text: String(proxyRes?.stdout || '').trim(),
+        stderr: sanitizeSshOutput(String(proxyRes?.stderr || ''), 1200)
+      };
+    } catch (_proxyErr) {
+      return {
+        success: false,
+        podId,
+        text: '',
+        error: String(tcpErr?.message || 'Could not read Comfy runtime logs via SSH.').trim() || 'Could not read Comfy runtime logs via SSH.'
+      };
+    }
+  }
+});
+
+ipcMain.handle('runpod-comfy-status', async (_event, payload = {}) => {
+  const env = getRunpodComfyEnv(payload);
+  const state = loadRunpodComfyState();
+  const connectInFlight = !!runpodComfyConnectInFlight;
+  const podId = String(state.podId || env.podId || '').trim();
+  let resolvedPodId = podId;
+  let proxyUrl = buildComfyProxyUrl(resolvedPodId, env.comfyPort);
+  let comfyUrl = proxyUrl;
+  let podStatus = String(state.podStatus || 'idle').trim() || 'idle';
+  let statusDetail = String(state.statusDetail || '').trim();
+  let lastError = String(state.lastError || '').trim();
+  let ready = false;
+  let healthStatus = 0;
+  let portStates = [];
+  let pod = null;
+  if (env.apiKey) {
+    if (resolvedPodId) pod = await findPodSnapshotById(env.apiKey, resolvedPodId);
+    if ((!pod || !isRunpodPodRunning(pod)) && env.apiKey) {
+      try {
+        const newest = await getMostRecentPodSnapshot(env.apiKey);
+        if (newest?.id) {
+          const newestId = String(newest.id || '').trim();
+          const shouldSwitch = newestId && newestId !== resolvedPodId;
+          if (shouldSwitch) {
+            resolvedPodId = newestId;
+            pod = newest;
+            proxyUrl = buildComfyProxyUrl(resolvedPodId, env.comfyPort);
+            comfyUrl = proxyUrl;
+            podStatus = isRunpodPodRunning(pod) ? 'starting' : podStatus;
+            statusDetail = `Switched to most recent pod ${resolvedPodId}.`;
+          }
+        }
+      } catch (_err) {}
+    }
+    if ((!pod || !isRunpodPodRunning(pod)) && env.apiKey) {
+      try {
+        const restPods = await runpodRestRequest(env.apiKey, '/pods?includeMachine=true&includeNetworkVolume=true');
+        const normalized = (Array.isArray(restPods) ? restPods : []).map((entry) => normalizeRunpodPod(entry)).filter(Boolean);
+        const running = pickMostRecentRunningRunpodPod(normalized);
+        const fallback = running || pickMostRecentRunpodPod(normalized);
+        if (fallback?.id) {
+          const fallbackId = String(fallback.id || '').trim();
+          if (fallbackId && fallbackId !== resolvedPodId) {
+            resolvedPodId = fallbackId;
+            pod = fallback;
+            proxyUrl = buildComfyProxyUrl(resolvedPodId, env.comfyPort);
+            comfyUrl = proxyUrl;
+            podStatus = isRunpodPodRunning(pod) ? 'starting' : podStatus;
+            statusDetail = `Switched to running pod ${resolvedPodId}.`;
+          }
+        }
+      } catch (_err) {}
+    }
+  }
+  if (resolvedPodId && env.apiKey) {
+    if (pod) {
+      const runpodStatus = String(pod.desiredStatus || '').trim().toLowerCase();
+      if (isRunpodPodRunning(pod)) {
+        if (!/starting|migrating|launching comfyui|waiting for comfyui|ready/i.test(podStatus)) {
+          podStatus = 'starting';
+        }
+      } else if (/stop|exit|terminated|suspend|offline|idle/.test(runpodStatus)) {
+        podStatus = 'idle';
+      } else if (runpodStatus) {
+        podStatus = runpodStatus;
+      }
+    }
+    if (proxyUrl) {
+      const primary = await runpodProbeUrl(comfyUrl, { timeoutMs: 8000 });
+      const fallback = !primary.success || Number(primary.status || 0) !== 200 ? await runpodProbeUrl(proxyUrl, { timeoutMs: 8000 }) : null;
+      const primaryReady = primary.success && Number(primary.status || 0) === 200;
+      const fallbackReady = !!(fallback?.success && Number(fallback?.status || 0) === 200);
+      ready = primaryReady || fallbackReady;
+      healthStatus = Number((primaryReady ? primary.status : fallback?.status || primary.status) || 0) || 0;
+      if (!primaryReady && fallbackReady) comfyUrl = proxyUrl;
+      if (ready) podStatus = 'ready';
+    }
+    const probePort = async (port = 0) => {
+      const p = Math.max(1, Number(port || 0) || 0);
+      if (!p) return { port: 0, state: 'unknown', status: 0, url: '' };
+      const url = buildComfyProxyUrl(resolvedPodId, p);
+      if (!url) return { port: p, state: 'unknown', status: 0, url: '' };
+      const probe = await runpodProbeUrl(url, { timeoutMs: 6000 });
+      const status = Number(probe?.status || 0) || 0;
+      let state = 'unknown';
+      if (status === 200) state = 'ready';
+      else if (status === 502 || status === 404 || status === 524 || status === 0) state = 'initializing';
+      else if (status === 403) state = 'forbidden';
+      else if (status > 0) state = 'error';
+      return { port: p, state, status, url };
+    };
+    portStates = await Promise.all([probePort(env.comfyPort), probePort(8888)]);
+  }
+  if (podStatus !== 'failed') lastError = '';
+  if (connectInFlight) {
+    podStatus = String(state.podStatus || podStatus || 'idle').trim() || 'idle';
+    statusDetail = String(state.statusDetail || statusDetail || '').trim();
+    lastError = String(state.lastError || lastError || '').trim();
+  }
+  const next = connectInFlight
+    ? {
+        ...state,
+        podId: resolvedPodId || state.podId || '',
+        proxyUrl: proxyUrl || state.proxyUrl || '',
+        podStatus,
+        statusDetail,
+        lastError
+      }
+    : saveRunpodComfyState({
+        podId: resolvedPodId,
+        proxyUrl,
+        podStatus,
+        statusDetail,
+        lastError
+      });
+  const ssh = buildRunpodSshMeta({ pod, sshKeyPath: env.sshKeyPath });
+  const runtimePorts = getRunpodPodRuntimePorts(pod);
+  return {
+    success: true,
+    podId: next.podId,
+    podName: String(pod?.name || '').trim(),
+    runpodStatus: String(pod?.desiredStatus || '').trim(),
+    proxyUrl: next.proxyUrl,
+    comfyUrl,
+    podStatus: next.podStatus,
+    statusDetail: String(next.statusDetail || '').trim(),
+    lastError: next.lastError,
+    lastStartedTime: Number(next.lastStartedTime || 0) || 0,
+    migrationReport: next.migrationReport || null,
+    remoteTerminalIo: Array.isArray(next.remoteTerminalIo) ? next.remoteTerminalIo : [],
+    ready,
+    healthStatus,
+    runtimePorts,
+    ssh,
+    comfyPort: Number(env.comfyPort || 8188) || 8188,
+    tunnelActive: !!activeComfyTunnel?.child,
+    tunnelLocalPort: Number(activeComfyTunnel?.localPort || 0) || 0,
+    portStates,
+    comfyChecks: normalizeComfyChecks(next.comfyChecks)
+  };
+});
+
+ipcMain.handle('runpod-comfy-prepare-segments', async (_event, payload = {}) => {
+  try {
+    const audioPath = path.resolve(expandHomePath(String(payload?.audioPath || '').trim()));
+    if (!audioPath || !fs.existsSync(audioPath)) {
+      return { success: false, error: 'Audio file not found.' };
+    }
+    const testMode = !!payload?.testMode;
+    const fullAudioMode = !!payload?.fullAudioMode;
+    const maxSegmentSec = Math.max(1, Math.min(7, Number(payload?.maxSegmentSec || 7) || 7));
+    const leadingSilenceSec = Math.max(0, Math.min(4, Number(payload?.leadingSilenceSec ?? 1.5) || 0));
+    const trimStartSec = Math.max(0, Number(payload?.trimStartSec || 0) || 0);
+    const trimEndSec = Math.max(0, Number(payload?.trimEndSec || 0) || 0);
+    const silenceDb = Number.isFinite(Number(payload?.silenceDb)) ? Number(payload.silenceDb) : -34;
+    const minSilenceSec = Number.isFinite(Number(payload?.minSilenceSec)) ? Number(payload.minSilenceSec) : 0.22;
+    const prepared = await splitAudioForComfy({
+      audioPath,
+      maxSegmentSec: testMode ? 7 : maxSegmentSec,
+      singleSegmentSec: !fullAudioMode && testMode ? maxSegmentSec : 0,
+      fullAudioMode,
+      leadingSilenceSec,
+      trimStartSec,
+      trimEndSec,
+      noiseDb: silenceDb,
+      minSilenceSec
+    });
+    return { success: true, ...prepared };
+  } catch (err) {
+    return {
+      success: false,
+      error: String(err?.message || 'Could not prepare audio segments.').trim() || 'Could not prepare audio segments.'
+    };
+  }
+});
+
+ipcMain.handle('runpod-comfy-generate-segment', async (_event, payload = {}) => {
+  try {
+    const proxyUrl = sanitizeComfyProxyUrl(payload?.proxyUrl || '');
+    if (!proxyUrl) return { success: false, error: 'Comfy proxy URL is missing.' };
+    const audioSegmentPath = path.resolve(expandHomePath(String(payload?.audioSegmentPath || '').trim()));
+    const imagePath = path.resolve(expandHomePath(String(payload?.imagePath || '').trim()));
+    if (!audioSegmentPath || !fs.existsSync(audioSegmentPath)) return { success: false, error: 'Prepared audio segment file is missing.' };
+    if (!imagePath || !fs.existsSync(imagePath)) return { success: false, error: 'First frame image file is missing.' };
+    const workflowResolution = resolveComfyWorkflowTemplate({
+      workflowTemplate: payload?.workflowTemplate || null,
+      workflowName: String(payload?.workflowName || '').trim(),
+      workflowPath: String(payload?.workflowPath || '').trim()
+    });
+    const workflowTemplate = workflowResolution.template;
+    const promptText = String(payload?.promptText || '').trim();
+    const lengthSeconds = normalizeComfyLengthSeconds(payload?.lengthSeconds || 7);
+    const stage1SeedControl = String(payload?.stage1SeedControl || 'random').trim().toLowerCase() === 'fixed' ? 'fixed' : 'random';
+    const stage1Seed = String(payload?.stage1Seed ?? '').trim();
+    const segmentIndex = Math.max(1, Number(payload?.segmentIndex || 1) || 1);
+    const segmentTotal = Math.max(segmentIndex, Number(payload?.segmentTotal || segmentIndex) || segmentIndex);
+    const historyTimeoutMs = Math.max(120_000, Number(payload?.historyTimeoutMs || 15 * 60_000) || 15 * 60_000);
+    const preferredOutputNodeId = String(payload?.preferredOutputNodeId || '').trim();
+    const result = await runComfyWorkflowSegment({
+      proxyUrl,
+      workflowTemplate,
+      audioSegmentPath,
+      imagePath,
+      promptText,
+      lengthSeconds,
+      stage1SeedControl,
+      stage1Seed,
+      preferredOutputNodeId,
+      segmentIndex,
+      segmentTotal,
+      historyTimeoutMs,
+      onProgress: (progress) => emitRunpodComfyProgress(_event?.sender, progress)
+    });
+    return {
+      success: true,
+      workflowSource: String(workflowResolution?.source || '').trim() || 'unknown',
+      workflowName: String(workflowResolution?.name || '').trim() || '',
+      ...result
+    };
+  } catch (err) {
+    const message = String(err?.message || 'Comfy generation failed.').trim() || 'Comfy generation failed.';
+    emitRunpodComfyProgress(_event?.sender, {
+      segmentIndex: Math.max(1, Number(payload?.segmentIndex || 1) || 1),
+      segmentTotal: Math.max(1, Number(payload?.segmentTotal || payload?.segmentIndex || 1) || 1),
+      phase: 'error',
+      status: 'error',
+      detail: message,
+      meta: { error: message }
+    });
+    return {
+      success: false,
+      error: message
+    };
+  }
+});
+
+ipcMain.handle('runpod-comfy-interrupt', async (_event, payload = {}) => {
+  try {
+    const proxyUrl = sanitizeComfyProxyUrl(payload?.proxyUrl || '');
+    if (!proxyUrl) return { success: false, error: 'Comfy proxy URL is missing.' };
+    const res = await comfyApiRequest({
+      proxyUrl,
+      endpoint: '/interrupt',
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{}',
+      timeoutMs: 15_000
+    });
+    if (!res.ok) {
+      return {
+        success: false,
+        status: Number(res?.status || 0) || 0,
+        error: String(res?.json?.error || res?.json?.message || res?.text || 'Interrupt request failed.').trim() || 'Interrupt request failed.'
+      };
+    }
+    return { success: true, status: Number(res?.status || 200) || 200 };
+  } catch (err) {
+    return {
+      success: false,
+      error: String(err?.message || 'Interrupt request failed.').trim() || 'Interrupt request failed.'
+    };
+  }
+});
+
+ipcMain.handle('runpod-comfy-set-workflow-template', async (_event, payload = {}) => {
+  try {
+    const workflowTemplate = payload?.workflowTemplate || null;
+    const workflowName = String(payload?.workflowName || '').trim();
+    const saved = persistComfyWorkflowTemplate({ workflowTemplate, workflowName });
+    return {
+      success: true,
+      workflowName: String(saved?.name || '').trim(),
+      workflowPath: String(saved?.path || '').trim(),
+      workflowSource: 'persisted'
+    };
+  } catch (err) {
+    return {
+      success: false,
+      error: String(err?.message || 'Could not save Comfy API workflow template.').trim() || 'Could not save Comfy API workflow template.'
+    };
+  }
+});
+
+ipcMain.handle('runpod-comfy-workflow-status', async (_event, payload = {}) => {
+  try {
+    const envPath = String(payload?.workflowPath || process.env.COMFY_WORKFLOW_API_PATH || '').trim();
+    if (envPath) {
+      const loaded = loadComfyWorkflowTemplateFromFile(envPath);
+      return {
+        success: true,
+        configured: true,
+        workflowName: String(loaded?.name || '').trim(),
+        workflowPath: String(loaded?.path || '').trim(),
+        workflowSource: 'env'
+      };
+    }
+    const persisted = loadPersistedComfyWorkflowTemplate();
+    if (persisted?.template) {
+      return {
+        success: true,
+        configured: true,
+        workflowName: String(persisted?.name || '').trim(),
+        workflowPath: String(persisted?.path || '').trim(),
+        workflowSource: 'persisted'
+      };
+    }
+    const discovered = discoverComfyWorkflowTemplateFromDownloads();
+    if (discovered?.template) {
+      const persistedFromDiscovery = persistComfyWorkflowTemplate({
+        workflowTemplate: discovered.template,
+        workflowName: discovered.name
+      });
+      return {
+        success: true,
+        configured: true,
+        workflowName: String(persistedFromDiscovery?.name || '').trim(),
+        workflowPath: String(persistedFromDiscovery?.path || '').trim(),
+        workflowSource: 'downloads-auto'
+      };
+    }
+    return {
+      success: true,
+      configured: false,
+      workflowName: '',
+      workflowPath: '',
+      workflowSource: ''
+    };
+  } catch (err) {
+    return {
+      success: false,
+      configured: false,
+      workflowName: '',
+      workflowPath: '',
+      workflowSource: '',
+      error: String(err?.message || 'Could not read workflow profile status.').trim() || 'Could not read workflow profile status.'
+    };
+  }
+});
+
+ipcMain.handle('runpod-comfy-open-workflow-editor', async (_event, payload = {}) => {
+  try {
+    const proxyUrl = resolveComfyProxyUrlForCatalog({
+      proxyUrl: payload?.proxyUrl || '',
+      podId: payload?.podId || ''
+    });
+    const result = await openComfyWorkflowEditorWindow({
+      proxyUrl,
+      loadSavedEditable: payload?.loadSavedEditable !== false,
+      target: payload?.target || 'video',
+      workflowUrl: payload?.workflowUrl || ''
+    });
+    return result;
+  } catch (err) {
+    return {
+      success: false,
+      error: String(err?.message || 'Could not open Comfy workflow editor.').trim() || 'Could not open Comfy workflow editor.'
+    };
+  }
+});
+
+ipcMain.handle('runpod-comfy-save-editor-workflow-as-api', async (_event, payload = {}) => {
+  try {
+    const result = await saveComfyEditorWorkflowAsApi({
+      workflowName: payload?.workflowName || '',
+      target: payload?.target || 'video'
+    });
+    return result;
+  } catch (err) {
+    return {
+      success: false,
+      error: String(err?.message || 'Could not save Comfy editor workflow as API.').trim() || 'Could not save Comfy editor workflow as API.'
+    };
+  }
+});
+
+ipcMain.handle('runpod-comfy-ensure-workflow-assets', async (_event, payload = {}) => {
+  try {
+    const result = await ensureComfyWorkflowAssets({
+      proxyUrl: payload?.proxyUrl || '',
+      workflowTemplate: payload?.workflowTemplate || null,
+      workflowName: payload?.workflowName || '',
+      workflowPath: payload?.workflowPath || '',
+      target: payload?.target || 'video',
+      apiKey: payload?.apiKey || '',
+      sshKeyPath: payload?.sshKeyPath || '',
+      autoDownload: payload?.autoDownload !== false
+    });
+    return result;
+  } catch (err) {
+    return {
+      success: false,
+      error: String(err?.message || 'Could not validate Comfy workflow assets.').trim() || 'Could not validate Comfy workflow assets.'
+    };
+  }
+});
+
+ipcMain.handle('runpod-comfy-generate-image', async (_event, payload = {}) => {
+  try {
+    const proxyUrl = sanitizeComfyProxyUrl(payload?.proxyUrl || '');
+    if (!proxyUrl) return { success: false, error: 'Comfy proxy URL is missing.' };
+    const result = await runComfyImageWorkflow({
+      proxyUrl,
+      promptText: String(payload?.promptText || '').trim(),
+      seed: String(payload?.seed || '').trim(),
+      historyTimeoutMs: Math.max(120_000, Number(payload?.historyTimeoutMs || 15 * 60_000) || 15 * 60_000)
+    });
+    return { success: true, ...result };
+  } catch (err) {
+    return {
+      success: false,
+      error: String(err?.message || 'Comfy image generation failed.').trim() || 'Comfy image generation failed.'
+    };
+  }
+});
+
+ipcMain.handle('runpod-comfy-list-api-workflows', async (_event, payload = {}) => {
+  try {
+    const proxyUrl = resolveComfyProxyUrlForCatalog({
+      proxyUrl: payload?.proxyUrl || '',
+      podId: payload?.podId || ''
+    });
+    if (!proxyUrl) {
+      return {
+        success: false,
+        workflows: [],
+        proxyUrl: '',
+        error: 'Comfy proxy URL is unavailable. Connect ComfyUI first.'
+      };
+    }
+    const catalog = await listComfyApiWorkflowTemplates({
+      proxyUrl,
+      target: String(payload?.target || 'video').trim().toLowerCase() || 'video'
+    });
+    return {
+      success: true,
+      proxyUrl,
+      workflows: Array.isArray(catalog?.workflows) ? catalog.workflows : [],
+      catalogEndpoint: String(catalog?.catalogEndpoint || '').trim(),
+      scannedCandidates: Number(catalog?.scannedCandidates || 0) || 0,
+      totalCandidates: Number(catalog?.totalCandidates || 0) || 0
+    };
+  } catch (err) {
+    return {
+      success: false,
+      workflows: [],
+      proxyUrl: '',
+      error: String(err?.message || 'Could not list Comfy API workflows.').trim() || 'Could not list Comfy API workflows.'
+    };
+  }
+});
+
+ipcMain.handle('runpod-comfy-select-api-workflow', async (_event, payload = {}) => {
+  try {
+    const proxyUrl = resolveComfyProxyUrlForCatalog({
+      proxyUrl: payload?.proxyUrl || '',
+      podId: payload?.podId || ''
+    });
+    if (!proxyUrl) {
+      return {
+        success: false,
+        error: 'Comfy proxy URL is unavailable. Connect ComfyUI first.'
+      };
+    }
+    const target = String(payload?.target || 'video').trim().toLowerCase() || 'video';
+    const workflowId = String(payload?.workflowId || payload?.workflowPath || '').trim();
+    if (!workflowId) {
+      return {
+        success: false,
+        error: 'Workflow ID is required.'
+      };
+    }
+    if (workflowId === 'persisted://current') {
+      const persisted = loadPersistedComfyWorkflowTemplate(target);
+      if (!persisted?.template) {
+        return {
+          success: false,
+          error: 'No saved workflow profile found.'
+        };
+      }
+      return {
+        success: true,
+        proxyUrl,
+        workflowId,
+        workflowName: String(persisted?.name || '').trim(),
+        workflowPath: String(persisted?.path || '').trim(),
+        workflowSource: 'persisted'
+      };
+    }
+    const entry = {
+      id: workflowId,
+      path: workflowId,
+      name: String(payload?.workflowName || '').trim(),
+      category: String(payload?.workflowCategory || '').trim()
+    };
+    const loaded = await fetchComfyWorkflowTemplateFromCatalogEntry({
+      proxyUrl,
+      entry
+    });
+    const saved = persistComfyWorkflowTemplate({
+      workflowTemplate: loaded.template,
+      workflowName: loaded.workflowName,
+      target
+    });
+    return {
+      success: true,
+      proxyUrl,
+      workflowId,
+      workflowName: String(saved?.name || loaded.workflowName || '').trim(),
+      workflowPath: String(saved?.path || '').trim(),
+      workflowSource: 'comfy-template'
+    };
+  } catch (err) {
+    return {
+      success: false,
+      error: String(err?.message || 'Could not select Comfy workflow.').trim() || 'Could not select Comfy workflow.'
+    };
+  }
+});
+
+ipcMain.handle('runpod-start-remote-task', async (event, payload = {}) => {
+  const podId = String(payload?.podId || '').trim();
+  const label = String(payload?.label || '').trim() || 'remote-task';
+  const command = String(payload?.command || '').trim();
+  const sshKeyPathRaw = String(payload?.sshKeyPath || '').trim() || '~/.ssh/id_ed25519';
+  if (!podId) return { success: false, error: 'Pod ID is required.' };
+  if (!command) return { success: false, error: 'Remote command is required.' };
+  const sshKeyPath = path.resolve(expandHomePath(sshKeyPathRaw));
+  if (!fs.existsSync(sshKeyPath)) {
+    return { success: false, error: `SSH key not found: ${sshKeyPath}` };
+  }
+  const existing = [...activeRunpodRemoteTasks.values()].find(
+    (task) => task.podId === podId && task.label === label && task.status === 'running'
+  );
+  if (existing) {
+    return {
+      success: false,
+      error: `Task "${label}" is already running for pod ${podId}.`,
+      taskId: existing.id
+    };
+  }
+  const taskId = `runpod-task-${Date.now()}-${Math.random().toString(16).slice(2, 10)}`;
+  const sshArgs = [
+    '-o',
+    'BatchMode=yes',
+    '-o',
+    'StrictHostKeyChecking=no',
+    '-o',
+    'UserKnownHostsFile=/dev/null',
+    '-o',
+    'ServerAliveInterval=30',
+    '-i',
+    sshKeyPath,
+    `${podId}@ssh.runpod.io`,
+    `bash -lc ${quoteShellArg(command)}`
+  ];
+  const child = spawn('ssh', sshArgs, { stdio: ['ignore', 'pipe', 'pipe'] });
+  const task = {
+    id: taskId,
+    podId,
+    label,
+    command,
+    sshKeyPath,
+    status: 'running',
+    startedAt: Date.now(),
+    webContentsId: Number(event?.sender?.id || 0),
+    child
+  };
+  activeRunpodRemoteTasks.set(taskId, task);
+  emitRunpodRemoteTaskEvent(task, { type: 'status', status: 'started', detail: `Started "${label}".` });
+
+  let stdoutBuffer = '';
+  let stderrBuffer = '';
+  const flush = (source, final = false) => {
+    const useStderr = source === 'stderr';
+    const parts = (useStderr ? stderrBuffer : stdoutBuffer).split(/\r?\n/);
+    const remainder = final ? '' : parts.pop() || '';
+    parts
+      .map((line) => String(line || '').trimEnd())
+      .filter((line) => line)
+      .forEach((line) => emitRunpodRemoteTaskEvent(task, { type: source, line }));
+    if (useStderr) stderrBuffer = remainder;
+    else stdoutBuffer = remainder;
+  };
+
+  child.stdout.on('data', (chunk) => {
+    stdoutBuffer += chunk.toString();
+    flush('stdout', false);
+  });
+  child.stderr.on('data', (chunk) => {
+    stderrBuffer += chunk.toString();
+    flush('stderr', false);
+  });
+  child.on('error', (err) => {
+    task.status = 'failed';
+    emitRunpodRemoteTaskEvent(task, {
+      type: 'status',
+      status: 'failed',
+      detail: String(err?.message || 'Remote task failed to start.').trim() || 'Remote task failed to start.'
+    });
+    activeRunpodRemoteTasks.delete(taskId);
+  });
+  child.on('close', (code, signal) => {
+    flush('stdout', true);
+    flush('stderr', true);
+    const exitCode = Number(code);
+    const endedAt = Date.now();
+    task.status = exitCode === 0 ? 'success' : 'failed';
+    emitRunpodRemoteTaskEvent(task, {
+      type: 'status',
+      status: task.status,
+      exitCode: Number.isFinite(exitCode) ? exitCode : null,
+      signal: signal || null,
+      durationMs: Math.max(0, endedAt - task.startedAt),
+      detail:
+        task.status === 'success'
+          ? `Task "${label}" finished successfully.`
+          : `Task "${label}" failed${Number.isFinite(exitCode) ? ` (exit ${exitCode})` : ''}.`
+    });
+    activeRunpodRemoteTasks.delete(taskId);
+  });
+  return { success: true, taskId };
+});
+
+ipcMain.handle('runpod-stop-remote-task', async (_event, payload = {}) => {
+  const taskId = String(payload?.taskId || '').trim();
+  if (!taskId) return { success: false, error: 'Task ID is required.' };
+  const task = activeRunpodRemoteTasks.get(taskId);
+  if (!task || !task.child) {
+    return { success: false, error: `Task "${taskId}" is not running.` };
+  }
+  try {
+    emitRunpodRemoteTaskEvent(task, { type: 'status', status: 'stopping', detail: 'Stopping remote task…' });
+    task.child.kill('SIGTERM');
+    setTimeout(() => {
+      const current = activeRunpodRemoteTasks.get(taskId);
+      if (current && current.child && !current.child.killed) {
+        try {
+          current.child.kill('SIGKILL');
+        } catch (_err) {}
+      }
+    }, 4_000);
+    return { success: true };
+  } catch (err) {
+    return { success: false, error: String(err?.message || 'Could not stop task.').trim() || 'Could not stop task.' };
   }
 });
 
@@ -4049,6 +11278,266 @@ ipcMain.handle('open-external-url', async (_event, payload = {}) => {
     return { success: true };
   } catch (err) {
     return { success: false, error: String(err?.message || 'Could not open URL.').trim() || 'Could not open URL.' };
+  }
+});
+
+ipcMain.handle('repo-keyring-status', async () => {
+  return {
+    success: true,
+    exists: fs.existsSync(REPO_KEYRING_FILE),
+    unlocked: repoKeyringUnlocked,
+    path: REPO_KEYRING_FILE
+  };
+});
+
+ipcMain.handle('repo-keyring-unlock', async (_event, payload = {}) => {
+  const code = String(payload?.code || '').trim();
+  if (code !== REPO_KEYRING_UNLOCK_CODE) {
+    return { success: false, error: 'Incorrect code.' };
+  }
+  try {
+    repoKeyringUnlocked = true;
+    const loaded = loadRepoKeyringPayload(code);
+    return {
+      success: true,
+      payload: loaded?.payload || null,
+      updatedAt: String(loaded?.updatedAt || '').trim(),
+      exists: !!loaded?.payload
+    };
+  } catch (err) {
+    return {
+      success: false,
+      error: String(err?.message || 'Could not unlock shared keys.').trim() || 'Could not unlock shared keys.'
+    };
+  }
+});
+
+ipcMain.handle('repo-keyring-save', async (_event, payload = {}) => {
+  if (!repoKeyringUnlocked) return { success: false, error: 'Unlock the shared key file first.' };
+  const nextPayload = payload?.payload && typeof payload.payload === 'object' ? payload.payload : null;
+  if (!nextPayload) return { success: false, error: 'A key payload object is required.' };
+  try {
+    const record = saveRepoKeyringPayload(nextPayload, REPO_KEYRING_UNLOCK_CODE);
+    return {
+      success: true,
+      updatedAt: String(record?.updatedAt || '').trim(),
+      path: REPO_KEYRING_FILE
+    };
+  } catch (err) {
+    return {
+      success: false,
+      error: String(err?.message || 'Could not save shared keys.').trim() || 'Could not save shared keys.'
+    };
+  }
+});
+
+ipcMain.handle('google-drive-auth-start', async (_event, payload = {}) => {
+  try {
+    const clientId = sanitizeGoogleClientId(payload?.clientId || '');
+    const clientSecret = sanitizeGoogleClientSecret(payload?.clientSecret || '');
+    if (!clientId) return { success: false, error: 'Missing Google OAuth Client ID.' };
+
+    const { verifier, challenge } = createPkcePair();
+    const state = toBase64Url(crypto.randomBytes(24));
+    const authResult = await new Promise((resolve, reject) => {
+      let done = false;
+      let oauthRedirectUri = '';
+      let authWindow = null;
+      const finish = (err, code = '') => {
+        if (done) return;
+        done = true;
+        try {
+          if (authWindow && !authWindow.isDestroyed()) authWindow.close();
+        } catch (_err) {}
+        try {
+          server.close();
+        } catch (_err) {}
+        if (err) reject(err);
+        else resolve({ code, redirectUri: oauthRedirectUri });
+      };
+
+      const server = http.createServer((req, res) => {
+        try {
+          const reqUrl = new URL(req.url || '/', 'http://127.0.0.1');
+          if (reqUrl.pathname !== '/oauth2callback') {
+            res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
+            res.end('Not found');
+            return;
+          }
+          const incomingState = String(reqUrl.searchParams.get('state') || '');
+          const error = String(reqUrl.searchParams.get('error') || '');
+          const code = String(reqUrl.searchParams.get('code') || '');
+          if (error) {
+            res.writeHead(400, { 'content-type': 'text/html; charset=utf-8' });
+            res.end('<html><body><h3>Google sign-in failed.</h3><p>You can close this tab.</p></body></html>');
+            finish(new Error(error));
+            return;
+          }
+          if (!code || incomingState !== state) {
+            res.writeHead(400, { 'content-type': 'text/html; charset=utf-8' });
+            res.end('<html><body><h3>Invalid OAuth callback.</h3><p>You can close this tab.</p></body></html>');
+            finish(new Error('Invalid OAuth callback state/code.'));
+            return;
+          }
+          res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+          res.end('<html><body><h3>Google Drive connected.</h3><p>Return to the app.</p></body></html>');
+          finish(null, code);
+        } catch (err) {
+          finish(err);
+        }
+      });
+
+      server.listen(0, '127.0.0.1', async () => {
+        try {
+          const port = server.address()?.port;
+          if (!port) throw new Error('Unable to start OAuth callback server.');
+          const redirectUri = `http://127.0.0.1:${port}/oauth2callback`;
+          oauthRedirectUri = redirectUri;
+          const authUrl = new URL('https://accounts.google.com/o/oauth2/v2/auth');
+          authUrl.searchParams.set('client_id', clientId);
+          authUrl.searchParams.set('redirect_uri', redirectUri);
+          authUrl.searchParams.set('response_type', 'code');
+          authUrl.searchParams.set('scope', GOOGLE_DRIVE_OAUTH_SCOPE);
+          authUrl.searchParams.set('access_type', 'offline');
+          authUrl.searchParams.set('prompt', 'select_account consent');
+          authUrl.searchParams.set('code_challenge', challenge);
+          authUrl.searchParams.set('code_challenge_method', 'S256');
+          authUrl.searchParams.set('state', state);
+          const targetAuthUrl = authUrl.toString();
+          authWindow = new BrowserWindow({
+            width: 520,
+            height: 760,
+            autoHideMenuBar: true,
+            title: 'Google Drive Sign In',
+            webPreferences: {
+              nodeIntegration: false,
+              contextIsolation: true,
+              sandbox: true
+            }
+          });
+          authWindow.on('closed', () => {
+            authWindow = null;
+          });
+          await authWindow.loadURL(targetAuthUrl);
+        } catch (err) {
+          finish(err);
+        }
+      });
+
+      setTimeout(
+        () =>
+          finish(
+            new Error(
+              'Google sign-in timed out. If your browser showed an OAuth error page (for example: disabled_client), fix the Google OAuth client and retry.'
+            )
+          ),
+        60 * 1000
+      );
+    });
+
+    const authCode = String(authResult?.code || '');
+    const redirectUri = String(authResult?.redirectUri || '').trim();
+    if (!authCode || !redirectUri) return { success: false, error: 'Google OAuth callback was invalid.' };
+    const tokenBody = new URLSearchParams({
+      client_id: clientId,
+      code: String(authCode || ''),
+      code_verifier: verifier,
+      grant_type: 'authorization_code',
+      redirect_uri: redirectUri
+    });
+    if (clientSecret) tokenBody.set('client_secret', clientSecret);
+    const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
+      method: 'POST',
+      headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      body: tokenBody.toString()
+    });
+    const tokenJson = await tokenRes.json().catch(() => ({}));
+    if (!tokenRes.ok || !tokenJson?.access_token) {
+      const msg = String(tokenJson?.error_description || tokenJson?.error || `exchange-failed-${tokenRes.status}`);
+      return { success: false, error: `Google token exchange failed: ${msg}` };
+    }
+    googleDriveAuthState = {
+      clientId,
+      clientSecret,
+      accessToken: String(tokenJson.access_token || ''),
+      refreshToken: String(tokenJson.refresh_token || ''),
+      expiryMs: Date.now() + Math.max(1, Number(tokenJson.expires_in || 3600)) * 1000
+    };
+    persistGoogleDriveAuthState();
+    return { success: true };
+  } catch (err) {
+    return { success: false, error: err?.message || 'Google Drive connect failed.' };
+  }
+});
+
+ipcMain.handle('google-drive-auth-status', async (_event, payload = {}) => {
+  try {
+    const clientId = sanitizeGoogleClientId(payload?.clientId || '');
+    const clientSecret = sanitizeGoogleClientSecret(payload?.clientSecret || '');
+    if (!clientId) return { success: true, connected: false };
+    const sameClient = googleDriveAuthState.clientId === clientId;
+    if (clientSecret && googleDriveAuthState.clientSecret !== clientSecret) {
+      return { success: true, connected: false };
+    }
+    const hasToken = !!String(googleDriveAuthState.accessToken || '').trim();
+    const hasRefresh = !!String(googleDriveAuthState.refreshToken || '').trim();
+    return {
+      success: true,
+      connected: sameClient && (hasToken || hasRefresh)
+    };
+  } catch (_err) {
+    return { success: true, connected: false };
+  }
+});
+
+ipcMain.handle('google-drive-list-recent-videos', async (_event, payload = {}) => {
+  try {
+    const clientId = sanitizeGoogleClientId(payload?.clientId || '');
+    const clientSecret = sanitizeGoogleClientSecret(payload?.clientSecret || '');
+    const pageSize = Math.max(1, Math.min(100, Number(payload?.pageSize || 40) || 40));
+    const token = await ensureGoogleDriveAccessToken(clientId, clientSecret);
+    const params = new URLSearchParams({
+      pageSize: String(pageSize),
+      orderBy: 'createdTime desc',
+      q: "trashed=false and mimeType contains 'video/'",
+      fields: 'files(id,name,mimeType,createdTime,modifiedTime,size,webViewLink,iconLink,thumbnailLink)'
+    });
+    const res = await fetch(`https://www.googleapis.com/drive/v3/files?${params.toString()}`, {
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      return { success: false, error: String(json?.error?.message || `Drive list failed (${res.status}).`) };
+    }
+    return { success: true, files: Array.isArray(json?.files) ? json.files : [] };
+  } catch (err) {
+    return { success: false, error: err?.message || 'Drive list failed.' };
+  }
+});
+
+ipcMain.handle('google-drive-download-video', async (_event, payload = {}) => {
+  try {
+    const clientId = sanitizeGoogleClientId(payload?.clientId || '');
+    const clientSecret = sanitizeGoogleClientSecret(payload?.clientSecret || '');
+    const fileId = String(payload?.fileId || '').trim();
+    if (!fileId) return { success: false, error: 'Missing fileId.' };
+    const token = await ensureGoogleDriveAccessToken(clientId, clientSecret);
+    const res = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media`, {
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    if (!res.ok) {
+      const txt = await res.text().catch(() => '');
+      return { success: false, error: txt || `Drive download failed (${res.status}).` };
+    }
+    const arr = new Uint8Array(await res.arrayBuffer());
+    return {
+      success: true,
+      name: String(payload?.name || `drive-${fileId}.mp4`),
+      mimeType: String(payload?.mimeType || res.headers.get('content-type') || 'video/mp4'),
+      data: Array.from(arr)
+    };
+  } catch (err) {
+    return { success: false, error: err?.message || 'Drive download failed.' };
   }
 });
 

@@ -28,7 +28,6 @@
   },
   "dependencies": {
     "@distube/ytdl-core": "^4.15.5",
-    "@supabase/supabase-js": "^2.86.0",
     "undici": "^7.16.0"
   }
 }

@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "algorithm": "aes-256-gcm",
+  "iv": "SDL5nP9ZLEBpcfvH",
+  "tag": "5NZYwVCDKdogVOqeG5eqag==",
+  "ciphertext": "cvAqkGJTtzL2HpNt5lAMA3bcKKfnYmnYvxXTWzv+E2uSd38PioZiLbkV/0Wg06P1qqvsVVXxOlLVz8i6hLfjUZD9lLeWIRxXJM8C3nIsaUvDLoUsAZ3JDfuRBbx55uOZ",
+  "updatedAt": "2026-06-25T11:18:19.755Z"
+}

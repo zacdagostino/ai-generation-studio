@@ -10,11 +10,17 @@ const pixabayKeyInput = document.getElementById('pixabayKey');
 const rememberPixabayCheckbox = document.getElementById('rememberPixabay');
 const youtubeKeyInput = document.getElementById('youtubeKey');
 const rememberYoutubeCheckbox = document.getElementById('rememberYoutube');
+const driveOauthClientIdInput = document.getElementById('driveOauthClientId');
+const driveOauthClientSecretInput = document.getElementById('driveOauthClientSecret');
+const rememberDriveOauthCheckbox = document.getElementById('rememberDriveOauth');
+const rememberDriveOauthSecretCheckbox = document.getElementById('rememberDriveOauthSecret');
 const elevenlabsKeyInput = document.getElementById('elevenlabsKey');
 const rememberElevenlabsCheckbox = document.getElementById('rememberElevenlabs');
 const elevenlabsVoiceInput = document.getElementById('elevenlabsVoice');
 const elevenlabsVoiceSelect = document.getElementById('elevenlabsVoiceSelect');
 const elevenlabsVoiceStatus = document.getElementById('elevenlabsVoiceStatus');
+const runpodKeyInput = document.getElementById('runpodKey');
+const rememberRunpodCheckbox = document.getElementById('rememberRunpod');
 const saveKeyBtn = document.getElementById('saveKeyBtn');
 const keyStatus = document.getElementById('keyStatus');
 const openAccessPanelBtn = document.getElementById('openAccessPanelBtn');
@@ -22,13 +28,20 @@ const accessPanel = document.getElementById('accessPanel');
 const accessPanelBackdrop = document.getElementById('accessPanelBackdrop');
 const accessPanelClose = document.getElementById('accessPanelClose');
 const accessPanelStatus = document.getElementById('accessPanelStatus');
+const repoUnlockModal = document.getElementById('repoUnlockModal');
+const repoUnlockCodeInput = document.getElementById('repoUnlockCode');
+const repoUnlockSubmitBtn = document.getElementById('repoUnlockSubmitBtn');
+const repoUnlockPathEl = document.getElementById('repoUnlockPath');
+const repoUnlockStatusEl = document.getElementById('repoUnlockStatus');
 const accessPanelKie = document.getElementById('accessPanelKie');
 const accessPanelOpenai = document.getElementById('accessPanelOpenai');
 const accessPanelFreesound = document.getElementById('accessPanelFreesound');
 const accessPanelPexels = document.getElementById('accessPanelPexels');
 const accessPanelPixabay = document.getElementById('accessPanelPixabay');
 const accessPanelYoutube = document.getElementById('accessPanelYoutube');
+const accessPanelGoogleDrive = document.getElementById('accessPanelGoogleDrive');
 const accessPanelElevenlabs = document.getElementById('accessPanelElevenlabs');
+const accessPanelRunpod = document.getElementById('accessPanelRunpod');
 const kieKeyBadge = document.getElementById('kieKeyBadge');
 const openaiKeyBadge = document.getElementById('openaiKeyBadge');
 const elevenlabsKeyBadge = document.getElementById('elevenlabsKeyBadge');
@@ -45,8 +58,17 @@ const automationFacebookTokenInput = document.getElementById('automationFacebook
 const automationFacebookPageIdInput = document.getElementById('automationFacebookPageId');
 const themeModeToggle = document.getElementById('themeModeToggle');
 const appHeader = document.getElementById('appHeader');
+const appHeaderLogoMark = document.getElementById('appHeaderLogoMark');
+const appHeaderLogo = document.getElementById('appHeaderLogo');
 const appHeaderTitleBadge = document.getElementById('appHeaderTitleBadge');
 const appHeaderTagline = document.getElementById('appHeaderTagline');
+const brandingLogoInput = document.getElementById('brandingLogoInput');
+const brandingLogoChooseBtn = document.getElementById('brandingLogoChooseBtn');
+const brandingLogoClearBtn = document.getElementById('brandingLogoClearBtn');
+const brandingLogoPreviewImage = document.getElementById('brandingLogoPreviewImage');
+const brandingLogoFallback = document.getElementById('brandingLogoFallback');
+const brandingColorInput = document.getElementById('brandingColorInput');
+const brandingColorHex = document.getElementById('brandingColorHex');
 const openaiInlineBadge = document.getElementById('openaiInlineBadge');
 const elevenlabsInlineBadge = document.getElementById('elevenlabsInlineBadge');
 const kieInlineBadge = document.getElementById('kieInlineBadge');
@@ -62,12 +84,25 @@ const views = {
   avatars: document.getElementById('view-avatars'),
   objects: document.getElementById('view-objects'),
   prompts: document.getElementById('view-prompts'),
+  comfy: document.getElementById('view-comfy'),
+  'comfy-video': document.getElementById('view-comfy-video'),
+  'comfy-image': document.getElementById('view-comfy-image'),
   lora: document.getElementById('view-lora')
 };
 const modelInput = document.getElementById('model');
 const aspectRatioSelect = document.getElementById('aspectRatio');
 const resolutionSelect = document.getElementById('resolution');
 const formatSelect = document.getElementById('format');
+const aspectRatioWrap = document.getElementById('aspectRatioWrap');
+const formatWrap = document.getElementById('formatWrap');
+const wanImageProOptions = document.getElementById('wanImageProOptions');
+const wanImageCountInput = document.getElementById('wanImageCount');
+const wanEnableSequentialInput = document.getElementById('wanEnableSequential');
+const wanThinkingModeInput = document.getElementById('wanThinkingMode');
+const wanWatermarkInput = document.getElementById('wanWatermark');
+const wanNsfwCheckerInput = document.getElementById('wanNsfwChecker');
+const wanSeedInput = document.getElementById('wanSeed');
+const wanBboxListInput = document.getElementById('wanBboxList');
 const promptModeSelect = document.getElementById('promptMode');
 const promptToneInput = document.getElementById('promptTone');
 const promptSetupInput = document.getElementById('promptSetup');
@@ -120,6 +155,7 @@ const activityScrapeLogCopyBtn = document.getElementById('activityScrapeLogCopyB
 const thumbSizeSlider = document.getElementById('thumbSizeSlider');
 const thumbSizeValue = document.getElementById('thumbSizeValue');
 const activeSaveDisplay = document.getElementById('activeSaveDisplay');
+const projectTypeTag = document.getElementById('projectTypeTag');
 const avatarList = document.getElementById('avatarList');
 const avatarThumbSizeSlider = document.getElementById('avatarThumbSizeSlider');
 const avatarThumbSizeValue = document.getElementById('avatarThumbSizeValue');
@@ -138,6 +174,16 @@ const tiktokSummaryUploadsValue = document.getElementById('tiktokSummaryUploadsV
 const tiktokSummaryUploadsNote = document.getElementById('tiktokSummaryUploadsNote');
 const tiktokSummaryDestinationsValue = document.getElementById('tiktokSummaryDestinationsValue');
 const tiktokSummaryDestinationsNote = document.getElementById('tiktokSummaryDestinationsNote');
+const tiktokStudioGuideCard = document.getElementById('tiktokStudioGuideCard');
+const tiktokWorkflowOverview = document.getElementById('tiktokWorkflowOverview');
+const tiktokWorkflowStatusCard = document.getElementById('tiktokWorkflowStatusCard');
+const tiktokWizardInlineNav = document.getElementById('tiktokWizardInlineNav');
+const tiktokWizardBackBtn = document.getElementById('tiktokWizardBackBtn');
+const tiktokWizardNextBtn = document.getElementById('tiktokWizardNextBtn');
+const tiktokWizardNextBtnLabel = document.getElementById('tiktokWizardNextBtnLabel');
+const tiktokStep1ContinueBtn = document.getElementById('tiktokStep1ContinueBtn');
+const tiktokWizardNavSpinner = document.getElementById('tiktokWizardNavSpinner');
+const tiktokWizardStepMeta = document.getElementById('tiktokWizardStepMeta');
 const tiktokAutomationCard = document.getElementById('tiktokAutomationCard');
 const tiktokManualModeCard = document.getElementById('tiktokManualModeCard');
 const tiktokAutomationRunTabBtn = document.getElementById('tiktokAutomationRunTabBtn');
@@ -178,6 +224,7 @@ const tiktokAutomationSettingsModePill = document.getElementById('tiktokAutomati
 const tiktokAutomationWorkspaceInput = document.getElementById('tiktokAutomationWorkspaceInput');
 const tiktokAutomationProfileInput = document.getElementById('tiktokAutomationProfileInput');
 const tiktokAutomationPromptInput = document.getElementById('tiktokAutomationPromptInput');
+const tiktokAutomationCatProfessorBtn = document.getElementById('tiktokAutomationCatProfessorBtn');
 const tiktokAutomationAvatarSelect = document.getElementById('tiktokAutomationAvatarSelect');
 const tiktokAutomationAudienceInput = document.getElementById('tiktokAutomationAudienceInput');
 const tiktokAutomationStyleInput = document.getElementById('tiktokAutomationStyleInput');
@@ -240,11 +287,27 @@ const tiktokIdeaInput = document.getElementById('tiktokIdeaInput');
 const tiktokAudienceInput = document.getElementById('tiktokAudienceInput');
 const tiktokStyleInput = document.getElementById('tiktokStyleInput');
 const tiktokCountInput = document.getElementById('tiktokCountInput');
+const tiktokAvatarPicker = document.getElementById('tiktokAvatarPicker');
+const tiktokAvatarPickerBtn = document.getElementById('tiktokAvatarPickerBtn');
+const tiktokAvatarPickerIcon = document.getElementById('tiktokAvatarPickerIcon');
+const tiktokAvatarPickerLabel = document.getElementById('tiktokAvatarPickerLabel');
+const tiktokAvatarPickerMenu = document.getElementById('tiktokAvatarPickerMenu');
+const tiktokCountDecrementBtn = document.getElementById('tiktokCountDecrementBtn');
+const tiktokCountIncrementBtn = document.getElementById('tiktokCountIncrementBtn');
 const tiktokGenerateBtn = document.getElementById('tiktokGenerateBtn');
 const tiktokClearBtn = document.getElementById('tiktokClearBtn');
 const tiktokSpinner = document.getElementById('tiktokSpinner');
 const tiktokStatus = document.getElementById('tiktokStatus');
 const tiktokScriptList = document.getElementById('tiktokScriptList');
+const tiktokStep1Skeletons = document.getElementById('tiktokStep1Skeletons');
+const tiktokStep1ScriptPreview = document.getElementById('tiktokStep1ScriptPreview');
+const tiktokStep1PreviewCount = document.getElementById('tiktokStep1PreviewCount');
+const tiktokStep1ScriptList = document.getElementById('tiktokStep1ScriptList');
+const tiktokStep1Loading = document.getElementById('tiktokStep1Loading');
+const tiktokStep1LoadingStage = document.getElementById('tiktokStep1LoadingStage');
+const tiktokStep1LoadingPct = document.getElementById('tiktokStep1LoadingPct');
+const tiktokStep1LoadingFill = document.getElementById('tiktokStep1LoadingFill');
+const tiktokStep1LoadingDetail = document.getElementById('tiktokStep1LoadingDetail');
 const tiktokProgressBar = document.getElementById('tiktokProgressBar');
 const tiktokLogEl = document.getElementById('tiktokLog');
 const tiktokScriptSelect = document.getElementById('tiktokScriptSelect');
@@ -260,6 +323,25 @@ const tiktokStoryboardClearBtn = document.getElementById('tiktokStoryboardClearB
 const tiktokStoryboardSpinner = document.getElementById('tiktokStoryboardSpinner');
 const tiktokStoryboardStatus = document.getElementById('tiktokStoryboardStatus');
 const tiktokStoryboardOutput = document.getElementById('tiktokStoryboardOutput');
+const tiktokStep2Loading = document.getElementById('tiktokStep2Loading');
+const tiktokStep2LoadingLabel = document.getElementById('tiktokStep2LoadingLabel');
+const tiktokStep2LoadingPct = document.getElementById('tiktokStep2LoadingPct');
+const tiktokStep2LoadingFill = document.getElementById('tiktokStep2LoadingFill');
+const tiktokStep2LoadingDetail = document.getElementById('tiktokStep2LoadingDetail');
+const tiktokStep2OutputShell = document.getElementById('tiktokStep2OutputShell');
+const tiktokStep3Loading = document.getElementById('tiktokStep3Loading');
+const tiktokStep3LoadingLabel = document.getElementById('tiktokStep3LoadingLabel');
+const tiktokStep3LoadingPct = document.getElementById('tiktokStep3LoadingPct');
+const tiktokStep3LoadingFill = document.getElementById('tiktokStep3LoadingFill');
+const tiktokStep3LoadingDetail = document.getElementById('tiktokStep3LoadingDetail');
+const tiktokStep3OutputShell = document.getElementById('tiktokStep3OutputShell');
+const tiktokStep3AlignLoading = document.getElementById('tiktokStep3AlignLoading');
+const tiktokStep3AlignLoadingLabel = document.getElementById('tiktokStep3AlignLoadingLabel');
+const tiktokStep3AlignLoadingPct = document.getElementById('tiktokStep3AlignLoadingPct');
+const tiktokStep3AlignLoadingFill = document.getElementById('tiktokStep3AlignLoadingFill');
+const tiktokStep3AlignLoadingDetail = document.getElementById('tiktokStep3AlignLoadingDetail');
+const tiktokStep3AlignOutputShell = document.getElementById('tiktokStep3AlignOutputShell');
+const tiktokStep3AlignBox = document.getElementById('tiktokStep3AlignBox');
 const tiktokStoryboardPrettyBtn = document.getElementById('tiktokStoryboardPrettyBtn');
 const tiktokStoryboardJsonBtn = document.getElementById('tiktokStoryboardJsonBtn');
 const tiktokStoryboardPrettyPanel = document.getElementById('tiktokStoryboardPrettyPanel');
@@ -326,12 +408,14 @@ const tiktokExportStatus = document.getElementById('tiktokExportStatus');
 const tiktokExportLog = document.getElementById('tiktokExportLog');
 const tiktokExportPreview = document.getElementById('tiktokExportPreview');
 const tiktokAvatarSelect = document.getElementById('tiktokAvatarSelect');
+const tiktokAvatarSelectionAssets = document.getElementById('tiktokAvatarSelectionAssets');
 const tiktokAvatarProcessingSelect = document.getElementById('tiktokAvatarProcessingSelect');
 const tiktokAvatarStatus = document.getElementById('tiktokAvatarStatus');
 const tiktokAvatarSelected = document.getElementById('tiktokAvatarSelected');
 const tiktokAvatarProfilePreview = document.getElementById('tiktokAvatarProfilePreview');
 const tiktokAvatarProfileName = document.getElementById('tiktokAvatarProfileName');
 const tiktokAvatarProfileMeta = document.getElementById('tiktokAvatarProfileMeta');
+const tiktokAvatarAssetReadiness = document.getElementById('tiktokAvatarAssetReadiness');
 const tiktokAvatarCompressBtn = document.getElementById('tiktokAvatarCompressBtn');
 const tiktokAvatarGenerateBtn = document.getElementById('tiktokAvatarGenerateBtn');
 const tiktokAvatarCancelBtn = document.getElementById('tiktokAvatarCancelBtn');
@@ -602,6 +686,12 @@ const renameModalTitle = document.getElementById('renameModalTitle');
 const renameModalInput = document.getElementById('renameModalInput');
 const renameCancelBtn = document.getElementById('renameCancelBtn');
 const renameConfirmBtn = document.getElementById('renameConfirmBtn');
+const projectGuideBtn = document.getElementById('projectGuideBtn');
+const projectGuideModal = document.getElementById('projectGuideModal');
+const projectGuideTitle = document.getElementById('projectGuideTitle');
+const projectGuideText = document.getElementById('projectGuideText');
+const projectGuideList = document.getElementById('projectGuideList');
+const projectGuideCloseBtn = document.getElementById('projectGuideCloseBtn');
 const saveSpinner = document.getElementById('saveSpinner');
 const saveTick = document.getElementById('saveTick');
 const saveStatusText = document.getElementById('saveStatusText');
@@ -678,9 +768,174 @@ const openTabsEl = document.getElementById('openTabs');
 const goAvatar = document.getElementById('goAvatar');
 const goObject = document.getElementById('goObject');
 const goImage = document.getElementById('goImage');
+const comfyConnectBtn = document.getElementById('comfyConnectBtn');
+const comfyStopBtn = document.getElementById('comfyStopBtn');
+const comfyOpenComfyBtn = document.getElementById('comfyOpenComfyBtn');
+const comfyOpenJupyterBtn = document.getElementById('comfyOpenJupyterBtn');
+const comfySaveProjectBtn = document.getElementById('comfySaveProjectBtn');
+const comfyStatusPill = document.getElementById('comfyStatusPill');
+const comfyErrorBox = document.getElementById('comfyErrorBox');
+const comfyProxyMeta = document.getElementById('comfyProxyMeta');
+const comfyFrame = document.getElementById('comfyFrame');
+const comfyFramePlaceholder = document.getElementById('comfyFramePlaceholder');
+const comfyFrameOverlay = document.getElementById('comfyFrameOverlay');
+const comfyFrameOverlayTitle = document.getElementById('comfyFrameOverlayTitle');
+const comfyFrameOverlayText = document.getElementById('comfyFrameOverlayText');
+const comfyFrameReloadBtn = document.getElementById('comfyFrameReloadBtn');
+const comfyFrameOpenBtn = document.getElementById('comfyFrameOpenBtn');
+const comfyWorkflowSelect = document.getElementById('comfyWorkflowSelect');
+const comfyWorkflowRefreshBtn = document.getElementById('comfyWorkflowRefreshBtn');
+const comfyWorkflowEditorOpenBtn = document.getElementById('comfyWorkflowEditorOpenBtn');
+const comfyWorkflowEditorSaveApiBtn = document.getElementById('comfyWorkflowEditorSaveApiBtn');
+const comfyWorkflowSelectMeta = document.getElementById('comfyWorkflowSelectMeta');
+const comfyWorkflowSourceMeta = document.getElementById('comfyWorkflowSourceMeta');
+const comfyWorkflowEditorMeta = document.getElementById('comfyWorkflowEditorMeta');
+const comfyWorkflowStatusDot = document.getElementById('comfyWorkflowStatusDot');
+const comfyVideoWorkflowAssetStatus = document.getElementById('comfyVideoWorkflowAssetStatus');
+const comfyVideoWorkflowAssetDetail = document.getElementById('comfyVideoWorkflowAssetDetail');
+const comfyVideoAssetBypassToggle = document.getElementById('comfyVideoAssetBypassToggle');
+const comfyVideoAssetProgressWrap = document.getElementById('comfyVideoAssetProgressWrap');
+const comfyVideoAssetProgressLabel = document.getElementById('comfyVideoAssetProgressLabel');
+const comfyVideoAssetProgressPct = document.getElementById('comfyVideoAssetProgressPct');
+const comfyVideoAssetProgressFill = document.getElementById('comfyVideoAssetProgressFill');
+const comfyVideoWorkflowDownloadAssetsBtn = document.getElementById('comfyVideoWorkflowDownloadAssetsBtn');
+const comfyVideoAssetSummary = document.getElementById('comfyVideoAssetSummary');
+const comfyVideoAssetTerminal = document.getElementById('comfyVideoAssetTerminal');
+const comfyVideoAssetTerminalCopyBtn = document.getElementById('comfyVideoAssetTerminalCopyBtn');
+const comfyVideoAssetTerminalClearBtn = document.getElementById('comfyVideoAssetTerminalClearBtn');
+const comfyVideoAssetTerminalMeta = document.getElementById('comfyVideoAssetTerminalMeta');
+const comfyVideoAssetTerminalBox = document.getElementById('comfyVideoAssetTerminalBox');
+const comfyOutputNodeInput = document.getElementById('comfyOutputNodeInput');
+const comfyStage1SeedControlSelect = document.getElementById('comfyStage1SeedControl');
+const comfyStage1SeedInput = document.getElementById('comfyStage1SeedInput');
+const comfyAudioFileInput = document.getElementById('comfyAudioFileInput');
+const comfyAudioFileMeta = document.getElementById('comfyAudioFileMeta');
+const comfyImageFileInput = document.getElementById('comfyImageFileInput');
+const comfyImageFileMeta = document.getElementById('comfyImageFileMeta');
+const comfyAudioPreview = document.getElementById('comfyAudioPreview');
+const comfyAudioTrimEditor = document.getElementById('comfyAudioTrimEditor');
+const comfyAudioTrimMeta = document.getElementById('comfyAudioTrimMeta');
+const comfyAudioTrimTrack = document.getElementById('comfyAudioTrimTrack');
+const comfyAudioTrimSelection = document.getElementById('comfyAudioTrimSelection');
+const comfyAudioTrimPlayhead = document.getElementById('comfyAudioTrimPlayhead');
+const comfyAudioTrimStartInput = document.getElementById('comfyAudioTrimStartInput');
+const comfyAudioTrimStartValue = document.getElementById('comfyAudioTrimStartValue');
+const comfyAudioTrimEndInput = document.getElementById('comfyAudioTrimEndInput');
+const comfyAudioTrimEndValue = document.getElementById('comfyAudioTrimEndValue');
+const comfyAudioTrimSetStartBtn = document.getElementById('comfyAudioTrimSetStartBtn');
+const comfyAudioTrimSetEndBtn = document.getElementById('comfyAudioTrimSetEndBtn');
+const comfyAudioTrimResetBtn = document.getElementById('comfyAudioTrimResetBtn');
+const comfyImagePreview = document.getElementById('comfyImagePreview');
+const comfyPromptInput = document.getElementById('comfyPromptInput');
+const comfyPrepareBtn = document.getElementById('comfyPrepareBtn');
+const comfyImageCreator = document.getElementById('comfyImageCreator');
+const comfyVideoCreator = document.getElementById('comfyVideoCreator');
+const comfyImageConnectBtn = document.getElementById('comfyImageConnectBtn');
+const comfyImageOpenComfyBtn = document.getElementById('comfyImageOpenComfyBtn');
+const comfyImageRunpodKeyBtn = document.getElementById('comfyImageRunpodKeyBtn');
+const comfyImagePageStatus = document.getElementById('comfyImagePageStatus');
+const comfyGoImagePageBtn = document.getElementById('comfyGoImagePageBtn');
+const comfyGoVideoPageBtn = document.getElementById('comfyGoVideoPageBtn');
+const comfyImageWorkflowOpenBtn = document.getElementById('comfyImageWorkflowOpenBtn');
+const comfyImageWorkflowSaveApiBtn = document.getElementById('comfyImageWorkflowSaveApiBtn');
+const comfyImageWorkflowSelect = document.getElementById('comfyImageWorkflowSelect');
+const comfyImageWorkflowMeta = document.getElementById('comfyImageWorkflowMeta');
+const comfyImageWorkflowAssetStatus = document.getElementById('comfyImageWorkflowAssetStatus');
+const comfyImageWorkflowAssetDetail = document.getElementById('comfyImageWorkflowAssetDetail');
+const comfyImageAssetBypassToggle = document.getElementById('comfyImageAssetBypassToggle');
+const comfyImageAssetProgressWrap = document.getElementById('comfyImageAssetProgressWrap');
+const comfyImageAssetProgressLabel = document.getElementById('comfyImageAssetProgressLabel');
+const comfyImageAssetProgressPct = document.getElementById('comfyImageAssetProgressPct');
+const comfyImageAssetProgressFill = document.getElementById('comfyImageAssetProgressFill');
+const comfyImageWorkflowDownloadAssetsBtn = document.getElementById('comfyImageWorkflowDownloadAssetsBtn');
+const comfyImageAssetSummary = document.getElementById('comfyImageAssetSummary');
+const comfyImageAssetTerminal = document.getElementById('comfyImageAssetTerminal');
+const comfyImageAssetTerminalCopyBtn = document.getElementById('comfyImageAssetTerminalCopyBtn');
+const comfyImageAssetTerminalClearBtn = document.getElementById('comfyImageAssetTerminalClearBtn');
+const comfyImageAssetTerminalMeta = document.getElementById('comfyImageAssetTerminalMeta');
+const comfyImageAssetTerminalBox = document.getElementById('comfyImageAssetTerminalBox');
+const comfyImagePromptInput = document.getElementById('comfyImagePromptInput');
+const comfyImageSeedInput = document.getElementById('comfyImageSeedInput');
+const comfyImageGenerateBtn = document.getElementById('comfyImageGenerateBtn');
+const comfyImageStatus = document.getElementById('comfyImageStatus');
+const comfyImageGenTerminal = document.getElementById('comfyImageGenTerminal');
+const comfyImageGenTerminalCopyBtn = document.getElementById('comfyImageGenTerminalCopyBtn');
+const comfyImageGenTerminalClearBtn = document.getElementById('comfyImageGenTerminalClearBtn');
+const comfyImageGenTerminalMeta = document.getElementById('comfyImageGenTerminalMeta');
+const comfyImageGenTerminalBox = document.getElementById('comfyImageGenTerminalBox');
+const comfyImageResult = document.getElementById('comfyImageResult');
+const comfyFullAudioToggle = document.getElementById('comfyFullAudioToggle');
+const comfyTestModeToggle = document.getElementById('comfyTestModeToggle');
+const comfyTestSegmentSecInput = document.getElementById('comfyTestSegmentSec');
+const comfyTestSegmentSecValue = document.getElementById('comfyTestSegmentSecValue');
+const comfyTestSegmentControls = document.getElementById('comfyTestSegmentControls');
+const comfyLeadSilenceSecInput = document.getElementById('comfyLeadSilenceSec');
+const comfyLeadSilenceSecValue = document.getElementById('comfyLeadSilenceSecValue');
+const comfyRunAllBtn = document.getElementById('comfyRunAllBtn');
+const comfyQuickStatus = document.getElementById('comfyQuickStatus');
+const comfySegmentsList = document.getElementById('comfySegmentsList');
+const comfyQuickProgress = document.getElementById('comfyQuickProgress');
+const comfyQuickProgressFill = document.getElementById('comfyQuickProgressFill');
+const comfyQuickProgressText = document.getElementById('comfyQuickProgressText');
+const comfyPodsMeta = document.getElementById('comfyPodsMeta');
+const comfyPodsList = document.getElementById('comfyPodsList');
+const comfyPodsSort = document.getElementById('comfyPodsSort');
+const comfyGpuMigrateSelect = document.getElementById('comfyGpuMigrateSelect');
+const comfyGpuMigrateCurrentBtn = document.getElementById('comfyGpuMigrateCurrentBtn');
+const comfyGpuMigrateMeta = document.getElementById('comfyGpuMigrateMeta');
+const comfyGpuPriceList = document.getElementById('comfyGpuPriceList');
+const comfyRunpodConnection = document.getElementById('comfyRunpodConnection');
+const comfyRunpodConnectionDot = document.getElementById('comfyRunpodConnectionDot');
+const comfyRunpodConnectionText = document.getElementById('comfyRunpodConnectionText');
+const comfyRuntimeHero = document.getElementById('comfyRuntimeHero');
+const comfyRuntimeHeroDot = document.getElementById('comfyRuntimeHeroDot');
+const comfyRuntimeHeroTitle = document.getElementById('comfyRuntimeHeroTitle');
+const comfyRuntimeHeroHint = document.getElementById('comfyRuntimeHeroHint');
+const comfyRuntimeHeroBadge = document.getElementById('comfyRuntimeHeroBadge');
+const comfyTruthCard = document.getElementById('comfyTruthCard');
+const comfyTruthBadge = document.getElementById('comfyTruthBadge');
+const comfyTruthChecks = document.getElementById('comfyTruthChecks');
+const comfyTruthMeta = document.getElementById('comfyTruthMeta');
+const comfyLayout = document.getElementById('comfyLayout');
+const comfyAdvancedSide = document.getElementById('comfyAdvancedSide');
+const comfyAdvancedPanel = document.getElementById('comfyAdvancedPanel');
+const comfyAdvancedCard = document.querySelector('#comfyAdvancedSide .comfy-advanced');
+const comfyOpenRunpodKeyBtn = document.getElementById('comfyOpenRunpodKeyBtn');
+const comfyTimelineStrip = document.getElementById('comfyTimelineStrip');
+const comfyTimelineHint = document.getElementById('comfyTimelineHint');
+const comfyRuntimeSummary = document.getElementById('comfyRuntimeSummary');
+const comfyRuntimePod = document.getElementById('comfyRuntimePod');
+const comfyRuntimeRunpodStatus = document.getElementById('comfyRuntimeRunpodStatus');
+const comfyRuntimeSshEndpoint = document.getElementById('comfyRuntimeSshEndpoint');
+const comfyRuntimeSshKeyPath = document.getElementById('comfyRuntimeSshKeyPath');
+const comfyRuntimeComfyBind = document.getElementById('comfyRuntimeComfyBind');
+const comfyVramModeSelect = document.getElementById('comfyVramModeSelect');
+const comfyRuntimePorts = document.getElementById('comfyRuntimePorts');
+const comfyRuntimeSshCommand = document.getElementById('comfyRuntimeSshCommand');
+const comfyCopySshBtn = document.getElementById('comfyCopySshBtn');
+const comfyRuntimeLogsBox = document.getElementById('comfyRuntimeLogsBox');
+const comfyRuntimeLogsMeta = document.getElementById('comfyRuntimeLogsMeta');
+const comfyRuntimeLogsRefreshBtn = document.getElementById('comfyRuntimeLogsRefreshBtn');
+const comfyTerminalStreamBox = document.getElementById('comfyTerminalStreamBox');
+const comfyTerminalStreamMeta = document.getElementById('comfyTerminalStreamMeta');
+const comfyTerminalCopyBtn = document.getElementById('comfyTerminalCopyBtn');
+const comfyTerminalClearBtn = document.getElementById('comfyTerminalClearBtn');
+const comfyChecksGrid = document.getElementById('comfyChecksGrid');
+const comfyChecksSummary = document.getElementById('comfyChecksSummary');
+const comfyLogBox = document.getElementById('comfyLogBox');
+const comfyLogClearBtn = document.getElementById('comfyLogClearBtn');
+const comfyLogToggleBtn = document.getElementById('comfyLogToggleBtn');
+const comfyLogCopyBtn = document.getElementById('comfyLogCopyBtn');
+const comfyTerminalIoBox = document.getElementById('comfyTerminalIoBox');
 const goVideo = document.getElementById('goVideo');
+const goKlingMotion = document.getElementById('goKlingMotion');
+const goKlingOnly = document.getElementById('goKlingOnly');
+const goPipeline = document.getElementById('goPipeline');
 const goBatch = document.getElementById('goBatch');
 const goTikTok = document.getElementById('goTikTok');
+const shortFormEntryInline = document.getElementById('shortFormEntryInline');
+const shortFormCreateManualBtn = document.getElementById('shortFormCreateManualBtn');
+const shortFormCreateAutomatedBtn = document.getElementById('shortFormCreateAutomatedBtn');
 const builderImageTab = document.getElementById('builderImageTab');
 const builderVideoTab = document.getElementById('builderVideoTab');
 const builderBatchTab = document.getElementById('builderBatchTab');
@@ -795,20 +1050,56 @@ const loraWizardStatus = document.getElementById('loraWizardStatus');
 const loraWizardOpenRunpodBtn = document.getElementById('loraWizardOpenRunpodBtn');
 const loraWizardBackBtn = document.getElementById('loraWizardBackBtn');
 const loraWizardNextBtn = document.getElementById('loraWizardNextBtn');
+const loraWizardSetupPanel = document.getElementById('loraWizardSetupPanel');
+const loraWizardStep2Panel = document.getElementById('loraWizardStep2Panel');
+const loraWizardStep2PodText = document.getElementById('loraWizardStep2PodText');
+const loraWizardStep2StorageValue = document.getElementById('loraWizardStep2StorageValue');
+const loraWizardStep2PortsValue = document.getElementById('loraWizardStep2PortsValue');
+const loraWizardStep2RuntimeValue = document.getElementById('loraWizardStep2RuntimeValue');
+const loraWizardStep2LoadPodsBtn = document.getElementById('loraWizardStep2LoadPodsBtn');
+const loraWizardStep2RefreshPodBtn = document.getElementById('loraWizardStep2RefreshPodBtn');
+const loraWizardStep2StartPodBtn = document.getElementById('loraWizardStep2StartPodBtn');
+const loraWizardStep2ValidateBtn = document.getElementById('loraWizardStep2ValidateBtn');
+const loraWizardRunpodApiKeyInput = document.getElementById('loraWizardRunpodApiKeyInput');
+const loraWizardRunpodRememberToggle = document.getElementById('loraWizardRunpodRememberToggle');
+const loraWizardPodNameInput = document.getElementById('loraWizardPodNameInput');
+const loraWizardImageInput = document.getElementById('loraWizardImageInput');
+const loraWizardSshKeyPathInput = document.getElementById('loraWizardSshKeyPathInput');
+const loraWizardApiKeyHelpBtn = document.getElementById('loraWizardApiKeyHelpBtn');
+const loraWizardLoadPodsBtn = document.getElementById('loraWizardLoadPodsBtn');
+const loraWizardCreatePodBtn = document.getElementById('loraWizardCreatePodBtn');
+const loraWizardFundingAlert = document.getElementById('loraWizardFundingAlert');
+const loraWizardFundingAlertText = document.getElementById('loraWizardFundingAlertText');
+const loraWizardOpenBillingBtn = document.getElementById('loraWizardOpenBillingBtn');
+const loraWizardRetryCreateBtn = document.getElementById('loraWizardRetryCreateBtn');
 const loraRunpodApiKeyInput = document.getElementById('loraRunpodApiKeyInput');
 const loraRunpodRememberToggle = document.getElementById('loraRunpodRememberToggle');
+const loraRunpodPodNameInput = document.getElementById('loraRunpodPodNameInput');
+const loraRunpodImageInput = document.getElementById('loraRunpodImageInput');
 const loraRunpodPodSelect = document.getElementById('loraRunpodPodSelect');
 const loraRunpodToolkitUrlInput = document.getElementById('loraRunpodToolkitUrlInput');
+const loraRunpodSshKeyPathInput = document.getElementById('loraRunpodSshKeyPathInput');
+const loraRunpodCreatePodBtn = document.getElementById('loraRunpodCreatePodBtn');
+const loraRunpodStartPodBtn = document.getElementById('loraRunpodStartPodBtn');
+const loraRunpodStopPodBtn = document.getElementById('loraRunpodStopPodBtn');
 const loraRunpodLoadPodsBtn = document.getElementById('loraRunpodLoadPodsBtn');
 const loraRunpodRefreshPodBtn = document.getElementById('loraRunpodRefreshPodBtn');
 const loraRunpodValidateBtn = document.getElementById('loraRunpodValidateBtn');
 const loraRunpodConnectBtn = document.getElementById('loraRunpodConnectBtn');
 const loraRunpodOpenExternalBtn = document.getElementById('loraRunpodOpenExternalBtn');
+const loraRunpodInstallToolkitBtn = document.getElementById('loraRunpodInstallToolkitBtn');
+const loraRunpodStartToolkitBtn = document.getElementById('loraRunpodStartToolkitBtn');
+const loraRunpodStartTrainingBtn = document.getElementById('loraRunpodStartTrainingBtn');
+const loraRunpodStopTaskBtn = document.getElementById('loraRunpodStopTaskBtn');
 const loraRunpodPodMeta = document.getElementById('loraRunpodPodMeta');
+const loraRunpodTaskMeta = document.getElementById('loraRunpodTaskMeta');
 const loraRunpodStatus = document.getElementById('loraRunpodStatus');
+const loraRunpodTaskLogs = document.getElementById('loraRunpodTaskLogs');
 const loraToolkitFrame = document.getElementById('loraToolkitFrame');
 const loraToolkitPlaceholder = document.getElementById('loraToolkitPlaceholder');
 const videoView = document.getElementById('videoView');
+const klingMotionView = document.getElementById('klingMotionView');
+const pipelineView = document.getElementById('pipelineView');
 const videoModelInput = document.getElementById('videoModel');
 const videoAspectRatioSelect = document.getElementById('videoAspectRatio');
 const videoFramesSelect = document.getElementById('videoFrames');
@@ -825,6 +1116,61 @@ const videoCharactersInput = document.getElementById('videoCharacters');
 const createVideoBtn = document.getElementById('createVideoBtn');
 const checkVideoBtn = document.getElementById('checkVideoBtn');
 const videoTaskIdInput = document.getElementById('videoTaskIdInput');
+const klingMotionModelInput = document.getElementById('klingMotionModel');
+const klingMotionModeSelect = document.getElementById('klingMotionMode');
+const klingMotionCharacterOrientationSelect = document.getElementById('klingMotionCharacterOrientation');
+const klingMotionBackgroundSourceSelect = document.getElementById('klingMotionBackgroundSource');
+const klingMotionCallbackUrlInput = document.getElementById('klingMotionCallbackUrl');
+const klingMotionPromptInput = document.getElementById('klingMotionPrompt');
+const klingMotionImageDropzone = document.getElementById('klingMotionImageDropzone');
+const klingMotionImageFilePicker = document.getElementById('klingMotionImageFilePicker');
+const klingMotionImageUrlInput = document.getElementById('klingMotionImageUrlInput');
+const addKlingMotionImageUrlBtn = document.getElementById('addKlingMotionImageUrlBtn');
+const uploadKlingMotionImageBtn = document.getElementById('uploadKlingMotionImageBtn');
+const klingMotionImageListEl = document.getElementById('klingMotionImageList');
+const klingMotionVideoDropzone = document.getElementById('klingMotionVideoDropzone');
+const klingMotionVideoFilePicker = document.getElementById('klingMotionVideoFilePicker');
+const klingMotionVideoUrlInput = document.getElementById('klingMotionVideoUrlInput');
+const addKlingMotionVideoUrlBtn = document.getElementById('addKlingMotionVideoUrlBtn');
+const connectKlingMotionDriveBtn = document.getElementById('connectKlingMotionDriveBtn');
+const browseKlingMotionVideoDriveBtn = document.getElementById('browseKlingMotionVideoDriveBtn');
+const klingMotionDriveStatus = document.getElementById('klingMotionDriveStatus');
+const uploadKlingMotionVideoBtn = document.getElementById('uploadKlingMotionVideoBtn');
+const klingMotionVideoListEl = document.getElementById('klingMotionVideoList');
+const createKlingMotionBtn = document.getElementById('createKlingMotionBtn');
+const checkKlingMotionBtn = document.getElementById('checkKlingMotionBtn');
+const klingMotionTaskIdInput = document.getElementById('klingMotionTaskIdInput');
+const klingStatusPill = document.getElementById('klingStatusPill');
+const klingCurrentTaskEl = document.getElementById('klingCurrentTask');
+const klingStagesEl = document.getElementById('klingStages');
+const klingResultsEl = document.getElementById('klingResults');
+const klingDownloadLatestBtn = document.getElementById('klingDownloadLatestBtn');
+const pipelineImageStepActions = document.getElementById('pipelineImageStepActions');
+const pipelineImagePushActions = document.getElementById('pipelineImagePushActions');
+const pipelineImageGenerateBtn = document.getElementById('pipelineImageGenerateBtn');
+const pipelineImageUseSelectedBtn = document.getElementById('pipelineImageUseSelectedBtn');
+const pipelineInlineResultsMount = document.getElementById('pipelineInlineResultsMount');
+const klingInlineResultsMount = document.getElementById('klingInlineResultsMount');
+const pipelineKlingStepActions = document.getElementById('pipelineKlingStepActions');
+const pipelineKlingUseSelectedBtn = document.getElementById('pipelineKlingUseSelectedBtn');
+const pipelineSelectionStatus = document.getElementById('pipelineSelectionStatus');
+const resultsCardHomeAnchor = document.getElementById('resultsCardHomeAnchor');
+const pipelineImageModelInput = document.getElementById('pipelineImageModel');
+const pipelineImageAspectRatioSelect = document.getElementById('pipelineImageAspectRatio');
+const pipelineImageResolutionSelect = document.getElementById('pipelineImageResolution');
+const pipelineImageFormatSelect = document.getElementById('pipelineImageFormat');
+const pipelineImagePromptInput = document.getElementById('pipelineImagePrompt');
+const pipelineImageListEl = document.getElementById('pipelineImageList');
+const pipelineGeneratedListEl = document.getElementById('pipelineGeneratedList');
+const pipelineSelectedImageStatus = document.getElementById('pipelineSelectedImageStatus');
+const pipelineKlingModelInput = document.getElementById('pipelineKlingModel');
+const pipelineKlingModeSelect = document.getElementById('pipelineKlingMode');
+const pipelineKlingCharacterOrientationSelect = document.getElementById('pipelineKlingCharacterOrientation');
+const pipelineKlingBackgroundSourceSelect = document.getElementById('pipelineKlingBackgroundSource');
+const pipelineKlingCallbackUrlInput = document.getElementById('pipelineKlingCallbackUrl');
+const pipelineKlingPromptInput = document.getElementById('pipelineKlingPrompt');
+const pipelineMotionVideoListEl = document.getElementById('pipelineMotionVideoList');
+const pipelineTaskIdInput = document.getElementById('pipelineTaskIdInput');
 
 const statusPill = document.getElementById('statusPill');
 const toastContainer = document.getElementById('toastContainer');
@@ -832,6 +1178,9 @@ const currentTaskEl = document.getElementById('currentTask');
 const logsEl = document.getElementById('logs');
 const resultsEl = document.getElementById('results');
 const stagesEl = document.getElementById('stages');
+const pipelineSubmittedImagesWrap = document.getElementById('pipelineSubmittedImagesWrap');
+const pipelineSubmittedImagesList = document.getElementById('pipelineSubmittedImagesList');
+const pipelineSubmittedImagesNote = document.getElementById('pipelineSubmittedImagesNote');
 const progressBar = document.getElementById('progressBar');
 const createTaskStickyBtn = document.getElementById('createTaskStickyBtn');
 const cancelBtn = document.getElementById('cancelBtn');
@@ -855,6 +1204,13 @@ const closePreviewBtn = document.getElementById('closePreviewBtn');
 const previewZoomControls = document.getElementById('previewZoomControls');
 const previewZoomSlider = document.getElementById('previewZoomSlider');
 const previewZoomValue = document.getElementById('previewZoomValue');
+const driveVideoPickerModal = document.getElementById('driveVideoPickerModal');
+const driveClientIdInput = document.getElementById('driveClientIdInput');
+const driveConnectBtn = document.getElementById('driveConnectBtn');
+const driveRefreshBtn = document.getElementById('driveRefreshBtn');
+const driveVideoPickerStatus = document.getElementById('driveVideoPickerStatus');
+const driveVideoPickerList = document.getElementById('driveVideoPickerList');
+const driveVideoPickerCloseBtn = document.getElementById('driveVideoPickerCloseBtn');
 const envPanel = document.getElementById('envPanel');
 const envPanelBackdrop = document.getElementById('envPanelBackdrop');
 const envPanelClose = document.getElementById('envPanelClose');
@@ -875,6 +1231,11 @@ const objectBaseButtons = [objectBaseBtn, imageObjectBaseBtn, batchObjectBaseBtn
 
 const API_BASE = 'https://api.kie.ai/api/v1';
 const IMAGE_BATCH_SIZE_DEFAULT = 1;
+const WAN_IMAGE_PRO_MODEL = 'wan/2-7-image-pro';
+const WAN_IMAGE_N_DEFAULT = 1;
+const WAN_IMAGE_N_MAX_DEFAULT = 4;
+const WAN_IMAGE_N_MAX_SEQUENTIAL = 12;
+const WAN_IMAGE_SEED_MAX = 2147483647;
 const TIKTOK_SCRIPT_MEMORY_KEY = 'nb_tiktok_scripts_v1';
 const TIKTOK_AUTOMATION_STATE_KEY = 'nb_tiktok_automation_v1';
 const TIKTOK_AUTOMATION_IDEA_LIMIT = 160;
@@ -893,10 +1254,52 @@ const normalizeImageBatchSize = (value) => {
   return Math.max(IMAGE_BATCH_SIZE_DEFAULT, parsed);
 };
 
+const isWanImageProModel = (model = '') => String(model || '').trim() === WAN_IMAGE_PRO_MODEL;
+
+const normalizeWanImageN = (value, enableSequential = false) => {
+  const parsed = Math.floor(Number(value));
+  const min = 1;
+  const max = enableSequential ? WAN_IMAGE_N_MAX_SEQUENTIAL : WAN_IMAGE_N_MAX_DEFAULT;
+  if (!Number.isFinite(parsed)) return WAN_IMAGE_N_DEFAULT;
+  return Math.max(min, Math.min(max, parsed));
+};
+
+const normalizeWanImageSeed = (value) => {
+  const parsed = Math.floor(Number(value));
+  if (!Number.isFinite(parsed)) return 0;
+  return Math.max(0, Math.min(WAN_IMAGE_SEED_MAX, parsed));
+};
+
+const updateWanImageModelUi = () => {
+  const isWan = isWanImageProModel(modelInput?.value || '');
+  if (wanImageProOptions) wanImageProOptions.classList.toggle('hidden', !isWan);
+  if (aspectRatioWrap) aspectRatioWrap.classList.toggle('hidden', isWan);
+  if (formatWrap) formatWrap.classList.toggle('hidden', isWan);
+  if (wanImageCountInput) {
+    const maxN = wanEnableSequentialInput?.checked ? WAN_IMAGE_N_MAX_SEQUENTIAL : WAN_IMAGE_N_MAX_DEFAULT;
+    wanImageCountInput.max = String(maxN);
+    wanImageCountInput.value = String(normalizeWanImageN(wanImageCountInput.value, !!wanEnableSequentialInput?.checked));
+  }
+  if (wanSeedInput) {
+    wanSeedInput.value = String(normalizeWanImageSeed(wanSeedInput.value));
+  }
+};
+
 let currentTaskId = '';
+let klingCurrentTaskId = '';
+let klingResultUrls = [];
 let pollTimer = null;
 let imageSources = [];
 let videoSources = [];
+let klingMotionImageSources = [];
+let klingMotionVideoSources = [];
+let pipelineImageSources = [];
+let pipelineMotionVideoSources = [];
+let pipelineGeneratedImageUrls = [];
+let pipelineSelectedImageUrl = '';
+let driveConnectInFlight = false;
+const pipelineCroppedImageCache = new Map();
+const pipelinePngImageCache = new Map();
 let currentApiKey = '';
 let currentOpenaiKey = '';
 let currentFreesoundKey = '';
@@ -905,6 +1308,7 @@ let currentPixabayKey = '';
 let currentYoutubeKey = '';
 let currentElevenlabsKey = '';
 let currentElevenlabsVoice = '';
+let repoKeyringUnlocked = false;
 const PREVIEW_ZOOM_MIN = 1;
 const PREVIEW_ZOOM_MAX = 6;
 const PREVIEW_ZOOM_CLICK_LEVEL = 2;
@@ -917,6 +1321,8 @@ const SESSION_SAVES_KEY = 'nb_session_saves_v1';
 const SESSION_SAVES_BACKUP_KEY = 'nb_session_saves_backup_v1';
 const ACTIVE_SESSION_SAVE_KEY = 'nb_active_session_save';
 const LAST_ACTIVE_PROJECT_KEY = 'nb_last_active_project_v1';
+const DRIVE_OAUTH_CLIENT_ID_KEY = 'nb_drive_oauth_client_id_v1';
+const DRIVE_OAUTH_CLIENT_SECRET_KEY = 'nb_drive_oauth_client_secret_v1';
 const UNTITLED_PREFIX = 'Untitled';
 const LAST_VIEW_KEY = 'nb_last_view';
 const LAST_CREATE_VIEW_KEY = 'nb_last_create_view';
@@ -939,15 +1345,22 @@ const PRESETS_KEY = 'nb_presets_v1';
 const MODEL_DURATION_KEY = 'nb_model_durations';
 const TIKTOK_FINAL_KEYING_PREFS_KEY = 'nb_tiktok_final_keying_v1';
 const UI_THEME_MODE_KEY = 'nb_ui_theme_mode_v1';
+const BRAND_COLOR_KEY = 'nb_brand_color_v1';
+const BRAND_LOGO_KEY = 'nb_brand_logo_v1';
 const KNOWN_TASK_IDS_KEY = 'nb_known_task_ids_v1';
 const LORA_LAB_STATE_KEY = 'nb_lora_lab_v1';
 const RUNPOD_API_KEY_KEY = 'nb_runpod_api_key_v1';
+const RUNPOD_API_KEY_LATEST_KEY = 'nb_runpod_api_key_latest_v1';
 const RUNPOD_API_REMEMBER_KEY = 'nb_runpod_api_key_remember_v1';
+const RUNPOD_SSH_KEY_PATH_KEY = 'nb_runpod_ssh_key_path_v1';
 const RUNPOD_POD_CONSOLE_URL = 'https://www.runpod.io/console/pods';
+const RUNPOD_API_KEYS_URL = 'https://www.runpod.io/console/user/settings';
+const RUNPOD_BILLING_URL = 'https://www.runpod.io/console/billing';
 const ACTIVITY_DOWNLOAD_PREFIX_KEY = 'nb_activity_download_prefix';
 const ACTIVITY_TILE_SIZE_KEY = 'nb_activity_tile_size';
 const ACTIVITY_WEB_SESSION_KEY = 'nb_activity_web_session_v1';
 const ACTIVITY_CACHE_KEY = 'nb_activity_cache_v1';
+const KLING_ALWAYS_SENT_PROMPT = "No distortion, the character's movements are consistent with the video.";
 const ACTIVITY_CACHE_ENABLED = false;
 const ACTIVITY_CACHE_MAX_ROWS = 180;
 const ACTIVITY_AUTO_REFRESH_COOLDOWN_MS = 45_000;
@@ -963,6 +1376,9 @@ let objects = [];
 let activeObjectName = '';
 let loraRunpodPods = [];
 let loraWizardStepIndex = 0;
+let loraActiveRemoteTaskId = '';
+let loraActiveRemoteTaskLabel = '';
+let loraWizardPendingAction = '';
 let supabaseCleanup = [];
 const stageOrder = ['upload', 'submit', 'queue', 'generate', 'complete'];
 let slowTimer = null;
@@ -1079,6 +1495,9 @@ let tiktokRunDetailsAvatarExpandedByRun = {};
 let tiktokAutomationSimulationBusy = false;
 let tiktokAutomationRestartingRunId = '';
 let tiktokAutomationRestartingStageKey = '';
+let tiktokWizardStepIndex = 0;
+let tiktokWizardMaxVisibleStepIndex = 0;
+let tiktokWizardBusy = false;
 let tiktokAutomationTestState = {
   busy: false,
   error: false,
@@ -1086,13 +1505,23 @@ let tiktokAutomationTestState = {
   results: []
 };
 let tiktokGenerating = false;
+let tiktokStep1InlinePreviewActivated = false;
+let tiktokStep1SkeletonsShown = false;
+let tiktokStep1LoadingProgress = 0;
 let tiktokLogs = [];
 let tiktokStoryboard = null;
 let tiktokStoryboardGenerating = false;
+let tiktokStep2StoryboardOutputActivated = false;
+let tiktokStep2LoadingProgress = 0;
 let tiktokStoryboardScriptId = '';
 let tiktokAudio = null;
 let tiktokAudioUrl = '';
 let tiktokAudioGenerating = false;
+let tiktokStep3AudioOutputActivated = false;
+let tiktokStep3LoadingProgress = 0;
+let tiktokStep3LoadingDetailText = '';
+let tiktokStep3AlignLoadingProgress = 0;
+let tiktokStep3AlignLoadingDetailText = '';
 let tiktokAlignment = null;
 let elevenlabsVoices = [];
 let tiktokAudioBlob = null;
@@ -1350,12 +1779,184 @@ const persistModelDurations = (data) => {
 };
 
 let modelDurations = loadModelDurations();
+const DEFAULT_BRAND_COLOR = '#7EF29D';
+let currentBrandColor = '';
+let currentBrandLogoData = '';
 
 const normalizeThemeMode = (value = '') => (String(value || '').trim().toLowerCase() === 'light' ? 'light' : 'dark');
+
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
+const normalizeBrandColor = (value = '', fallback = DEFAULT_BRAND_COLOR) => {
+  const raw = String(value || '').trim();
+  const hex = raw.startsWith('#') ? raw : `#${raw}`;
+  if (/^#[0-9a-fA-F]{6}$/.test(hex)) return hex.toUpperCase();
+  return fallback.toUpperCase();
+};
+
+const hexToRgb = (hex = DEFAULT_BRAND_COLOR) => {
+  const safe = normalizeBrandColor(hex);
+  return {
+    r: Number.parseInt(safe.slice(1, 3), 16),
+    g: Number.parseInt(safe.slice(3, 5), 16),
+    b: Number.parseInt(safe.slice(5, 7), 16)
+  };
+};
+
+const rgbToHex = ({ r = 0, g = 0, b = 0 } = {}) =>
+  `#${[r, g, b].map((value) => clamp(Math.round(value), 0, 255).toString(16).padStart(2, '0')).join('').toUpperCase()}`;
+
+const rgbToHsl = ({ r = 0, g = 0, b = 0 } = {}) => {
+  const rn = clamp(r / 255, 0, 1);
+  const gn = clamp(g / 255, 0, 1);
+  const bn = clamp(b / 255, 0, 1);
+  const max = Math.max(rn, gn, bn);
+  const min = Math.min(rn, gn, bn);
+  let h = 0;
+  let s = 0;
+  const l = (max + min) / 2;
+  const delta = max - min;
+  if (delta > 0) {
+    s = delta / (1 - Math.abs(2 * l - 1));
+    switch (max) {
+      case rn:
+        h = 60 * (((gn - bn) / delta) % 6);
+        break;
+      case gn:
+        h = 60 * ((bn - rn) / delta + 2);
+        break;
+      default:
+        h = 60 * ((rn - gn) / delta + 4);
+        break;
+    }
+  }
+  if (h < 0) h += 360;
+  return { h, s, l };
+};
+
+const hslToRgb = ({ h = 0, s = 0, l = 0 } = {}) => {
+  const hue = ((h % 360) + 360) % 360;
+  const sat = clamp(s, 0, 1);
+  const light = clamp(l, 0, 1);
+  const c = (1 - Math.abs(2 * light - 1)) * sat;
+  const x = c * (1 - Math.abs(((hue / 60) % 2) - 1));
+  const m = light - c / 2;
+  let r1 = 0;
+  let g1 = 0;
+  let b1 = 0;
+  if (hue < 60) {
+    r1 = c; g1 = x;
+  } else if (hue < 120) {
+    r1 = x; g1 = c;
+  } else if (hue < 180) {
+    g1 = c; b1 = x;
+  } else if (hue < 240) {
+    g1 = x; b1 = c;
+  } else if (hue < 300) {
+    r1 = x; b1 = c;
+  } else {
+    r1 = c; b1 = x;
+  }
+  return {
+    r: Math.round((r1 + m) * 255),
+    g: Math.round((g1 + m) * 255),
+    b: Math.round((b1 + m) * 255)
+  };
+};
+
+const hslToHex = (h, s, l) => rgbToHex(hslToRgb({ h, s, l }));
+
+const buildBrandPalette = (brandColor, mode = 'dark') => {
+  const { h, s, l } = rgbToHsl(hexToRgb(brandColor));
+  const dark = mode !== 'light';
+  const baseS = Math.max(s, dark ? 0.68 : 0.58);
+  const baseL = dark ? clamp(Math.max(l, 0.66), 0.62, 0.74) : clamp(Math.min(l, 0.38), 0.28, 0.42);
+  const accent = hslToHex(h, baseS, baseL);
+  const accent2 = hslToHex(h + 24, clamp(baseS + 0.18, 0, 1), dark ? clamp(baseL + 0.01, 0.62, 0.78) : clamp(baseL + 0.14, 0.42, 0.62));
+  const accentRich = hslToHex(h - 6, clamp(baseS + 0.16, 0, 1), dark ? clamp(baseL + 0.06, 0.66, 0.82) : clamp(baseL + 0.08, 0.36, 0.54));
+  const accentRich2 = hslToHex(h + 34, clamp(baseS + 0.24, 0, 1), dark ? clamp(baseL + 0.04, 0.64, 0.8) : clamp(baseL + 0.18, 0.48, 0.66));
+  const accentSoft = hslToHex(h + 4, clamp(baseS - 0.04, 0, 1), dark ? clamp(baseL + 0.1, 0.7, 0.86) : clamp(baseL + 0.22, 0.52, 0.72));
+  const accentSoft2 = hslToHex(h + 18, clamp(baseS + 0.1, 0, 1), dark ? clamp(baseL + 0.08, 0.7, 0.84) : clamp(baseL + 0.24, 0.54, 0.74));
+  const accentSurfaceSoft = `rgba(${hexToRgb(accent).r}, ${hexToRgb(accent).g}, ${hexToRgb(accent).b}, ${dark ? 0.12 : 0.11})`;
+  const accentSurfaceStrong = `rgba(${hexToRgb(accentRich2).r}, ${hexToRgb(accentRich2).g}, ${hexToRgb(accentRich2).b}, ${dark ? 0.18 : 0.15})`;
+  return {
+    accent,
+    accent2,
+    accentRich,
+    accentRich2,
+    accentSoft,
+    accentSoft2,
+    accentSurfaceSoft,
+    accentSurfaceStrong,
+    headerBadgeBg: `linear-gradient(135deg, color-mix(in srgb, ${accentRich} 78%, transparent), color-mix(in srgb, ${accentRich2} 82%, transparent))`,
+    scrollThumb: `linear-gradient(180deg, color-mix(in srgb, ${accentRich2} 90%, transparent), color-mix(in srgb, ${accentRich} 92%, transparent))`
+  };
+};
+
+const applyBrandPalette = (brandColor = currentBrandColor || DEFAULT_BRAND_COLOR) => {
+  if (!document.body) return;
+  const mode = document.body.classList.contains('light-mode') ? 'light' : 'dark';
+  const palette = buildBrandPalette(brandColor, mode);
+  document.body.style.setProperty('--accent', palette.accent);
+  document.body.style.setProperty('--accent-2', palette.accent2);
+  document.body.style.setProperty('--accent-rich', palette.accentRich);
+  document.body.style.setProperty('--accent-rich-2', palette.accentRich2);
+  document.body.style.setProperty('--accent-soft', palette.accentSoft);
+  document.body.style.setProperty('--accent-soft-2', palette.accentSoft2);
+  document.body.style.setProperty('--accent-surface-soft', palette.accentSurfaceSoft);
+  document.body.style.setProperty('--accent-surface-strong', palette.accentSurfaceStrong);
+  document.body.style.setProperty('--header-badge-bg', palette.headerBadgeBg);
+  document.body.style.setProperty('--scroll-thumb', palette.scrollThumb);
+};
+
+const renderBranding = () => {
+  const hasLogo = !!String(currentBrandLogoData || '').trim();
+  if (appHeaderLogoMark) appHeaderLogoMark.classList.toggle('hidden', !hasLogo);
+  if (appHeaderLogo) {
+    appHeaderLogo.src = hasLogo ? currentBrandLogoData : '';
+    appHeaderLogo.hidden = !hasLogo;
+  }
+  if (brandingLogoPreviewImage) {
+    brandingLogoPreviewImage.src = hasLogo ? currentBrandLogoData : '';
+    brandingLogoPreviewImage.hidden = !hasLogo;
+  }
+  if (brandingLogoFallback) brandingLogoFallback.hidden = hasLogo;
+  if (brandingColorInput) brandingColorInput.value = currentBrandColor;
+  if (brandingColorHex) brandingColorHex.value = currentBrandColor;
+  applyBrandPalette(currentBrandColor);
+};
+
+const persistBranding = () => {
+  localStorage.setItem(BRAND_COLOR_KEY, currentBrandColor);
+  if (currentBrandLogoData) {
+    localStorage.setItem(BRAND_LOGO_KEY, currentBrandLogoData);
+  } else {
+    localStorage.removeItem(BRAND_LOGO_KEY);
+  }
+};
+
+const setBrandColor = (value, { persist = true } = {}) => {
+  currentBrandColor = normalizeBrandColor(value, currentBrandColor || DEFAULT_BRAND_COLOR);
+  renderBranding();
+  if (persist) persistBranding();
+};
+
+const setBrandLogo = (dataUrl = '', { persist = true } = {}) => {
+  currentBrandLogoData = String(dataUrl || '').trim();
+  renderBranding();
+  if (persist) persistBranding();
+};
+
+const initializeBranding = () => {
+  currentBrandColor = normalizeBrandColor(localStorage.getItem(BRAND_COLOR_KEY), DEFAULT_BRAND_COLOR);
+  currentBrandLogoData = String(localStorage.getItem(BRAND_LOGO_KEY) || '').trim();
+  renderBranding();
+};
 
 const applyThemeMode = (mode = 'dark', { persist = false } = {}) => {
   const next = normalizeThemeMode(mode);
   document.body.classList.toggle('light-mode', next === 'light');
+  applyBrandPalette(currentBrandColor || DEFAULT_BRAND_COLOR);
   if (themeModeToggle) {
     themeModeToggle.textContent = `Theme: ${next === 'light' ? 'Light' : 'Dark'}`;
     themeModeToggle.title = `Switch to ${next === 'light' ? 'dark' : 'light'} mode`;
@@ -1501,6 +2102,30 @@ const loadStoredKey = () => {
   });
 
   hydrateStoredAccessKey({
+    rememberFlag: 'rememberDriveOauth',
+    storageKey: DRIVE_OAUTH_CLIENT_ID_KEY,
+    checkbox: rememberDriveOauthCheckbox,
+    input: driveOauthClientIdInput,
+    assign: (value) => {
+      if (driveClientIdInput) driveClientIdInput.value = value;
+    }
+  });
+  try {
+    const hasSecretRememberFlag = localStorage.getItem('rememberDriveOauthSecret') !== null;
+    const oldRemember = localStorage.getItem('rememberDriveOauth') === 'true';
+    const hasSavedSecret = !!String(localStorage.getItem(DRIVE_OAUTH_CLIENT_SECRET_KEY) || '').trim();
+    if (!hasSecretRememberFlag && oldRemember && hasSavedSecret) {
+      localStorage.setItem('rememberDriveOauthSecret', 'true');
+    }
+  } catch (_err) {}
+  hydrateStoredAccessKey({
+    rememberFlag: 'rememberDriveOauthSecret',
+    storageKey: DRIVE_OAUTH_CLIENT_SECRET_KEY,
+    checkbox: rememberDriveOauthSecretCheckbox,
+    input: driveOauthClientSecretInput
+  });
+
+  hydrateStoredAccessKey({
     rememberFlag: 'rememberElevenlabs',
     storageKey: ELEVENLABS_KEY,
     checkbox: rememberElevenlabsCheckbox,
@@ -1509,6 +2134,19 @@ const loadStoredKey = () => {
       currentElevenlabsKey = value;
     }
   });
+  hydrateStoredAccessKey({
+    rememberFlag: 'rememberRunpod',
+    storageKey: RUNPOD_API_KEY_KEY,
+    checkbox: rememberRunpodCheckbox,
+    input: runpodKeyInput,
+    assign: (value) => {
+      if (loraRunpodApiKeyInput) loraRunpodApiKeyInput.value = value;
+      syncLoraWizardSetupFieldsFromMain();
+    }
+  });
+  if (loraRunpodRememberToggle) {
+    loraRunpodRememberToggle.checked = localStorage.getItem('rememberRunpod') === 'true';
+  }
   const storedVoice = localStorage.getItem(ELEVENLABS_VOICE) || '';
   if (storedVoice) {
     currentElevenlabsVoice = storedVoice;
@@ -1517,6 +2155,293 @@ const loadStoredKey = () => {
   syncLibraryKeyToInput();
   updateKeyBadges();
   syncTikTokSfxTokenPrompt();
+};
+
+const setRepoUnlockStatus = (text = '', isError = false) => {
+  if (!repoUnlockStatusEl) return;
+  repoUnlockStatusEl.textContent = String(text || '').trim();
+  repoUnlockStatusEl.style.color = isError ? 'var(--error)' : 'var(--muted)';
+};
+
+const showRepoUnlockModal = () => {
+  if (!repoUnlockModal) return;
+  repoUnlockModal.classList.add('show');
+  document.body.classList.add('panel-open');
+  if (repoUnlockCodeInput) {
+    repoUnlockCodeInput.value = '';
+    window.setTimeout(() => repoUnlockCodeInput.focus(), 50);
+  }
+};
+
+const hideRepoUnlockModal = () => {
+  if (!repoUnlockModal) return;
+  repoUnlockModal.classList.remove('show');
+  document.body.classList.remove('panel-open');
+};
+
+const hasAnyRepoCredentialValues = () => {
+  const values = [
+    apiKeyInput?.value,
+    openaiKeyInput?.value,
+    freesoundKeyInput?.value,
+    pexelsKeyInput?.value,
+    pixabayKeyInput?.value,
+    youtubeKeyInput?.value,
+    driveOauthClientIdInput?.value,
+    driveOauthClientSecretInput?.value,
+    elevenlabsKeyInput?.value,
+    elevenlabsVoiceInput?.value,
+    runpodKeyInput?.value,
+    loraRunpodSshKeyPathInput?.value,
+    tiktokPublishTikTokToken?.value,
+    tiktokPublishTikTokOpenId?.value,
+    tiktokPublishInstagramToken?.value,
+    tiktokPublishInstagramUserId?.value,
+    tiktokPublishFacebookToken?.value,
+    tiktokPublishFacebookPageId?.value
+  ];
+  return values.some((value) => !!String(value || '').trim());
+};
+
+const buildRepoCredentialPayload = () => ({
+  version: 1,
+  savedAt: new Date().toISOString(),
+  accessKeys: {
+    kieApiKey: String(apiKeyInput?.value || currentApiKey || '').trim(),
+    openaiKey: String(openaiKeyInput?.value || currentOpenaiKey || '').trim(),
+    freesoundKey: String(freesoundKeyInput?.value || currentFreesoundKey || '').trim(),
+    pexelsKey: String(pexelsKeyInput?.value || currentPexelsKey || '').trim(),
+    pixabayKey: String(pixabayKeyInput?.value || currentPixabayKey || '').trim(),
+    youtubeKey: String(youtubeKeyInput?.value || currentYoutubeKey || '').trim(),
+    driveOauthClientId: String(driveOauthClientIdInput?.value || driveClientIdInput?.value || '').trim(),
+    driveOauthClientSecret: String(driveOauthClientSecretInput?.value || '').trim(),
+    elevenlabsKey: String(elevenlabsKeyInput?.value || currentElevenlabsKey || '').trim(),
+    elevenlabsVoice: String(elevenlabsVoiceInput?.value || currentElevenlabsVoice || '').trim(),
+    runpodApiKey: String(runpodKeyInput?.value || loraRunpodApiKeyInput?.value || currentRunpodApiKey || '').trim(),
+    runpodSshKeyPath: String(loraRunpodSshKeyPathInput?.value || localStorage.getItem(RUNPOD_SSH_KEY_PATH_KEY) || '~/.ssh/id_ed25519').trim() || '~/.ssh/id_ed25519'
+  },
+  remember: {
+    kie: !!rememberKeyCheckbox?.checked,
+    openai: !!rememberOpenaiCheckbox?.checked,
+    freesound: !!rememberFreesoundCheckbox?.checked,
+    pexels: !!rememberPexelsCheckbox?.checked,
+    pixabay: !!rememberPixabayCheckbox?.checked,
+    youtube: !!rememberYoutubeCheckbox?.checked,
+    driveOauthClientId: !!rememberDriveOauthCheckbox?.checked,
+    driveOauthClientSecret: !!rememberDriveOauthSecretCheckbox?.checked,
+    elevenlabs: !!rememberElevenlabsCheckbox?.checked,
+    runpod: !!rememberRunpodCheckbox?.checked
+  },
+  automation: {
+    tiktokToken: String(tiktokPublishTikTokToken?.value || automationTikTokTokenInput?.value || '').trim(),
+    tiktokOpenId: String(tiktokPublishTikTokOpenId?.value || automationTikTokOpenIdInput?.value || '').trim(),
+    instagramToken: String(tiktokPublishInstagramToken?.value || automationInstagramTokenInput?.value || '').trim(),
+    instagramUserId: String(tiktokPublishInstagramUserId?.value || automationInstagramUserIdInput?.value || '').trim(),
+    facebookToken: String(tiktokPublishFacebookToken?.value || automationFacebookTokenInput?.value || '').trim(),
+    facebookPageId: String(tiktokPublishFacebookPageId?.value || automationFacebookPageIdInput?.value || '').trim()
+  }
+});
+
+const applyRepoCredentialPayload = (payload = {}) => {
+  const access = payload?.accessKeys && typeof payload.accessKeys === 'object' ? payload.accessKeys : {};
+  const remember = payload?.remember && typeof payload.remember === 'object' ? payload.remember : {};
+  const automation = payload?.automation && typeof payload.automation === 'object' ? payload.automation : {};
+
+  const setRememberedValue = ({ rememberFlag = '', storageKey = '', rememberChecked = false, value = '' } = {}) => {
+    try {
+      localStorage.setItem(rememberFlag, rememberChecked ? 'true' : 'false');
+      if (rememberChecked && value) localStorage.setItem(storageKey, value);
+      else localStorage.removeItem(storageKey);
+    } catch (_err) {}
+  };
+
+  const kieApiKey = String(access.kieApiKey || '').trim();
+  const openaiKey = String(access.openaiKey || '').trim();
+  const freesoundKey = String(access.freesoundKey || '').trim();
+  const pexelsKey = String(access.pexelsKey || '').trim();
+  const pixabayKey = String(access.pixabayKey || '').trim();
+  const youtubeKey = String(access.youtubeKey || '').trim();
+  const driveClientId = String(access.driveOauthClientId || '').trim();
+  const driveClientSecret = String(access.driveOauthClientSecret || '').trim();
+  const elevenlabsKey = String(access.elevenlabsKey || '').trim();
+  const elevenlabsVoice = String(access.elevenlabsVoice || '').trim();
+  const runpodApiKey = String(access.runpodApiKey || '').trim();
+  const runpodSshKeyPath = String(access.runpodSshKeyPath || '~/.ssh/id_ed25519').trim() || '~/.ssh/id_ed25519';
+
+  if (rememberKeyCheckbox) rememberKeyCheckbox.checked = !!remember.kie;
+  if (rememberOpenaiCheckbox) rememberOpenaiCheckbox.checked = !!remember.openai;
+  if (rememberFreesoundCheckbox) rememberFreesoundCheckbox.checked = !!remember.freesound;
+  if (rememberPexelsCheckbox) rememberPexelsCheckbox.checked = !!remember.pexels;
+  if (rememberPixabayCheckbox) rememberPixabayCheckbox.checked = !!remember.pixabay;
+  if (rememberYoutubeCheckbox) rememberYoutubeCheckbox.checked = !!remember.youtube;
+  if (rememberDriveOauthCheckbox) rememberDriveOauthCheckbox.checked = !!remember.driveOauthClientId;
+  if (rememberDriveOauthSecretCheckbox) rememberDriveOauthSecretCheckbox.checked = !!remember.driveOauthClientSecret;
+  if (rememberElevenlabsCheckbox) rememberElevenlabsCheckbox.checked = !!remember.elevenlabs;
+  if (rememberRunpodCheckbox) rememberRunpodCheckbox.checked = !!remember.runpod;
+  if (loraRunpodRememberToggle) loraRunpodRememberToggle.checked = !!remember.runpod;
+
+  if (apiKeyInput) apiKeyInput.value = kieApiKey;
+  currentApiKey = kieApiKey;
+  setRememberedValue({ rememberFlag: 'rememberKey', storageKey: 'kieApiKey', rememberChecked: !!remember.kie, value: kieApiKey });
+
+  if (openaiKeyInput) openaiKeyInput.value = openaiKey;
+  currentOpenaiKey = openaiKey;
+  setRememberedValue({ rememberFlag: 'rememberOpenai', storageKey: OPENAI_KEY, rememberChecked: !!remember.openai, value: openaiKey });
+
+  if (freesoundKeyInput) freesoundKeyInput.value = freesoundKey;
+  currentFreesoundKey = freesoundKey;
+  setRememberedValue({ rememberFlag: 'rememberFreesound', storageKey: FREESOUND_KEY, rememberChecked: !!remember.freesound, value: freesoundKey });
+
+  if (pexelsKeyInput) pexelsKeyInput.value = pexelsKey;
+  currentPexelsKey = pexelsKey;
+  setRememberedValue({ rememberFlag: 'rememberPexels', storageKey: PEXELS_KEY, rememberChecked: !!remember.pexels, value: pexelsKey });
+
+  if (pixabayKeyInput) pixabayKeyInput.value = pixabayKey;
+  currentPixabayKey = pixabayKey;
+  setRememberedValue({ rememberFlag: 'rememberPixabay', storageKey: PIXABAY_KEY, rememberChecked: !!remember.pixabay, value: pixabayKey });
+
+  if (youtubeKeyInput) youtubeKeyInput.value = youtubeKey;
+  currentYoutubeKey = youtubeKey;
+  setRememberedValue({ rememberFlag: 'rememberYoutube', storageKey: YOUTUBE_KEY, rememberChecked: !!remember.youtube, value: youtubeKey });
+
+  if (driveOauthClientIdInput) driveOauthClientIdInput.value = driveClientId;
+  if (driveClientIdInput) driveClientIdInput.value = driveClientId;
+  setRememberedValue({
+    rememberFlag: 'rememberDriveOauth',
+    storageKey: DRIVE_OAUTH_CLIENT_ID_KEY,
+    rememberChecked: !!remember.driveOauthClientId,
+    value: driveClientId
+  });
+
+  if (driveOauthClientSecretInput) driveOauthClientSecretInput.value = driveClientSecret;
+  setRememberedValue({
+    rememberFlag: 'rememberDriveOauthSecret',
+    storageKey: DRIVE_OAUTH_CLIENT_SECRET_KEY,
+    rememberChecked: !!remember.driveOauthClientSecret,
+    value: driveClientSecret
+  });
+
+  if (elevenlabsKeyInput) elevenlabsKeyInput.value = elevenlabsKey;
+  currentElevenlabsKey = elevenlabsKey;
+  setRememberedValue({
+    rememberFlag: 'rememberElevenlabs',
+    storageKey: ELEVENLABS_KEY,
+    rememberChecked: !!remember.elevenlabs,
+    value: elevenlabsKey
+  });
+
+  if (elevenlabsVoiceInput) elevenlabsVoiceInput.value = elevenlabsVoice;
+  currentElevenlabsVoice = elevenlabsVoice;
+  try {
+    if (elevenlabsVoice && !!remember.elevenlabs) localStorage.setItem(ELEVENLABS_VOICE, elevenlabsVoice);
+    else localStorage.removeItem(ELEVENLABS_VOICE);
+  } catch (_err) {}
+
+  if (runpodKeyInput) runpodKeyInput.value = runpodApiKey;
+  if (loraRunpodApiKeyInput) loraRunpodApiKeyInput.value = runpodApiKey;
+  if (loraWizardRunpodApiKeyInput) loraWizardRunpodApiKeyInput.value = runpodApiKey;
+  currentRunpodApiKey = runpodApiKey;
+  if (loraRunpodSshKeyPathInput) loraRunpodSshKeyPathInput.value = runpodSshKeyPath;
+  try {
+    localStorage.setItem(RUNPOD_SSH_KEY_PATH_KEY, runpodSshKeyPath);
+    localStorage.setItem(RUNPOD_API_REMEMBER_KEY, !!remember.runpod ? '1' : '0');
+    localStorage.setItem('rememberRunpod', !!remember.runpod ? 'true' : 'false');
+    if (!!remember.runpod && runpodApiKey) {
+      localStorage.setItem(RUNPOD_API_KEY_KEY, runpodApiKey);
+      localStorage.setItem(RUNPOD_API_KEY_LATEST_KEY, runpodApiKey);
+    } else {
+      localStorage.removeItem(RUNPOD_API_KEY_KEY);
+      localStorage.removeItem(RUNPOD_API_KEY_LATEST_KEY);
+    }
+  } catch (_err) {}
+  syncLoraWizardSetupFieldsFromMain();
+
+  if (tiktokPublishTikTokToken) tiktokPublishTikTokToken.value = String(automation.tiktokToken || '').trim();
+  if (tiktokPublishTikTokOpenId) tiktokPublishTikTokOpenId.value = String(automation.tiktokOpenId || '').trim();
+  if (tiktokPublishInstagramToken) tiktokPublishInstagramToken.value = String(automation.instagramToken || '').trim();
+  if (tiktokPublishInstagramUserId) tiktokPublishInstagramUserId.value = String(automation.instagramUserId || '').trim();
+  if (tiktokPublishFacebookToken) tiktokPublishFacebookToken.value = String(automation.facebookToken || '').trim();
+  if (tiktokPublishFacebookPageId) tiktokPublishFacebookPageId.value = String(automation.facebookPageId || '').trim();
+  syncAutomationCredentialsPanelFromPublishInputs();
+
+  if (currentApiKey) unlockApp(true);
+  syncLibraryKeyToInput();
+  updateKeyBadges();
+  syncTikTokSfxTokenPrompt();
+  scheduleSave();
+};
+
+const saveRepoCredentials = async ({ silent = false } = {}) => {
+  if (!repoKeyringUnlocked || !window.electronAPI?.repoKeyringSave) {
+    if (!silent) setRepoUnlockStatus('Unlock the shared key file first.', true);
+    return false;
+  }
+  try {
+    const res = await window.electronAPI.repoKeyringSave({ payload: buildRepoCredentialPayload() });
+    if (!res?.success) throw new Error(res?.error || 'Could not save shared keys.');
+    const updatedAt = res?.updatedAt ? new Date(res.updatedAt).toLocaleString() : 'just now';
+    if (!silent) setRepoUnlockStatus(`Shared keys saved to the repo file at ${updatedAt}.`);
+    return true;
+  } catch (err) {
+    if (!silent) setRepoUnlockStatus(err?.message || 'Could not save shared keys.', true);
+    return false;
+  }
+};
+
+const unlockRepoKeyring = async ({ code = '', silent = false } = {}) => {
+  if (!window.electronAPI?.repoKeyringUnlock) {
+    if (!silent) setRepoUnlockStatus('Repo keyring API is unavailable in this build.', true);
+    return false;
+  }
+  try {
+    const res = await window.electronAPI.repoKeyringUnlock({ code });
+    if (!res?.success) throw new Error(res?.error || 'Incorrect code.');
+    repoKeyringUnlocked = true;
+    if (res?.payload && typeof res.payload === 'object') {
+      applyRepoCredentialPayload(res.payload);
+      const updatedAt = res?.updatedAt ? new Date(res.updatedAt).toLocaleString() : 'the repo file';
+      if (!silent) setRepoUnlockStatus(`Shared keys loaded from ${updatedAt}.`);
+    } else if (hasAnyRepoCredentialValues()) {
+      await saveRepoCredentials({ silent: true });
+      if (!silent) setRepoUnlockStatus('No shared key file existed yet. Current keys were saved into the repo file.');
+    } else if (!silent) {
+      setRepoUnlockStatus('Unlocked. No shared key file exists yet.');
+    }
+    hideRepoUnlockModal();
+    return true;
+  } catch (err) {
+    repoKeyringUnlocked = false;
+    if (!silent) setRepoUnlockStatus(err?.message || 'Incorrect code.', true);
+    showRepoUnlockModal();
+    return false;
+  }
+};
+
+const initializeRepoKeyring = async () => {
+  if (!window.electronAPI?.repoKeyringStatus) return;
+  try {
+    const status = await window.electronAPI.repoKeyringStatus();
+    if (repoUnlockPathEl) {
+      const pathText = String(status?.path || '').trim();
+      repoUnlockPathEl.textContent = pathText ? `Repo file: ${pathText}` : '';
+    }
+    repoKeyringUnlocked = !!status?.unlocked;
+    if (repoKeyringUnlocked) {
+      hideRepoUnlockModal();
+      return;
+    }
+    showRepoUnlockModal();
+    if (status?.exists) setRepoUnlockStatus('Enter the launch code to load saved keys from the repo file.');
+    else setRepoUnlockStatus('Enter the launch code to create or load the repo key file.');
+  } catch (err) {
+    showRepoUnlockModal();
+    setRepoUnlockStatus(err?.message || 'Could not initialize the shared key file.', true);
+  }
+};
+
+const saveRepoCredentialsIfUnlocked = () => {
+  if (!repoKeyringUnlocked) return;
+  saveRepoCredentials({ silent: true }).catch(() => {});
 };
 
 const setCreditStatus = (text, loading = false) => {
@@ -1616,6 +2541,21 @@ const getSaveDataRichness = (type = 'image', data = {}) => {
   }
   if (type === 'video') {
     return Object.keys(safe).length + (Array.isArray(safe.shots) ? safe.shots.length : 0) * 3;
+  }
+  if (type === 'klingmotion' || type === 'klingonly') {
+    return (
+      Object.keys(safe).length +
+      (Array.isArray(safe.input_images) ? safe.input_images.length : 0) * 4 +
+      (Array.isArray(safe.motion_videos) ? safe.motion_videos.length : 0) * 4
+    );
+  }
+  if (type === 'pipeline') {
+    return (
+      Object.keys(safe).length +
+      (Array.isArray(safe?.image?.sources) ? safe.image.sources.length : 0) * 3 +
+      (Array.isArray(safe?.image?.generated_urls) ? safe.image.generated_urls.length : 0) * 4 +
+      (Array.isArray(safe?.kling?.motion_videos) ? safe.kling.motion_videos.length : 0) * 3
+    );
   }
   return Object.keys(safe).length + (Array.isArray(safe.images) ? safe.images.length : 0) * 2;
 };
@@ -2793,8 +3733,12 @@ const findSaveByName = (name, { preferSession = true } = {}) => {
 };
 
 const getSaveTypeLabel = (type) => {
+  if (type === 'comfy') return 'ComfyUI';
   if (type === 'batch') return 'Batch';
   if (type === 'video') return 'Sora Video';
+  if (type === 'klingmotion') return 'Kling Motion';
+  if (type === 'klingonly') return 'Kling Only';
+  if (type === 'pipeline') return 'Pipeline';
   if (type === 'tiktok') return 'Short-Form';
   if (type === 'avatar') return 'Avatar';
   return 'Image';
@@ -3014,14 +3958,34 @@ const activateSaveRecord = (record, { session = false, reason = 'tab' } = {}) =>
   if (activeSaveName && activeSaveName !== record.name) {
     captureActiveSaveState();
   }
+  stopPolling();
+  setCurrentTask('');
+  klingCurrentTaskId = '';
+  if (klingCurrentTaskEl) klingCurrentTaskEl.textContent = '';
+  resetStages();
+  resetKlingStages();
+  aggregateResults = [];
+  renderResults([]);
+  renderKlingResults([]);
   setActiveSave(record.name, { session, skipCapture: true });
   const type = String(record.type || 'image').trim().toLowerCase() || 'image';
+  if (type === 'comfy') {
+    applyComfyProjectState(record.data || {});
+    activateComfySavedView(record.data || {}, reason || 'activate-save-record');
+    return;
+  }
   if (type === 'batch') {
     applyBatchState(record.data || {});
     setCreateView('batch');
   } else if (type === 'video') {
     applyVideoState(record.data || {});
     setCreateView('video');
+  } else if (type === 'klingmotion' || type === 'klingonly') {
+    applyKlingMotionState(record.data || {});
+    setCreateView(type === 'klingonly' ? 'klingonly' : 'klingmotion');
+  } else if (type === 'pipeline') {
+    applyPipelineState(record.data || {});
+    setCreateView('pipeline');
   } else if (type === 'tiktok') {
     saveRestoreInProgress = true;
     let usedFallback = false;
@@ -3436,16 +4400,45 @@ const serializeImages = () => imageSources.map((img) => ({
   uploadedUrl: img.uploadedUrl || ''
 }));
 
+const serializeResultEntries = (items = []) =>
+  (Array.isArray(items) ? items : []).map((item, idx) => {
+    if (typeof item === 'string') {
+      const url = String(item || '').trim();
+      return {
+        url,
+        mediaType: isVideoUrl(url) ? 'video' : 'image',
+        name: `Result ${idx + 1}`,
+        selected: false
+      };
+    }
+    const url = String(item?.url || '').trim();
+    return {
+      url,
+      mediaType: item?.mediaType === 'video' || isVideoUrl(url) ? 'video' : 'image',
+      name: String(item?.name || `Result ${idx + 1}`).trim(),
+      selected: !!item?.selected
+    };
+  }).filter((entry) => isHttpUrl(entry.url));
+
 const serializeState = () => ({
   model: modelInput.value.trim(),
   aspect_ratio: aspectRatioSelect.value,
   resolution: resolutionSelect.value,
   output_format: formatSelect.value,
+  wan_image_n: normalizeWanImageN(wanImageCountInput?.value, !!wanEnableSequentialInput?.checked),
+  wan_enable_sequential: !!wanEnableSequentialInput?.checked,
+  wan_thinking_mode: !!wanThinkingModeInput?.checked,
+  wan_watermark: !!wanWatermarkInput?.checked,
+  wan_nsfw_checker: !!wanNsfwCheckerInput?.checked,
+  wan_seed: normalizeWanImageSeed(wanSeedInput?.value),
+  wan_bbox_list: String(wanBboxListInput?.value || '').trim(),
   image_batch_size: normalizeImageBatchSize(imageBatchSizeInput?.value),
   prompt: promptInput.value,
   images: serializeImages(),
   avatar: activeAvatarName || '',
-  object: activeObjectName || ''
+  object: activeObjectName || '',
+  results: serializeResultEntries(aggregateResults),
+  current_task_id: String(currentTaskId || '').trim()
 });
 
 const serializeVideoImages = () =>
@@ -3460,6 +4453,22 @@ const serializeVideoImages = () =>
     uploadedUrl: img.uploadedUrl || '',
     thumbData: img.thumbData || '',
     origin: img.origin || ''
+  }));
+
+const serializeKlingMotionSources = (sources = []) =>
+  sources.map((img) => ({
+    type: img.type || 'file',
+    value: img.value || '',
+    label: img.label || '',
+    path: img.path || '',
+    localPath: img.localPath || '',
+    name: img.name || '',
+    mime: img.mime || '',
+    uploadedUrl: img.uploadedUrl || '',
+    preview: String(img.preview || '').startsWith('blob:') ? '' : img.preview || '',
+    originalType: img.originalType || '',
+    cropped916: !!img.cropped916,
+    cropSourceUrl: img.cropSourceUrl || ''
   }));
 
 const clampFinalKeyingValue = (value, min, max, fallback) => {
@@ -3677,7 +4686,32 @@ const serializeVideoState = () => ({
     .map((id) => id.trim())
     .filter(Boolean),
   object: activeObjectName || '',
-  images: serializeVideoImages()
+  images: serializeVideoImages(),
+  results: serializeResultEntries(aggregateResults),
+  current_task_id: String(currentTaskId || '').trim()
+});
+
+const serializeKlingMotionState = () => ({
+  model: (klingMotionModelInput?.value || '').trim() || 'kling-3.0/motion-control',
+  mode: normalizeKlingMotionMode(klingMotionModeSelect?.value || '720p'),
+  character_orientation: klingMotionCharacterOrientationSelect?.value || 'video',
+  background_source: klingMotionBackgroundSourceSelect?.value || 'input_video',
+  callback_url: (klingMotionCallbackUrlInput?.value || '').trim(),
+  prompt: klingMotionPromptInput?.value || '',
+  input_images: serializeKlingMotionSources(klingMotionImageSources),
+  motion_videos: serializeKlingMotionSources(klingMotionVideoSources),
+  results: serializeResultEntries(klingResultUrls),
+  current_task_id: String(klingCurrentTaskId || '').trim()
+});
+
+const serializePipelineState = () => ({
+  image: serializeState(),
+  kling: serializeKlingMotionState(),
+  pipeline: {
+    selected_url: pipelineSelectedImageUrl || '',
+    generated_urls: [...pipelineGeneratedImageUrls],
+    results: serializeResultEntries(aggregateResults)
+  }
 });
 
 const serializeBatchState = () => ({
@@ -3861,6 +4895,92 @@ const serializeTikTokState = () => ({
     model: (tiktokTtsModelInput?.value || '').trim()
   },
   export: serializeTikTokExportState()
+});
+
+const serializeComfyProjectState = () => ({
+  subView:
+    activeView === 'comfy-image' || activeView === 'comfy-video'
+      ? activeView
+      : 'comfy',
+  workflowSelectedId: String(comfyWorkflowSelectedId || '').trim(),
+  workflowPinnedId: String(comfyWorkflowPinnedId || '').trim(),
+  imageWorkflowSelectedId: String(comfyImageWorkflowSelectedId || '').trim(),
+  workflowCatalogProxy: String(comfyWorkflowCatalogProxy || '').trim(),
+  fullAudioMode: !!comfyQuickFullAudioMode,
+  testMode: !!comfyQuickTestMode,
+  testSegmentSec: normalizeComfyTestSegmentSec(comfyQuickTestSegmentSec),
+  leadSilenceSec: normalizeComfyLeadSilenceSec(comfyLeadSilenceSec),
+  bypassAssetChecker: !!comfyBypassAssetChecker,
+  comfyVramMode: normalizeComfyVramMode(comfyVramMode),
+  preferredOutputNodeId: String(comfyPreferredOutputNodeId || comfyOutputNodeInput?.value || '').trim(),
+  stage1SeedControl: normalizeComfyStage1SeedControl(comfyStage1SeedControl),
+  stage1Seed: normalizeComfyStage1Seed(comfyStage1Seed),
+  imagePromptText: String(comfyImagePromptInput?.value || '').trim(),
+  imageSeed: String(comfyImageSeedInput?.value || '').trim(),
+  imageStatusText: String(comfyImageStatus?.textContent || '').trim(),
+  inputImageAspectRatio: String(comfyInputImageAspectRatio || '').trim(),
+  audioSource: {
+    path: String(comfyQuickAudioSource?.path || '').trim(),
+    name: String(comfyQuickAudioSource?.name || '').trim()
+  },
+  imageSource: {
+    path: String(comfyQuickImageSource?.path || '').trim(),
+    name: String(comfyQuickImageSource?.name || '').trim()
+  },
+  audioTrim: {
+    sourceDurationSec: Math.max(0, Number(comfyAudioSourceDurationSec || 0) || 0),
+    startSec: Math.max(0, Number(comfyAudioTrimStartSec || 0) || 0),
+    endSec: Math.max(0, Number(comfyAudioTrimEndSec || 0) || 0)
+  },
+  promptText: String(comfyPromptInput?.value || '').trim(),
+  imageLastResult: comfyImageLastResult && typeof comfyImageLastResult === 'object'
+    ? {
+        ...comfyImageLastResult,
+        primaryFile: comfyImageLastResult?.primaryFile && typeof comfyImageLastResult.primaryFile === 'object'
+          ? { ...comfyImageLastResult.primaryFile }
+          : null
+      }
+    : null,
+  segments: (Array.isArray(comfyQuickSegments) ? comfyQuickSegments : []).map((segment, index) => ({
+    id: String(segment?.id || `seg-${index + 1}`).trim(),
+    index: Number(segment?.index || index + 1) || index + 1,
+    path: String(segment?.path || '').trim(),
+    startSec: Number(segment?.startSec || 0) || 0,
+    endSec: Number(segment?.endSec || 0) || 0,
+    rawDurationSec: Number(segment?.rawDurationSec || 0) || 0,
+    leadingSilenceSec: normalizeComfyLeadSilenceSec(segment?.leadingSilenceSec || 0),
+    videoLengthSec: normalizeComfyLengthSec(segment?.videoLengthSec || 7),
+    state: String(segment?.state || 'queued').trim() || 'queued',
+    phase: String(segment?.phase || '').trim(),
+    imageAspectRatio: String(segment?.imageAspectRatio || '').trim(),
+    workflowNodes: Array.isArray(segment?.workflowNodes)
+      ? segment.workflowNodes.map((node) => ({ ...node }))
+      : [],
+    handoff: segment?.handoff && typeof segment.handoff === 'object'
+      ? { ...segment.handoff }
+      : {},
+    health: segment?.health && typeof segment.health === 'object'
+      ? { ...segment.health }
+      : {},
+    statusText: String(segment?.statusText || '').trim(),
+    error: String(segment?.error || '').trim(),
+    generationStartedAtMs: Number(segment?.generationStartedAtMs || 0) || 0,
+    generationElapsedSec: Math.max(0, Number(segment?.generationElapsedSec || 0) || 0),
+    terminalLogs: Array.isArray(segment?.terminalLogs)
+      ? segment.terminalLogs.map((line) => String(line || '').trim()).filter(Boolean).slice(-COMFY_SEGMENT_TERMINAL_MAX_LINES)
+      : [],
+    submittedInputs: segment?.submittedInputs && typeof segment.submittedInputs === 'object'
+      ? { ...segment.submittedInputs }
+      : null,
+    result: segment?.result && typeof segment.result === 'object'
+      ? {
+          ...segment.result,
+          primaryFile: segment.result?.primaryFile && typeof segment.result.primaryFile === 'object'
+            ? { ...segment.result.primaryFile }
+            : null
+        }
+      : null
+  }))
 });
 
 const getEmptyTikTokState = () => ({
@@ -4103,6 +5223,89 @@ const renderAvatarOptions = () => {
   renderClothesPicker();
 };
 
+const setTikTokAvatarPickerOpen = (open = false) => {
+  const shouldOpen = !!open;
+  if (tiktokAvatarPicker) tiktokAvatarPicker.classList.toggle('open', shouldOpen);
+  if (tiktokAvatarPickerMenu) tiktokAvatarPickerMenu.classList.toggle('hidden', !shouldOpen);
+  if (tiktokAvatarPickerBtn) tiktokAvatarPickerBtn.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
+};
+
+const renderTikTokAvatarPickerOptions = () => {
+  if (!tiktokAvatarSelect || !tiktokAvatarPickerMenu) return;
+  tiktokAvatarPickerMenu.innerHTML = '';
+  const currentValue = String(tiktokAvatarSelect.value || '').trim();
+  [...tiktokAvatarSelect.options].forEach((option, index) => {
+    const value = String(option.value || '').trim();
+    const avatar = value ? avatars.find((a) => String(a?.name || '').trim() === value) : null;
+    const iconUrl = String(
+      getAvatarEntryDisplayUrl(avatar?.profile || null) ||
+      getAvatarEntryDisplayUrl(Array.isArray(avatar?.images) ? avatar.images[0] : null) ||
+      ''
+    ).trim();
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'avatar-picker__option';
+    if (value === currentValue) btn.classList.add('active');
+    btn.style.setProperty('--stagger', `${Math.min(index * 28, 240)}ms`);
+    const row = document.createElement('span');
+    row.className = 'avatar-picker__option-row';
+    if (iconUrl) {
+      const icon = document.createElement('img');
+      icon.className = 'avatar-picker__option-icon';
+      icon.src = iconUrl;
+      icon.alt = `${value || 'No avatar'} icon`;
+      row.appendChild(icon);
+    }
+    const text = document.createElement('span');
+    text.className = 'avatar-picker__option-text';
+    text.textContent = String(option.textContent || value || 'Option').trim();
+    row.appendChild(text);
+    btn.appendChild(row);
+    btn.setAttribute('role', 'option');
+    btn.setAttribute('aria-selected', value === currentValue ? 'true' : 'false');
+    btn.addEventListener('click', () => {
+      if (tiktokAvatarSelect.value !== value) {
+        tiktokAvatarSelect.value = value;
+        tiktokAvatarSelect.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      setTikTokAvatarPickerOpen(false);
+    });
+    tiktokAvatarPickerMenu.appendChild(btn);
+  });
+};
+
+const syncTikTokAvatarPickerUi = () => {
+  if (!tiktokAvatarSelect || !tiktokAvatarPickerLabel) return;
+  const selectedValue = String(tiktokAvatarSelect.value || '').trim();
+  const selectedText = String(tiktokAvatarSelect.selectedOptions?.[0]?.textContent || 'No avatar').trim() || 'No avatar';
+  const previousText = String(tiktokAvatarPickerLabel.textContent || '').trim();
+  if (previousText !== selectedText) {
+    tiktokAvatarPickerLabel.textContent = selectedText;
+    tiktokAvatarPickerLabel.classList.remove('animating');
+    void tiktokAvatarPickerLabel.offsetWidth;
+    tiktokAvatarPickerLabel.classList.add('animating');
+    setTimeout(() => tiktokAvatarPickerLabel?.classList.remove('animating'), 260);
+  } else {
+    tiktokAvatarPickerLabel.textContent = selectedText;
+  }
+  if (tiktokAvatarPickerIcon) {
+    const selectedAvatar = selectedValue ? avatars.find((a) => String(a?.name || '').trim() === selectedValue) : null;
+    const iconUrl = String(
+      getAvatarEntryDisplayUrl(selectedAvatar?.profile || null) ||
+      getAvatarEntryDisplayUrl(Array.isArray(selectedAvatar?.images) ? selectedAvatar.images[0] : null) ||
+      ''
+    ).trim();
+    if (iconUrl) {
+      tiktokAvatarPickerIcon.src = iconUrl;
+      tiktokAvatarPickerIcon.classList.remove('hidden');
+    } else {
+      tiktokAvatarPickerIcon.removeAttribute('src');
+      tiktokAvatarPickerIcon.classList.add('hidden');
+    }
+  }
+  renderTikTokAvatarPickerOptions();
+};
+
 const syncAvatarSelectValues = (value = '') => {
   const next = String(value || '').trim();
   [avatarSelect, batchAvatarSelect, tiktokAvatarSelect, tiktokAvatarProcessingSelect]
@@ -4110,6 +5313,8 @@ const syncAvatarSelectValues = (value = '') => {
     .forEach((select) => {
       select.value = next;
     });
+  renderAvatarSelectPreview();
+  syncTikTokAvatarPickerUi();
 };
 
 const syncObjectSelects = () => {
@@ -4137,8 +5342,8 @@ const renderObjectOptions = () => {
 };
 
 const renderAvatarSelectPreview = () => {
+  syncTikTokAvatarPickerUi();
   const previews = [avatarSelectPreview, batchAvatarSelectPreview].filter(Boolean);
-  if (!previews.length) return;
   previews.forEach((previewEl) => {
     previewEl.innerHTML = '';
     if (!activeAvatarName) {
@@ -4165,6 +5370,107 @@ const renderAvatarSelectPreview = () => {
     name.textContent = metaParts.length ? `${activeAvatarName} (${metaParts.join(', ')})` : activeAvatarName;
     previewEl.appendChild(name);
   });
+  if (tiktokAvatarSelectionAssets) {
+    tiktokAvatarSelectionAssets.innerHTML = '';
+    if (!activeAvatarName) {
+      const empty = document.createElement('div');
+      empty.className = 'small';
+      empty.textContent = 'No avatar selected';
+      tiktokAvatarSelectionAssets.appendChild(empty);
+      return;
+    }
+    const avatar = getActiveAvatar();
+    if (!avatar) {
+      const missing = document.createElement('div');
+      missing.className = 'small';
+      missing.textContent = `Avatar "${activeAvatarName}" was not found.`;
+      tiktokAvatarSelectionAssets.appendChild(missing);
+      return;
+    }
+    const firstNormalEntry = Array.isArray(avatar.images) ? avatar.images[0] : null;
+    const firstGreenEntry = Array.isArray(avatar.greenScreen) ? avatar.greenScreen[0] : null;
+    const normalLocal = String(getAvatarEntryDisplayUrl(firstNormalEntry || avatar.profile || null) || '').trim();
+    const greenLocal = String(getAvatarEntryDisplayUrl(firstGreenEntry) || '').trim();
+    const normalKie = String(avatar.compressed_normal_url || '').trim();
+    const greenKie = String(avatar.compressed_green_url || '').trim();
+    const normalUsedUrl = normalLocal || normalKie;
+    const greenUsedUrl = greenLocal || normalLocal || greenKie || normalKie;
+    const usedAssets = [
+      {
+        name: 'Normal',
+        url: normalUsedUrl,
+        state: isHttpUrl(normalKie) ? 'Kie-ready' : normalLocal ? 'Source image' : 'Missing'
+      },
+      {
+        name: 'Green',
+        url: greenUsedUrl,
+        state: isHttpUrl(greenKie)
+          ? 'Kie-ready'
+          : greenLocal
+          ? 'Source image'
+          : normalUsedUrl
+          ? 'Using normal fallback'
+          : 'Missing'
+      }
+    ];
+    usedAssets.forEach((asset) => {
+      const card = document.createElement('div');
+      card.className = 'tiktok-avatar-inline-asset';
+      const thumb = document.createElement('img');
+      thumb.alt = `${asset.name} avatar asset`;
+      const statusIcon = document.createElement('span');
+      statusIcon.className = 'tiktok-avatar-inline-asset__status';
+      const setAssetLoadState = (state = 'loading') => {
+        statusIcon.classList.remove('loading', 'ready', 'missing');
+        statusIcon.classList.add(state);
+      };
+      thumb.src = asset.url || '';
+      setAssetLoadState(asset.url ? 'loading' : 'missing');
+      thumb.style.cursor = 'zoom-in';
+      thumb.addEventListener('load', () => {
+        setAssetLoadState('ready');
+      });
+      thumb.addEventListener('error', () => {
+        if (asset.name === 'Normal' && normalLocal && thumb.src !== normalLocal) {
+          setAssetLoadState('loading');
+          thumb.src = normalLocal;
+          return;
+        }
+        if (asset.name === 'Green') {
+          const fallback = greenLocal || normalLocal || '';
+          if (fallback && thumb.src !== fallback) {
+            setAssetLoadState('loading');
+            thumb.src = fallback;
+            return;
+          }
+        }
+        thumb.style.display = 'none';
+        setAssetLoadState('missing');
+      });
+      thumb.addEventListener('click', () => {
+        const previewUrl = String(thumb.currentSrc || thumb.src || '').trim();
+        if (!previewUrl) return;
+        showPreviewImage(previewUrl);
+      });
+      if (!asset.url) {
+        thumb.style.display = 'none';
+      }
+      const meta = document.createElement('div');
+      meta.className = 'tiktok-avatar-inline-asset__meta';
+      const top = document.createElement('div');
+      top.className = 'tiktok-avatar-inline-asset__name';
+      top.textContent = asset.name;
+      const bottom = document.createElement('div');
+      bottom.className = 'tiktok-avatar-inline-asset__state';
+      bottom.textContent = asset.state;
+      meta.appendChild(top);
+      meta.appendChild(bottom);
+      card.appendChild(thumb);
+      card.appendChild(meta);
+      card.appendChild(statusIcon);
+      tiktokAvatarSelectionAssets.appendChild(card);
+    });
+  }
 };
 
 const renderObjectSelectPreview = () => {
@@ -4444,26 +5750,155 @@ const renderBatchProgress = () => {
   if (!batchRunState.length) {
     return;
   }
+  const normalizeBatchStatus = (value) => {
+    const status = String(value || '').trim().toLowerCase();
+    if (!status) return { label: 'Pending', tone: 'pending' };
+    if (status === 'success' || status === 'completed' || status === 'complete') {
+      return { label: 'Completed', tone: 'success' };
+    }
+    if (status === 'fail' || status === 'failed' || status === 'error') {
+      return { label: 'Failed', tone: 'fail' };
+    }
+    if (status === 'waiting' || status === 'queuing' || status === 'queued') {
+      return { label: 'Queued', tone: 'queued' };
+    }
+    if (status === 'generating' || status === 'running') {
+      return { label: 'Generating', tone: 'active' };
+    }
+    if (status === 'submitting' || status === 'submit') {
+      return { label: 'Submitting', tone: 'active' };
+    }
+    if (status === 'pending') {
+      return { label: 'Pending', tone: 'pending' };
+    }
+    return {
+      label: status.charAt(0).toUpperCase() + status.slice(1),
+      tone: 'pending'
+    };
+  };
   batchRunState.forEach((item, idx) => {
     const wrap = document.createElement('div');
-    wrap.className = 'history-item';
+    const statusMeta = normalizeBatchStatus(item.status || 'pending');
+    wrap.className = `history-item batch-progress-item is-${statusMeta.tone}`;
     const top = document.createElement('div');
     top.className = 'history-top';
     const name = document.createElement('div');
     name.className = 'history-name';
     name.textContent = `${item.kind} #${idx + 1}`;
     const meta = document.createElement('div');
-    meta.className = 'history-meta';
-    meta.textContent = item.status || 'pending';
+    meta.className = `history-meta batch-progress-status ${statusMeta.tone}`;
+    meta.textContent = statusMeta.label;
     top.appendChild(name);
     top.appendChild(meta);
 
     const body = document.createElement('div');
     body.className = 'small';
-    body.textContent = item.title || item.prompt?.slice(0, 120) || '';
+    body.textContent = item.title || item.prompt?.slice(0, 180) || '';
 
     wrap.appendChild(top);
+    if (item.taskId) {
+      const task = document.createElement('div');
+      task.className = 'small batch-progress-task-id';
+      task.textContent = `Task ${item.taskId}`;
+      wrap.appendChild(task);
+    }
     wrap.appendChild(body);
+    if (item.error) {
+      const err = document.createElement('div');
+      err.className = 'small';
+      err.style.color = '#ff9b9b';
+      err.textContent = item.error;
+      wrap.appendChild(err);
+    }
+    const urls = Array.isArray(item.urls) ? item.urls.filter(Boolean) : [];
+    if (urls.length) {
+      const mediaWrap = document.createElement('div');
+      mediaWrap.className = 'batch-progress-media-grid';
+      urls.slice(0, 4).forEach((url, mediaIdx) => {
+        const tile = document.createElement('div');
+        tile.className = 'batch-progress-media-tile';
+        const isVideo = isVideoUrl(url);
+        if (isVideo) {
+          const video = document.createElement('video');
+          video.className = 'batch-progress-media';
+          video.src = url;
+          video.controls = true;
+          video.preload = 'metadata';
+          video.style.cursor = 'zoom-in';
+          video.addEventListener('click', () => showPreviewVideo(url));
+          tile.appendChild(video);
+        } else {
+          const img = document.createElement('img');
+          img.className = 'batch-progress-media';
+          img.src = url;
+          img.alt = `Batch result ${idx + 1}`;
+          img.loading = 'lazy';
+          img.style.cursor = 'zoom-in';
+          img.addEventListener('click', () => {
+            if (previewImg && previewModal) {
+              if (previewSpinner) previewSpinner.style.display = 'inline-block';
+              showPreviewImage(url);
+              previewImg.onload = () => {
+                if (previewSpinner) previewSpinner.style.display = 'none';
+                previewImg.style.opacity = '1';
+              };
+            } else {
+              window.open(url, '_blank', 'noopener');
+            }
+          });
+          tile.appendChild(img);
+        }
+        const mediaActions = document.createElement('div');
+        mediaActions.className = 'batch-progress-media-actions';
+        const expandBtn = document.createElement('button');
+        expandBtn.type = 'button';
+        expandBtn.className = 'secondary';
+        expandBtn.textContent = 'Expand';
+        expandBtn.addEventListener('click', () => {
+          if (isVideo) {
+            showPreviewVideo(url);
+          } else if (previewImg && previewModal) {
+            if (previewSpinner) previewSpinner.style.display = 'inline-block';
+            showPreviewImage(url);
+            previewImg.onload = () => {
+              if (previewSpinner) previewSpinner.style.display = 'none';
+              previewImg.style.opacity = '1';
+            };
+          } else {
+            window.open(url, '_blank', 'noopener');
+          }
+        });
+        mediaActions.appendChild(expandBtn);
+        const downloadBtn = document.createElement('button');
+        downloadBtn.type = 'button';
+        downloadBtn.className = 'secondary';
+        downloadBtn.textContent = isVideo ? 'Open video' : 'Download WEBP';
+        downloadBtn.addEventListener('click', async () => {
+          if (isVideo) {
+            window.open(url, '_blank', 'noopener');
+            setStatus('Opened video in browser');
+            return;
+          }
+          const nameRoot = sanitizeDownloadPrefix(`${item.kind || 'image'}-${idx + 1}-${mediaIdx + 1}`);
+          const ok = await downloadImageWithFilename({ url, filename: `${nameRoot}.webp` });
+          if (ok) {
+            setStatus(`Downloaded ${ensureWebpFilename(nameRoot)}`);
+          } else {
+            setStatus('Could not convert image to WEBP', true);
+          }
+        });
+        mediaActions.appendChild(downloadBtn);
+        tile.appendChild(mediaActions);
+        mediaWrap.appendChild(tile);
+      });
+      wrap.appendChild(mediaWrap);
+      if (urls.length > 4) {
+        const more = document.createElement('div');
+        more.className = 'small';
+        more.textContent = `+${urls.length - 4} more result${urls.length - 4 === 1 ? '' : 's'}`;
+        wrap.appendChild(more);
+      }
+    }
     batchProgressEl.appendChild(wrap);
   });
 };
@@ -6942,16 +8377,16 @@ const renderTikTokRunDetailsPanel = () => {
   const stagesWrap = document.createElement('div');
   stagesWrap.className = 'tiktok-run-detail__stages';
   const manualStageLabels = {
-    script: 'Step 2 · Script drafts',
-    storyboard: 'Step 3 · Storyboard + library',
-    audio: 'Step 4 · Audio alignment',
-    assets: 'Step 5 · Clip sourcing',
-    final: 'Step 6 · Timeline + export',
-    avatar: 'Step 7 · Avatar processing',
-    final_render: 'Step 8 · Final render',
-    caption: 'Step 9 · Caption overlays',
-    zoom: 'Step 10 · Intro zoom',
-    sfx: 'Step 11 · SFX mix',
+    script: 'Step 1 · Script generation',
+    storyboard: 'Step 2 · Storyboard + library',
+    audio: 'Step 3 · Audio alignment',
+    assets: 'Step 4 · Clip sourcing',
+    final: 'Step 5 · Timeline + export',
+    avatar: 'Step 6 · Avatar processing',
+    final_render: 'Step 7 · Final render',
+    caption: 'Step 8 · Caption overlays',
+    zoom: 'Step 9 · Intro zoom',
+    sfx: 'Step 10 · SFX mix',
     publish: 'Publish'
   };
   getTikTokRunDetailsStages(run).forEach((entry) => {
@@ -8152,14 +9587,99 @@ const renderTikTokAutomationUi = () => {
         : 'Selected destinations still need credentials'
       : 'No social destinations selected';
   }
+  if (tiktokView) tiktokView.classList.toggle('tiktok-workflow--manual', !automatic);
+  if (tiktokStudioGuideCard) tiktokStudioGuideCard.classList.toggle('tiktok-studio-guide--compact', !automatic);
+  if (tiktokWorkflowOverview && !automatic) tiktokWorkflowOverview.open = false;
+  if (tiktokWorkflowStatusCard) tiktokWorkflowStatusCard.classList.toggle('hidden', !automatic);
   if (tiktokAutomationCard) tiktokAutomationCard.classList.toggle('hidden', !automatic);
   if (tiktokManualModeCard) tiktokManualModeCard.classList.toggle('hidden', automatic);
   if (tiktokView) {
-    [...tiktokView.querySelectorAll('section.card')].forEach((section) => {
-      const stepText = String(section.querySelector('.step')?.textContent || '').trim();
-      if (!/^Step\s+\d+/i.test(stepText)) return;
-      section.classList.toggle('hidden', automatic);
+    const stepSections = getTikTokWizardStepSections();
+    setTikTokWizardStepIndex(tiktokWizardStepIndex);
+    const maxVisibleIndex = Math.max(tiktokWizardStepIndex, Number(tiktokWizardMaxVisibleStepIndex) || 0);
+    stepSections.forEach((section, index) => {
+      section.classList.add('tiktok-wizard-step-card');
+      const stepBadge = section.querySelector('.step');
+      if (stepBadge && !stepBadge.querySelector('.tiktok-step-reset-btn')) {
+        const resetBtn = document.createElement('button');
+        resetBtn.type = 'button';
+        resetBtn.className = 'secondary tiktok-step-reset-btn';
+        resetBtn.textContent = 'Reset step';
+        resetBtn.addEventListener('click', (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          if (tiktokMode === 'automatic' || tiktokWizardBusy) return;
+          resetTikTokWizardFromStep(index);
+        });
+        stepBadge.appendChild(resetBtn);
+      }
+      const isVisible = !automatic && index <= maxVisibleIndex;
+      const isActive = !automatic && index === tiktokWizardStepIndex;
+      const isCompact = !automatic && isVisible && index !== tiktokWizardStepIndex;
+      section.classList.toggle('tiktok-wizard-step-active', isActive);
+      section.classList.toggle('tiktok-wizard-step-compact', isCompact);
+      section.classList.toggle('hidden', automatic || !isVisible);
+      if (isVisible && section.dataset.wizardVisible !== '1') {
+        section.dataset.wizardVisible = '1';
+        section.classList.add('tiktok-wizard-step-enter');
+        setTimeout(() => section.classList.remove('tiktok-wizard-step-enter'), 380);
+      }
+      if (!isVisible) {
+        section.dataset.wizardVisible = '0';
+        section.classList.remove('tiktok-wizard-step-enter');
+      }
+      if (section.dataset.wizardBindCompact !== '1') {
+        section.dataset.wizardBindCompact = '1';
+        section.addEventListener('click', (event) => {
+          if (tiktokMode === 'automatic' || tiktokWizardBusy) return;
+          const target = event?.target;
+          if (target && typeof target.closest === 'function') {
+            if (target.closest('button, input, textarea, select, a, label, summary, [contenteditable="true"]')) return;
+          }
+          const idx = Number(section.dataset.wizardStepIndex || -1);
+          if (!Number.isFinite(idx) || idx < 0) return;
+          if (idx === tiktokWizardStepIndex) return;
+          if (!section.classList.contains('tiktok-wizard-step-compact')) return;
+          goToTikTokWizardStep(idx, { scroll: false });
+        });
+      }
+      section.dataset.wizardStepIndex = String(index);
     });
+    const activeSection = !automatic ? stepSections[tiktokWizardStepIndex] : null;
+    if (tiktokWizardInlineNav) {
+      tiktokWizardInlineNav.classList.toggle('hidden', !activeSection);
+      if (activeSection && tiktokWizardInlineNav.parentElement !== activeSection) {
+        activeSection.appendChild(tiktokWizardInlineNav);
+      }
+    }
+    if (tiktokWizardStepMeta) {
+      tiktokWizardStepMeta.textContent = stepSections.length
+        ? `Step ${tiktokWizardStepIndex + 1} of ${stepSections.length}`
+        : 'No steps';
+    }
+    if (tiktokWizardNavSpinner) tiktokWizardNavSpinner.classList.toggle('active', tiktokWizardBusy);
+    if (tiktokWizardBackBtn) {
+      tiktokWizardBackBtn.classList.add('hidden');
+      tiktokWizardBackBtn.disabled = true;
+    }
+    if (tiktokWizardNextBtn) {
+      const lastIndex = Math.max(0, stepSections.length - 1);
+      const currentStepReady = isTikTokWizardStepReadyToAdvance(tiktokWizardStepIndex);
+      tiktokWizardNextBtn.disabled = tiktokWizardBusy;
+      if (tiktokWizardNextBtnLabel) {
+        if (tiktokWizardStepIndex === 0) tiktokWizardNextBtnLabel.textContent = tiktokScripts.length ? 'Regenerate' : 'Generate';
+        else tiktokWizardNextBtnLabel.textContent = currentStepReady ? 'Regenerate' : 'Generate';
+      }
+    }
+    if (tiktokStep1ContinueBtn) {
+      const lastIndex = Math.max(0, stepSections.length - 1);
+      const currentStepReady = isTikTokWizardStepReadyToAdvance(tiktokWizardStepIndex);
+      const showContinue = tiktokWizardStepIndex < lastIndex && currentStepReady;
+      tiktokStep1ContinueBtn.classList.toggle('hidden', !showContinue);
+      tiktokStep1ContinueBtn.disabled = tiktokWizardBusy || !showContinue;
+    }
+    renderTikTokStep2StoryboardUi();
+    renderTikTokStep3AudioUi();
   }
 
   setFieldValueIfNeeded(tiktokAutomationWorkspaceInput, tiktokAutomationConfig.workspaceName || '');
@@ -8557,6 +10077,285 @@ const syncTikTokAutomationConfigFromInputs = () => {
   }
   syncTikTokAutomationClipDefaultsToManualControls();
   syncTikTokAutomationSchedule();
+};
+
+const runShortFormStoryboardStage = async () => generateTikTokStoryboard();
+const runShortFormAudioStage = async () => generateTikTokTtsAudio();
+const runShortFormAssetSearchStage = async () => searchAllTikTokClips();
+const runShortFormAssetAutoPickStage = async () => autoPickClips();
+const runShortFormTimelineExportStage = async () => exportTikTokTimeline();
+const runShortFormAvatarStage = async () => startAvatarVideoGenerationWorkflow();
+const runShortFormFinalRenderStage = async () => renderTikTokFinalOutput();
+
+const getTikTokWizardStepSections = () => {
+  if (!tiktokView) return [];
+  return Array.from(tiktokView.querySelectorAll('section.card')).filter((section) => {
+    const stepText = String(section.querySelector('.step')?.textContent || '').trim();
+    return /^Step\s+\d+/i.test(stepText);
+  });
+};
+
+const setTikTokWizardStepIndex = (nextIndex = 0) => {
+  const sections = getTikTokWizardStepSections();
+  const maxIndex = Math.max(0, sections.length - 1);
+  tiktokWizardStepIndex = Math.max(0, Math.min(maxIndex, Number(nextIndex) || 0));
+  tiktokWizardMaxVisibleStepIndex = Math.max(
+    0,
+    Math.min(maxIndex, Math.max(Number(tiktokWizardMaxVisibleStepIndex) || 0, tiktokWizardStepIndex))
+  );
+};
+
+const resetTikTokWizardFromStep = (stepIndex = 0) => {
+  const start = Math.max(0, Number(stepIndex) || 0);
+  const scenes = Array.isArray(tiktokStoryboard?.scenes) ? tiktokStoryboard.scenes : [];
+
+  if (start <= 0) {
+    tiktokScripts = [];
+    tiktokStep1InlinePreviewActivated = false;
+    tiktokStep1SkeletonsShown = false;
+    tiktokStep1LoadingProgress = 0;
+    if (tiktokScriptSelect) tiktokScriptSelect.value = '';
+  }
+  if (start <= 1) {
+    tiktokStoryboard = null;
+    tiktokStoryboardScriptId = '';
+    tiktokStep2StoryboardOutputActivated = false;
+    tiktokStep2LoadingProgress = 0;
+  }
+  if (start <= 2) {
+    tiktokAudio = null;
+    tiktokAudioUrl = '';
+    tiktokAudioBlob = null;
+    tiktokAudioFilePath = '';
+    tiktokAlignment = null;
+    tiktokStep3AudioOutputActivated = false;
+    tiktokStep3LoadingProgress = 0;
+    tiktokStep3LoadingDetailText = '';
+    tiktokStep3AlignLoadingProgress = 0;
+    tiktokStep3AlignLoadingDetailText = '';
+    if (tiktokAlignmentInput) tiktokAlignmentInput.value = '';
+    setTikTokAlignProgress(0);
+    setTikTokAlignStep('');
+  }
+  if (start <= 3) {
+    tiktokClipResults = {};
+    tiktokClipLoading = {};
+    tiktokAutoPickLogs = {};
+    tiktokAutoPickStage = {};
+    tiktokClipValidationCache = {};
+    scenes.forEach((scene) => {
+      if (!scene || typeof scene !== 'object') return;
+      scene.clip = null;
+      scene.ai_image_status = '';
+      scene.ai_image_url = '';
+    });
+  }
+  if (start <= 4) {
+    tiktokBaseStitchedPath = '';
+    tiktokExportLogs = [];
+  }
+  if (start <= 5) {
+    tiktokAvatarClips = [];
+    tiktokAvatarSceneAssets = [];
+    scenes.forEach((scene) => {
+      if (!scene || typeof scene !== 'object') return;
+      scene.avatar_talk_state = '';
+      scene.avatar_talk_task_id = '';
+      scene.avatar_talk_output_url = '';
+      scene.avatar_talk_video_url = '';
+      scene.avatar_talk_video_local_path = '';
+      scene.avatar_talk_fail_msg = '';
+      scene.avatar_talk_progress = 0;
+    });
+  }
+  if (start <= 6) {
+    if (tiktokFinalPreview) {
+      tiktokFinalPreview.removeAttribute('src');
+      tiktokFinalPreview.load();
+    }
+    tiktokFinalLogs = [];
+  }
+  if (start <= 7) {
+    tiktokCaptionSubtitlePath = '';
+    tiktokCaptionCombinedPath = '';
+    tiktokCaptionBaseRenderPath = '';
+    tiktokCaptionWords = [];
+  }
+  if (start <= 8) tiktokZoomOutputPath = '';
+  if (start <= 9) {
+    tiktokSfxOutputPath = '';
+    tiktokSfxEvents = [];
+  }
+  if (start <= 10) {
+    tiktokPublishLogs = [];
+    setTikTokPublishDraftStatus('Draft generator idle.', false);
+  }
+
+  renderTikTokScripts();
+  renderTikTokStoryboardOutput();
+  renderTikTokAudio();
+  renderAlignmentUI();
+  renderTikTokClipLibrary();
+  renderTikTokAssetsPanel();
+  renderTikTokTimeline();
+  renderTikTokClipQaSummary();
+  renderTikTokAvatarPanel();
+  renderTikTokAutomationUi();
+  setTikTokStatus(`Reset Step ${start + 1} and downstream outputs.`);
+  scheduleSave();
+};
+
+const runTikTokWizardStepAction = async (stepIndex = 0) => {
+  switch (stepIndex) {
+    case 0:
+      await generateTikTokScripts();
+      break;
+    case 1:
+      await runShortFormStoryboardStage();
+      break;
+    case 2:
+      await runShortFormAudioStage();
+      break;
+    case 3:
+      await runTikTokAutoAll();
+      break;
+    case 4:
+      await runShortFormTimelineExportStage();
+      break;
+    case 5:
+      await runShortFormAvatarStage();
+      break;
+    case 6:
+      await runShortFormFinalRenderStage();
+      break;
+    case 7:
+      await generateStep9TranscriptAndCaptionPack();
+      await renderStep9SubtitleVideo();
+      break;
+    case 8:
+      await renderStep10IntroZoom();
+      break;
+    case 9:
+      await runStep11AnalyzeAndRender();
+      break;
+    case 10:
+      await publishStep10ToSocial();
+      break;
+    default:
+      break;
+  }
+};
+
+const isTikTokWizardStepReadyToAdvance = (stepIndex = 0) => {
+  switch (stepIndex) {
+    case 0:
+      return Array.isArray(tiktokScripts) && tiktokScripts.length > 0;
+    case 1:
+      return Array.isArray(tiktokStoryboard?.scenes) && tiktokStoryboard.scenes.length > 0;
+    case 2:
+      return !!(
+        tiktokAudio &&
+        (String(tiktokAudio?.file_path || '').trim() || String(tiktokAudioUrl || '').trim()) &&
+        Array.isArray(tiktokAlignment?.segments) &&
+        tiktokAlignment.segments.length > 0
+      );
+    case 3: {
+      const assets = buildTikTokAutomationAssetsOutputFromStoryboard();
+      return !!(assets.sceneCount && assets.selectedCount >= assets.sceneCount);
+    }
+    case 4:
+      return !!String(tiktokBaseStitchedPath || '').trim();
+    case 5: {
+      const avatarEnabled = !!String(activeAvatarName || '').trim();
+      if (!avatarEnabled) return true;
+      const scenes = Array.isArray(tiktokStoryboard?.scenes) ? tiktokStoryboard.scenes : [];
+      return scenes.some((scene) => hasTikTokAvatarSceneOutput(scene));
+    }
+    case 6:
+      return !!String(getStep8FinalVideoPath() || '').trim();
+    case 7:
+      return !!String(tiktokCaptionCombinedPath || tiktokCaptionSubtitlePath || tiktokCaptionBaseRenderPath || '').trim();
+    case 8:
+      return !!String(tiktokZoomOutputPath || '').trim();
+    case 9:
+      return !!String(tiktokSfxOutputPath || '').trim();
+    case 10:
+      return true;
+    default:
+      return true;
+  }
+};
+
+const getTikTokWizardResumeStepIndexFromState = () => {
+  const sections = getTikTokWizardStepSections();
+  const lastIndex = Math.max(0, sections.length - 1);
+  if (!sections.length) return 0;
+  let readyCount = 0;
+  for (let idx = 0; idx <= lastIndex; idx += 1) {
+    if (!isTikTokWizardStepReadyToAdvance(idx)) break;
+    readyCount += 1;
+  }
+  if (readyCount <= 0) return 0;
+  return Math.min(lastIndex, readyCount);
+};
+
+const scrollTikTokWizardToCurrentStep = () => {
+  const sections = getTikTokWizardStepSections();
+  const current = sections[tiktokWizardStepIndex];
+  if (current && typeof current.scrollIntoView === 'function') {
+    current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+};
+
+const goToTikTokWizardStep = (nextIndex = 0, { scroll = true, keepVisibleTrail = true } = {}) => {
+  const previousVisible = tiktokWizardMaxVisibleStepIndex;
+  setTikTokWizardStepIndex(nextIndex);
+  if (!keepVisibleTrail) {
+    tiktokWizardMaxVisibleStepIndex = tiktokWizardStepIndex;
+  } else {
+    tiktokWizardMaxVisibleStepIndex = Math.max(previousVisible, tiktokWizardStepIndex);
+  }
+  renderTikTokAutomationUi();
+  if (scroll) scrollTikTokWizardToCurrentStep();
+};
+
+const runTikTokWizardNext = async () => {
+  const sections = getTikTokWizardStepSections();
+  if (!sections.length || tiktokWizardBusy) return;
+  const lastIndex = sections.length - 1;
+  tiktokWizardBusy = true;
+  renderTikTokAutomationUi();
+  try {
+    await runTikTokWizardStepAction(tiktokWizardStepIndex);
+    if (!isTikTokWizardStepReadyToAdvance(tiktokWizardStepIndex)) {
+      setTikTokStatus('This step is not complete yet. Finish required output, then click Next again.', true);
+      return;
+    }
+    setTikTokStatus('Step output ready. Click Next when ready.');
+  } catch (err) {
+    setTikTokStatus(String(err?.message || 'Wizard step failed.'), true);
+  } finally {
+    tiktokWizardBusy = false;
+    renderTikTokAutomationUi();
+  }
+};
+
+const applyCatProfessorAutomationPreset = () => {
+  setFieldValueIfNeeded(tiktokAutomationProfileInput, 'Cat Professor');
+  setFieldValueIfNeeded(
+    tiktokAutomationPromptInput,
+    'Create short-form cat behavior explainers with a curious hook, one surprising science-backed insight, and one practical owner takeaway.'
+  );
+  setFieldValueIfNeeded(tiktokAutomationAudienceInput, 'Cat owners and animal lovers');
+  setFieldValueIfNeeded(tiktokAutomationStyleInput, 'Expert but friendly, curiosity-first, concise');
+  setFieldValueIfNeeded(tiktokAutomationWorkspaceInput, 'Cat Professor Studio');
+  setFieldValueIfNeeded(tiktokAutomationDailyCountInput, '3');
+  setFieldValueIfNeeded(tiktokAutomationMemorySelect, 'strict');
+  if (tiktokAutomationReviewBeforePostToggle) tiktokAutomationReviewBeforePostToggle.checked = true;
+  syncTikTokAutomationConfigFromInputs();
+  commitTikTokAutomationState();
+  renderTikTokAutomationUi();
+  setTikTokStatus('Loaded Cat Professor preset. Start automation when ready.');
 };
 
 const startTikTokAutomation = () => {
@@ -13335,6 +15134,8 @@ const escapeCaptionHtml = (value = '') =>
     return '&#39;';
   });
 
+const escapeHtml = (value = '') => escapeCaptionHtml(value);
+
 const captionTokenTextShadowCache = new Map();
 
 const buildCaptionTokenTextShadowCss = ({ outlinePx = 0, outlineColor = '#101010', shadowPx = 0 } = {}) => {
@@ -17625,7 +19426,7 @@ const maybeAutoRecoverMissingExport = () => {
     tiktokAutoRecoverExportAt = Date.now();
     setTikTokExportStatus('Downloads complete. Export missing, auto-stitching now...');
     pushTikTokExportLog('Auto-recovery: downloads complete but export missing. Restarting export.');
-    await exportTikTokTimeline();
+    await runShortFormTimelineExportStage();
   }, 900);
 };
 
@@ -19265,9 +21066,15 @@ const openAccessPanel = (target = '') => {
   } else if (target === 'youtube') {
     section = accessPanelYoutube;
     input = youtubeKeyInput;
+  } else if (target === 'drive') {
+    section = accessPanelGoogleDrive;
+    input = driveOauthClientIdInput;
   } else if (target === 'elevenlabs') {
     section = accessPanelElevenlabs;
     input = elevenlabsKeyInput;
+  } else if (target === 'runpod') {
+    section = accessPanelRunpod;
+    input = runpodKeyInput;
   }
   if (section) {
     section.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -19284,6 +21091,30 @@ const closeAccessPanel = () => {
   if (!accessPanel) return;
   accessPanel.classList.remove('show');
   document.body.classList.remove('panel-open');
+};
+
+const installAccessPanelPasswordToggles = () => {
+  if (!accessPanel) return;
+  const inputs = Array.from(accessPanel.querySelectorAll('input[type="password"]'));
+  inputs.forEach((inputEl) => {
+    if (!inputEl || inputEl.dataset.hasVisibilityToggle === '1') return;
+    const controls = inputEl.closest('.controls');
+    if (!controls) return;
+    const toggleBtn = document.createElement('button');
+    toggleBtn.type = 'button';
+    toggleBtn.className = 'secondary';
+    toggleBtn.textContent = 'Show';
+    toggleBtn.style.minHeight = '30px';
+    toggleBtn.style.padding = '6px 10px';
+    toggleBtn.style.fontSize = '12px';
+    toggleBtn.addEventListener('click', () => {
+      const showing = inputEl.type === 'text';
+      inputEl.type = showing ? 'password' : 'text';
+      toggleBtn.textContent = showing ? 'Show' : 'Hide';
+    });
+    controls.insertBefore(toggleBtn, controls.firstElementChild?.nextSibling || null);
+    inputEl.dataset.hasVisibilityToggle = '1';
+  });
 };
 
 const syncAutomationCredentialsPanelFromPublishInputs = () => {
@@ -19303,6 +21134,7 @@ const syncPublishInputsFromAutomationCredentialsPanel = () => {
   if (tiktokPublishFacebookToken && automationFacebookTokenInput) tiktokPublishFacebookToken.value = automationFacebookTokenInput.value;
   if (tiktokPublishFacebookPageId && automationFacebookPageIdInput) tiktokPublishFacebookPageId.value = automationFacebookPageIdInput.value;
   scheduleSave();
+  saveRepoCredentialsIfUnlocked();
   renderTikTokAutomationUi();
 };
 
@@ -19437,6 +21269,115 @@ const renderTikTokStoryboardOutput = () => {
   renderTikTokAssetsPanel();
   renderTikTokTimeline();
   renderTikTokClipQaSummary();
+  renderTikTokStep2StoryboardUi();
+};
+
+const renderTikTokStep2StoryboardUi = () => {
+  if (tiktokStep2Loading) tiktokStep2Loading.classList.toggle('hidden', !tiktokStoryboardGenerating);
+  if (tiktokStep2OutputShell) {
+    const hasOutput = tiktokStep2StoryboardOutputActivated && Array.isArray(tiktokStoryboard?.scenes) && tiktokStoryboard.scenes.length > 0;
+    tiktokStep2OutputShell.classList.toggle('hidden', !hasOutput || tiktokStoryboardGenerating);
+  }
+};
+
+const getTikTokStep3LoadingStageLabel = (progress = 0) => {
+  if (progress < 18) return 'Preparing audio request';
+  if (progress < 36) return 'Connecting to ElevenLabs';
+  if (progress < 56) return 'Sending script to ElevenLabs';
+  if (progress < 100) return 'Receiving ElevenLabs audio';
+  return 'Completed';
+};
+
+const setTikTokStep3Loading = ({ progress = 0, detail = '' } = {}) => {
+  const safe = Math.max(0, Math.min(100, Math.round(Number(progress) || 0)));
+  tiktokStep3LoadingProgress = safe;
+  if (detail !== undefined) tiktokStep3LoadingDetailText = String(detail || '').trim();
+  renderTikTokStep3AudioUi();
+};
+
+const getTikTokStep3AlignLoadingStageLabel = (progress = 0) => {
+  if (progress < 15) return 'Preparing alignment';
+  if (progress < 45) return 'Running local alignment';
+  if (progress < 72) return 'Parsing timestamps';
+  if (progress < 98) return 'Applying to storyboard';
+  return 'Completed';
+};
+
+const setTikTokStep3AlignLoading = ({ progress = 0, detail = '' } = {}) => {
+  const safe = Math.max(0, Math.min(100, Math.round(Number(progress) || 0)));
+  tiktokStep3AlignLoadingProgress = safe;
+  if (detail !== undefined) tiktokStep3AlignLoadingDetailText = String(detail || '').trim();
+  renderTikTokStep3AudioUi();
+};
+
+const isTikTokCriticalGenerationErrorMessage = (message = '') => {
+  const msg = String(message || '').trim().toLowerCase();
+  if (!msg) return false;
+  return (
+    /numpy is not available/.test(msg) ||
+    /no module named ['"]?numpy['"]?/.test(msg) ||
+    /numpy/.test(msg)
+  );
+};
+
+const renderTikTokStep3AudioUi = () => {
+  const audioLoading = !!tiktokAudioGenerating;
+  const alignLoading = !!tiktokAutoAlignRunning;
+  const hasAudio = !!tiktokAudio;
+  const hasAlignment = !!(tiktokAlignment && Array.isArray(tiktokAlignment?.segments) && tiktokAlignment.segments.length);
+  const hasOutput = hasAudio || hasAlignment;
+  tiktokStep3AudioOutputActivated = tiktokStep3AudioOutputActivated || hasOutput;
+
+  if (tiktokStep3Loading) tiktokStep3Loading.classList.toggle('hidden', !audioLoading);
+  if (tiktokStep3OutputShell) tiktokStep3OutputShell.classList.toggle('hidden', !tiktokStep3AudioOutputActivated);
+  if (tiktokStep3AlignLoading) tiktokStep3AlignLoading.classList.toggle('hidden', !alignLoading);
+  if (tiktokStep3AlignOutputShell) tiktokStep3AlignOutputShell.classList.toggle('hidden', !hasAlignment || alignLoading);
+  if (tiktokStep3AlignBox) tiktokStep3AlignBox.classList.toggle('hidden', !alignLoading);
+
+  if (audioLoading) {
+    let progress = tiktokStep3LoadingProgress || 36;
+    if (tiktokStep3LoadingLabel) tiktokStep3LoadingLabel.textContent = getTikTokStep3LoadingStageLabel(progress);
+    if (tiktokStep3LoadingPct) tiktokStep3LoadingPct.textContent = `${Math.round(progress)}%`;
+    if (tiktokStep3LoadingFill) tiktokStep3LoadingFill.style.width = `${Math.round(progress)}%`;
+    if (tiktokStep3LoadingDetail) {
+      const statusDetail = String((tiktokAudioGenerating && tiktokTtsStatus?.textContent) || 'Generating output...').trim();
+      const detail = tiktokStep3LoadingDetailText || statusDetail;
+      tiktokStep3LoadingDetail.textContent = detail || 'Generating output...';
+    }
+  }
+
+  if (!alignLoading) return;
+  let progress = tiktokStep3AlignLoadingProgress || 35;
+  const alignProgress = Number.parseFloat(String(tiktokAlignProgressBar?.style?.width || '').replace('%', ''));
+  if (Number.isFinite(alignProgress) && alignProgress > 0) {
+    progress = Math.max(progress, Math.min(98, alignProgress));
+  }
+  if (tiktokStep3AlignLoadingLabel) tiktokStep3AlignLoadingLabel.textContent = getTikTokStep3AlignLoadingStageLabel(progress);
+  if (tiktokStep3AlignLoadingPct) tiktokStep3AlignLoadingPct.textContent = `${Math.round(progress)}%`;
+  if (tiktokStep3AlignLoadingFill) tiktokStep3AlignLoadingFill.style.width = `${Math.round(progress)}%`;
+  if (tiktokStep3AlignLoadingDetail) {
+    const statusDetail = String((tiktokAutoAlignRunning && tiktokAutoAlignStatus?.textContent) || 'Running alignment...').trim();
+    const detail = tiktokStep3AlignLoadingDetailText || statusDetail;
+    tiktokStep3AlignLoadingDetail.textContent = detail || 'Running alignment...';
+  }
+};
+
+const getTikTokStep2LoadingStageLabel = (progress = 0) => {
+  if (progress < 18) return 'Preparing storyboard';
+  if (progress < 42) return 'Sending request';
+  if (progress < 72) return 'Generating scene beats';
+  if (progress < 90) return 'Normalizing timings';
+  if (progress < 100) return 'Finalizing storyboard';
+  return 'Completed';
+};
+
+const renderTikTokStep2Loading = ({ progress = 0, detail = '' } = {}) => {
+  const safeProgress = Math.max(0, Math.min(100, Math.round(Number(progress) || 0)));
+  tiktokStep2LoadingProgress = safeProgress;
+  if (tiktokStep2LoadingLabel) tiktokStep2LoadingLabel.textContent = getTikTokStep2LoadingStageLabel(safeProgress);
+  if (tiktokStep2LoadingPct) tiktokStep2LoadingPct.textContent = `${safeProgress}%`;
+  if (tiktokStep2LoadingFill) tiktokStep2LoadingFill.style.width = `${safeProgress}%`;
+  if (tiktokStep2LoadingDetail) tiktokStep2LoadingDetail.textContent = String(detail || (safeProgress >= 100 ? 'Done.' : 'Working...')).trim();
 };
 
 const setTikTokStoryboardView = (view) => {
@@ -21692,6 +23633,13 @@ const replaceFailedClips = async () => {
 
 const renderTikTokClipLibrary = () => {
   if (!tiktokClipList) return;
+  const activeAvatar = getActiveAvatar();
+  const avatarFallbackThumb = String(
+    resolveAvatarPreviewUrl(activeAvatar) ||
+    getAvatarEntryDisplayUrl(Array.isArray(activeAvatar?.images) ? activeAvatar.images[0] : null) ||
+    getAvatarEntryDisplayUrl(activeAvatar?.profile || null) ||
+    ''
+  ).trim();
   const provider = getTikTokLibraryProvider();
   if (tiktokClipProvider) {
     tiktokClipProvider.textContent = `Library: ${getTikTokLibraryLabel(provider)}`;
@@ -21716,6 +23664,31 @@ const renderTikTokClipLibrary = () => {
   }
   ensureTikTokSceneIds();
   const scenes = Array.isArray(tiktokStoryboard?.scenes) ? tiktokStoryboard.scenes : [];
+  const resolveClipThumbUrl = (clip = null, { avatarReserved = false } = {}) => {
+    if (!clip || typeof clip !== 'object') return '';
+    const direct = String(clip.preview || clip.url || clip.local_path || '').trim();
+    if (direct) return direct;
+    const local = String(filePathToUrl(fileUrlToPath(clip.local_path || '')) || '').trim();
+    if (local) return local;
+    return avatarReserved ? avatarFallbackThumb : '';
+  };
+  const attachThumbWithFallback = (imgEl, primary = '', fallback = '') => {
+    if (!imgEl) return;
+    const initial = String(primary || fallback || '').trim();
+    const failover = String(fallback || '').trim();
+    if (!initial) {
+      imgEl.removeAttribute('src');
+      return;
+    }
+    imgEl.onerror = () => {
+      if (failover && imgEl.src !== failover) {
+        imgEl.src = failover;
+        return;
+      }
+      imgEl.onerror = null;
+    };
+    imgEl.src = initial;
+  };
   const validSceneIds = new Set(scenes.map((scene, idx) => scene.id || `s${idx + 1}`));
   Object.keys(tiktokClipSceneExpanded).forEach((id) => {
     if (!validSceneIds.has(id)) delete tiktokClipSceneExpanded[id];
@@ -21742,7 +23715,11 @@ const renderTikTokClipLibrary = () => {
         card.appendChild(meta);
 
         const thumb = document.createElement('img');
-        thumb.src = scene.clip?.preview || scene.clip?.url || '';
+        attachThumbWithFallback(
+          thumb,
+          resolveClipThumbUrl(scene.clip, { avatarReserved: !!scene.avatar_reserved }),
+          scene.avatar_reserved ? avatarFallbackThumb : ''
+        );
         thumb.alt = `Scene ${idx + 1} selected clip`;
         thumb.addEventListener('click', () => {
           if (scene.clip?.type === 'image') {
@@ -21970,7 +23947,11 @@ const renderTikTokClipLibrary = () => {
       thumb.style.borderRadius = '10px';
       thumb.style.objectFit = 'cover';
       thumb.alt = 'Selected clip preview';
-      thumb.src = scene.clip.preview || scene.clip.url || '';
+      attachThumbWithFallback(
+        thumb,
+        resolveClipThumbUrl(scene.clip, { avatarReserved: reserved }),
+        reserved ? avatarFallbackThumb : ''
+      );
       thumb.style.cursor = 'pointer';
       thumb.addEventListener('click', () => {
         if (scene.clip?.type === 'image') {
@@ -22293,9 +24274,114 @@ const getSelectedTikTokScript = () => {
   return selected || tiktokScripts[0];
 };
 
+const renderTikTokStep1InlineScripts = () => {
+  if (!tiktokStep1Skeletons || !tiktokStep1ScriptPreview || !tiktokStep1ScriptList || !tiktokStep1PreviewCount) return;
+  if (tiktokStep1Loading) tiktokStep1Loading.classList.toggle('hidden', !tiktokGenerating);
+  if (!tiktokStep1InlinePreviewActivated && !tiktokGenerating) {
+    tiktokStep1Skeletons.classList.add('hidden');
+    tiktokStep1ScriptPreview.classList.add('hidden');
+    tiktokStep1ScriptList.innerHTML = '';
+    tiktokStep1PreviewCount.textContent = '';
+    return;
+  }
+  const showSkeletons = !!tiktokGenerating;
+  tiktokStep1Skeletons.classList.toggle('hidden', !showSkeletons);
+  if (showSkeletons && !tiktokStep1SkeletonsShown) {
+    tiktokStep1SkeletonsShown = true;
+    requestAnimationFrame(() => {
+      tiktokStep1Skeletons.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+  if (!showSkeletons) tiktokStep1SkeletonsShown = false;
+  if (showSkeletons) {
+    tiktokStep1ScriptPreview.classList.add('hidden');
+    tiktokStep1ScriptList.innerHTML = '';
+    return;
+  }
+  if (!tiktokScripts.length) {
+    tiktokStep1ScriptPreview.classList.add('hidden');
+    tiktokStep1ScriptList.innerHTML = '';
+    tiktokStep1PreviewCount.textContent = '';
+    return;
+  }
+  const hasSelectedScript = tiktokScripts.some((script) => script.id === tiktokStoryboardScriptId);
+  if (!hasSelectedScript && tiktokScripts[0]?.id) {
+    tiktokStoryboardScriptId = tiktokScripts[0].id;
+  }
+  tiktokStep1ScriptPreview.classList.remove('hidden');
+  tiktokStep1PreviewCount.textContent = `${tiktokScripts.length} variation${tiktokScripts.length === 1 ? '' : 's'}`;
+  tiktokStep1ScriptList.innerHTML = '';
+  tiktokScripts.forEach((script, idx) => {
+    const card = document.createElement('div');
+    card.className = 'step1-script-card';
+    const scriptId = String(script.id || '').trim();
+    const isSelected = !!scriptId && scriptId === tiktokStoryboardScriptId;
+    if (isSelected) card.classList.add('selected');
+    const title = script.title || `Script ${idx + 1}`;
+    const source = script.source === 'automatic' ? 'Automatic' : 'Manual';
+    const createdAt = new Date(script.createdAt || Date.now()).toLocaleString();
+    const hook = String(script.hook || '').trim();
+    const angle = String(script.angle || '').trim();
+    card.innerHTML = `
+      <div class="step1-script-card__top">
+        <div class="step1-script-card__title">${escapeHtml(title)}</div>
+      </div>
+      <div class="step1-script-card__meta">${escapeHtml([hook && `Hook: ${hook}`, angle && `Angle: ${angle}`, createdAt].filter(Boolean).join(' • '))}</div>
+      <div class="step1-script-card__script">${escapeHtml(String(script.script || '').trim() || 'No script text yet.')}</div>
+      <div class="step1-script-card__actions">
+        <button type="button" class="secondary" data-step1-use-script>${isSelected ? 'Selected for next step' : 'Use this script'}</button>
+      </div>
+    `;
+    const useBtn = card.querySelector('[data-step1-use-script]');
+    const selectScript = () => {
+      if (!scriptId) return;
+      tiktokStoryboardScriptId = scriptId;
+      renderTikTokStoryboardSelect();
+      renderTikTokStep1InlineScripts();
+    };
+    if (useBtn) {
+      useBtn.disabled = isSelected;
+      useBtn.addEventListener('click', () => {
+        selectScript();
+      });
+    }
+    card.addEventListener('click', (event) => {
+      const target = event?.target;
+      if (target && typeof target.closest === 'function' && target.closest('button, a, input, textarea, select, label')) return;
+      selectScript();
+    });
+    tiktokStep1ScriptList.appendChild(card);
+  });
+};
+
+const getTikTokStep1LoadingStageLabel = (progress = 0) => {
+  if (progress < 20) return 'Preparing prompt';
+  if (progress < 45) return 'Sending request';
+  if (progress < 70) return 'Waiting for model response';
+  if (progress < 88) return 'Parsing and shaping scripts';
+  if (progress < 100) return 'Finalizing output';
+  return 'Completed';
+};
+
+const renderTikTokStep1Loading = ({ progress = 0, detail = '' } = {}) => {
+  if (!tiktokStep1Loading || !tiktokStep1LoadingStage || !tiktokStep1LoadingPct || !tiktokStep1LoadingFill || !tiktokStep1LoadingDetail) return;
+  const safeProgress = Math.max(0, Math.min(100, Math.round(Number(progress) || 0)));
+  tiktokStep1LoadingProgress = safeProgress;
+  tiktokStep1LoadingStage.textContent = getTikTokStep1LoadingStageLabel(safeProgress);
+  tiktokStep1LoadingPct.textContent = `${safeProgress}%`;
+  tiktokStep1LoadingFill.style.width = `${safeProgress}%`;
+  tiktokStep1LoadingDetail.textContent = String(detail || (safeProgress >= 100 ? 'Done.' : 'Working...')).trim();
+};
+
 const renderTikTokScripts = () => {
-  if (!tiktokScriptList) return;
   ensureTikTokScriptIds();
+  renderTikTokStep1InlineScripts();
+  if (!tiktokScriptList) {
+    renderTikTokStoryboardSelect();
+    renderTikTokAssetsPanel();
+    renderTikTokAutomationUi();
+    return;
+  }
   tiktokScriptList.innerHTML = '';
   if (!tiktokScripts.length) {
     tiktokScriptList.innerHTML = '<div class="small">No scripts yet.</div>';
@@ -22716,9 +24802,9 @@ const requestTikTokScriptsFromOpenAI = async ({
   });
 };
 
-const mergeGeneratedTikTokScripts = (scripts = [], { source = 'manual' } = {}) => {
+const mergeGeneratedTikTokScripts = (scripts = [], { source = 'manual', replace = false } = {}) => {
   if (!Array.isArray(scripts) || !scripts.length) return [];
-  const nextList = scripts.concat(tiktokScripts).slice(0, 50);
+  const nextList = replace ? scripts.slice(0, 50) : scripts.concat(tiktokScripts).slice(0, 50);
   persistTikTokScripts(nextList);
   appendTikTokIdeaHistoryEntries(scripts, { source, status: 'draft' });
   renderTikTokScripts();
@@ -24441,7 +26527,7 @@ const runTikTokAutomationManualPipeline = async ({
         detail: 'Restarting from storyboard and rebuilding scenes.'
       });
     }
-    await withTikTokAutomationQuietMode(() => generateTikTokStoryboard());
+      await withTikTokAutomationQuietMode(() => runShortFormStoryboardStage());
     if (!Array.isArray(tiktokStoryboard?.scenes) || !tiktokStoryboard.scenes.length || String(tiktokStoryboard?.source_script_id || '').trim() !== scriptId) {
       throw buildTikTokAutomationStageError(
         'storyboard',
@@ -24544,7 +26630,7 @@ const runTikTokAutomationManualPipeline = async ({
 
     if (shouldRunStage('audio')) {
       markStageRunning('audio', 'Generating voiceover');
-      await withTikTokAutomationQuietMode(() => generateTikTokTtsAudio());
+      await withTikTokAutomationQuietMode(() => runShortFormAudioStage());
       if (tiktokAutoAlignRunning) {
         await waitForTikTokAutomationCondition(() => !tiktokAutoAlignRunning, {
           timeoutMs: 120000,
@@ -24585,10 +26671,10 @@ const runTikTokAutomationManualPipeline = async ({
           ? !!getYoutubeKey()
           : !!(getPexelsKey() || getPixabayKey() || getTikTokLibraryKey());
         if (enableAutoSearch && canSearchLibrary) {
-          await searchAllTikTokClips();
+          await runShortFormAssetSearchStage();
         }
         if (enableAutoPick) {
-          await autoPickClips();
+          await runShortFormAssetAutoPickStage();
         }
         Object.keys(tiktokClipLoading || {}).forEach((sceneId) => {
           tiktokClipLoading[sceneId] = false;
@@ -24610,7 +26696,7 @@ const runTikTokAutomationManualPipeline = async ({
 
     if (shouldRunStage('final')) {
       markStageRunning('final', 'Exporting video');
-      await withTikTokAutomationQuietMode(() => exportTikTokTimeline());
+      await withTikTokAutomationQuietMode(() => runShortFormTimelineExportStage());
       exportedVideoPath = String(tiktokBaseStitchedPath || '').trim();
       if (!exportedVideoPath) {
         throw buildTikTokAutomationStageError(
@@ -24638,7 +26724,7 @@ const runTikTokAutomationManualPipeline = async ({
           });
         } else {
           markStageRunning('avatar', 'Generating avatar clips');
-          await withTikTokAutomationQuietMode(() => startAvatarVideoGenerationWorkflow());
+          await withTikTokAutomationQuietMode(() => runShortFormAvatarStage());
           await waitForAvatarStageToSettle();
         }
         const avatarStage = syncTikTokAutomationAvatarStage({ scriptId, runId });
@@ -24666,7 +26752,7 @@ const runTikTokAutomationManualPipeline = async ({
         });
       } else {
         markStageRunning('final_render', 'Rendering final output');
-        await withTikTokAutomationQuietMode(() => renderTikTokFinalOutput());
+        await withTikTokAutomationQuietMode(() => runShortFormFinalRenderStage());
         await waitForFinalRenderStageToSettle();
         const finalRenderStage = syncTikTokAutomationFinalRenderStage({ scriptId, runId });
         const finalRenderOutput =
@@ -25066,9 +27152,11 @@ const generateTikTokScripts = async () => {
   const style = (tiktokStyleInput?.value || '').trim();
   const requested = Number(tiktokCountInput?.value || 3);
   const count = Math.min(6, Math.max(1, Number.isFinite(requested) ? requested : 3));
+  tiktokStep1InlinePreviewActivated = true;
   tiktokGenerating = true;
+  renderTikTokStep1Loading({ progress: 4, detail: 'Validating inputs and preparing prompt.' });
+  renderTikTokStep1InlineScripts();
   tiktokScriptsAbortController = new AbortController();
-  if (tiktokSpinner) tiktokSpinner.classList.add('active');
   setTikTokStatus('Generating scripts...');
   tiktokLogs = [];
   if (tiktokLogEl) tiktokLogEl.textContent = '';
@@ -25086,27 +27174,38 @@ const generateTikTokScripts = async () => {
       signal: tiktokScriptsAbortController.signal,
       onProgress: (message, progress) => {
         if (Number.isFinite(progress)) setTikTokProgress(progress);
+        if (Number.isFinite(progress) || message) {
+          renderTikTokStep1Loading({
+            progress: Number.isFinite(progress) ? progress : tiktokStep1LoadingProgress,
+            detail: String(message || '').trim() || 'Working...'
+          });
+        }
         if (message) pushTikTokLog(message);
       }
     });
-    mergeGeneratedTikTokScripts(normalized, { source: 'manual' });
+    mergeGeneratedTikTokScripts(normalized, { source: 'manual', replace: true });
+    // Persist the regenerated script set into the active project save immediately.
+    saveCurrentState(false);
     setTikTokProgress(100);
+    renderTikTokStep1Loading({ progress: 100, detail: 'Scripts generated and rendered.' });
     pushTikTokLog('Rendered scripts and updated memory.');
     setTikTokStatus(`Generated ${normalized.length} script${normalized.length === 1 ? '' : 's'}.`);
   } catch (err) {
     if (err?.name === 'AbortError') {
       setTikTokProgress(100);
+      renderTikTokStep1Loading({ progress: 100, detail: 'Generation stopped by user.' });
       pushTikTokLog('Stopped by user.');
       setTikTokStatus('Script generation stopped.');
       return;
     }
     setTikTokProgress(100);
+    renderTikTokStep1Loading({ progress: 100, detail: String(err?.message || 'Script generation failed.') });
     pushTikTokLog(`Error: ${err.message || 'Script generation failed.'}`);
     setTikTokStatus(err.message || 'Script generation failed.', true);
   } finally {
     tiktokScriptsAbortController = null;
     tiktokGenerating = false;
-    if (tiktokSpinner) tiktokSpinner.classList.remove('active');
+    renderTikTokStep1InlineScripts();
   }
 };
 
@@ -25379,6 +27478,9 @@ const generateTikTokStoryboard = async () => {
   const softMaxScenes = Math.max(softMinScenes + 1, Math.round(scriptWordCount / 12));
 
   tiktokStoryboardGenerating = true;
+  tiktokStep2StoryboardOutputActivated = false;
+  renderTikTokStep2StoryboardUi();
+  renderTikTokStep2Loading({ progress: 6, detail: 'Validating script and planning request.' });
   tiktokStoryboardAbortController = new AbortController();
   if (tiktokStoryboardSpinner) tiktokStoryboardSpinner.classList.add('active');
   setTikTokStoryboardStatus('Generating storyboard...');
@@ -25408,6 +27510,7 @@ const generateTikTokStoryboard = async () => {
   };
 
   try {
+    renderTikTokStep2Loading({ progress: 24, detail: 'Sending storyboard request to OpenAI.' });
     const res = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
       headers: {
@@ -25418,6 +27521,7 @@ const generateTikTokStoryboard = async () => {
       body: JSON.stringify(body)
     });
     if (!res.ok) throw new Error(`OpenAI error ${res.status}`);
+    renderTikTokStep2Loading({ progress: 56, detail: 'Received response. Parsing scene data.' });
     const data = await res.json();
     const content = data.choices?.[0]?.message?.content || '{}';
     const parsed = JSON.parse(content);
@@ -25425,6 +27529,7 @@ const generateTikTokStoryboard = async () => {
     if (!scenes.length) throw new Error('No scenes returned.');
     const nonEmptyScenes = scenes.filter((scene) => String(scene.text || scene.visual_prompt || '').trim());
     let semanticScenes = nonEmptyScenes.length ? nonEmptyScenes : scenes;
+    renderTikTokStep2Loading({ progress: 74, detail: 'Refining semantic scenes and pacing.' });
     if (semanticScenes.length > softMaxScenes + 2) {
       const merged = [];
       for (const scene of semanticScenes) {
@@ -25532,12 +27637,15 @@ const generateTikTokStoryboard = async () => {
       notes: parsed.notes || '',
       scenes: normalizedScenes
     };
+    renderTikTokStep2Loading({ progress: 92, detail: 'Applying storyboard to workspace.' });
+    tiktokStep2StoryboardOutputActivated = true;
     tiktokClipLoading = {};
     tiktokQueryScanSceneId = '';
     tiktokQueryScanLoading = false;
     setTikTokClipStatus('');
 
     renderTikTokStoryboardOutput();
+    renderTikTokStep2Loading({ progress: 100, detail: `Storyboard ready with ${normalizedScenes.length} scene${normalizedScenes.length === 1 ? '' : 's'}.` });
     setTikTokStoryboardStatus(`Storyboard ready: ${normalizedScenes.length} scenes.`);
     syncTikTokAutomationStoryboardStage({ scriptId: script.id });
     syncTikTokAutomationAssetsStage({ scriptId: script.id });
@@ -25546,13 +27654,16 @@ const generateTikTokStoryboard = async () => {
     maybeAutoRunClipPipeline('storyboard');
   } catch (err) {
     if (err?.name === 'AbortError') {
+      renderTikTokStep2Loading({ progress: 100, detail: 'Storyboard generation stopped.' });
       setTikTokStoryboardStatus('Storyboard generation stopped.');
       return;
     }
+    renderTikTokStep2Loading({ progress: 100, detail: String(err?.message || 'Storyboard generation failed.') });
     setTikTokStoryboardStatus(err.message || 'Storyboard generation failed.', true);
   } finally {
     tiktokStoryboardAbortController = null;
     tiktokStoryboardGenerating = false;
+    renderTikTokStep2StoryboardUi();
     if (tiktokStoryboardSpinner) tiktokStoryboardSpinner.classList.remove('active');
   }
 };
@@ -25568,6 +27679,7 @@ const setTikTokTtsStatus = (text, isError = false, { notify = true } = {}) => {
   if (!tiktokTtsStatus) return;
   tiktokTtsStatus.textContent = text;
   tiktokTtsStatus.style.color = isError ? '#ff7a7a' : '#97a0b9';
+  renderTikTokStep3AudioUi();
   if (notify && tiktokAutomationQuietModeDepth <= 0) showToast(text, isError, 'TTS');
   scheduleTikTokStickyStepUpdate();
 };
@@ -25583,6 +27695,7 @@ const setTikTokAutoAlignStatus = (text, isError = false, { notify = true } = {})
   if (!tiktokAutoAlignStatus) return;
   tiktokAutoAlignStatus.textContent = text;
   tiktokAutoAlignStatus.style.color = isError ? '#ff7a7a' : '#97a0b9';
+  renderTikTokStep3AudioUi();
   if (notify && tiktokAutomationQuietModeDepth <= 0) showToast(text, isError, 'Auto-align');
 };
 
@@ -25631,6 +27744,7 @@ const setTikTokAlignProgress = (value) => {
   if (!tiktokAlignProgressBar) return;
   const safe = Math.max(0, Math.min(100, value));
   tiktokAlignProgressBar.style.width = `${safe}%`;
+  if (tiktokAutoAlignRunning) setTikTokStep3AlignLoading({ progress: safe });
 };
 
 const setTikTokAlignStep = (step) => {
@@ -26767,6 +28881,60 @@ const renderTikTokAvatarClipCards = ({
   container.appendChild(rail);
 };
 
+const renderTikTokAvatarAssetReadiness = (avatar = null) => {
+  if (!tiktokAvatarAssetReadiness) return;
+  if (!avatar) {
+    tiktokAvatarAssetReadiness.innerHTML = '<div class="small">Select an avatar to verify required assets.</div>';
+    return;
+  }
+  const firstNormalEntry = Array.isArray(avatar.images) ? avatar.images[0] : null;
+  const firstGreenEntry = Array.isArray(avatar.greenScreen) ? avatar.greenScreen[0] : null;
+  const normalSource = String(getAvatarEntryDisplayUrl(firstNormalEntry || avatar.profile || null) || '').trim();
+  const greenSource = String(getAvatarEntryDisplayUrl(firstGreenEntry) || '').trim();
+  const normalKie = String(avatar.compressed_normal_url || tiktokAvatarAssets?.normalUrl || '').trim();
+  const greenKie = String(avatar.compressed_green_url || tiktokAvatarAssets?.greenUrl || '').trim();
+  const normalKieReady = !!(normalKie && isHttpUrl(normalKie));
+  const greenKieReady = !!(greenKie && isHttpUrl(greenKie));
+  const rows = [
+    {
+      label: 'Normal source image',
+      ready: !!normalSource,
+      note: normalSource ? 'Ready' : 'Missing required image'
+    },
+    {
+      label: 'Green-screen source image',
+      ready: !!greenSource,
+      note: greenSource ? 'Ready' : 'Missing (normal image fallback will be used)'
+    },
+    {
+      label: 'Kie-ready normal image',
+      ready: normalKieReady,
+      note: normalKieReady ? 'Ready' : 'Pending compression/upload'
+    },
+    {
+      label: 'Kie-ready green image',
+      ready: greenSource ? greenKieReady : normalKieReady,
+      note: greenSource
+        ? greenKieReady
+          ? 'Ready'
+          : 'Pending compression/upload'
+        : normalKieReady
+        ? 'Using normal fallback'
+        : 'Waiting for normal image upload'
+    }
+  ];
+  tiktokAvatarAssetReadiness.innerHTML = rows
+    .map((row) => {
+      const color = row.ready ? '#7ef29d' : '#ffb36b';
+      const state = row.ready ? 'Ready' : 'Check';
+      return `<div class="small" style="display:flex; justify-content:space-between; gap:10px; padding:6px 8px; border:1px solid var(--border); border-radius:8px;">
+        <span>${escapeCaptionHtml(row.label)} · ${escapeCaptionHtml(row.note)}</span>
+        <span style="color:${color}; font-weight:600;">${state}</span>
+      </div>`;
+    })
+    .join('');
+};
+
 const renderTikTokAvatarPanel = () => {
   const now = Date.now();
   const elapsed = now - tiktokAvatarPanelRenderLastAt;
@@ -26848,6 +29016,7 @@ const renderTikTokAvatarPanel = () => {
       tiktokAvatarProfileMeta.textContent = parts.join(' • ');
     }
   }
+  renderTikTokAvatarAssetReadiness(avatar);
   if (tiktokAvatarCompressBtn) {
     tiktokAvatarCompressBtn.disabled = tiktokAvatarCompressRunning || tiktokAvatarGenerateRunning || !avatar;
     tiktokAvatarCompressBtn.textContent = tiktokAvatarCompressRunning ? 'Compressing...' : 'Start compression';
@@ -26903,6 +29072,7 @@ const renderTikTokAvatarPanel = () => {
     });
   }
   syncRetryButtonsState();
+  renderAvatarSelectPreview();
   refreshTikTokFinalKeyPreviewSource().catch(() => {});
   refreshTikTokRunDetailsLiveView();
 };
@@ -27048,6 +29218,52 @@ const normalizeAlignmentSegments = (raw) => {
     .filter((seg) => seg.end_ms > seg.start_ms);
 };
 
+const buildEstimatedAlignmentFallback = ({ script = null, durationMs = 0 } = {}) => {
+  const sourceText = String(script?.script || script?.hook || '').trim();
+  if (!sourceText) return null;
+  const totalMs = Math.max(1200, Number(durationMs) || estimateDurationMs(sourceText) || 1200);
+  const parts = sourceText
+    .split(/(?<=[.!?])\s+|\n+/)
+    .map((p) => String(p || '').trim())
+    .filter(Boolean);
+  const segmentsText = parts.length ? parts : [sourceText];
+  const tokenWeight = (text = '') => {
+    const tokens = String(text || '').trim().split(/\s+/).filter(Boolean);
+    return Math.max(1, tokens.length || 1);
+  };
+  const totalWeight = segmentsText.reduce((sum, line) => sum + tokenWeight(line), 0) || segmentsText.length;
+  let cursorMs = 0;
+  const segments = [];
+  const words = [];
+  segmentsText.forEach((line, idx) => {
+    const weight = tokenWeight(line);
+    const isLast = idx === segmentsText.length - 1;
+    const spanMs = isLast ? Math.max(180, totalMs - cursorMs) : Math.max(180, Math.round((weight / totalWeight) * totalMs));
+    const startMs = cursorMs;
+    const endMs = isLast ? totalMs : Math.min(totalMs, cursorMs + spanMs);
+    const safeEnd = Math.max(startMs + 120, endMs);
+    segments.push({ text: line, start_ms: startMs, end_ms: safeEnd });
+    const lineWords = line.split(/\s+/).map((w) => w.trim()).filter(Boolean);
+    const perWordMs = Math.max(45, Math.floor((safeEnd - startMs) / Math.max(1, lineWords.length)));
+    let wordCursor = startMs;
+    lineWords.forEach((word, wordIdx) => {
+      const wordStart = wordCursor;
+      const wordEnd = wordIdx === lineWords.length - 1 ? safeEnd : Math.min(safeEnd, wordStart + perWordMs);
+      words.push({ word, start_ms: wordStart, end_ms: Math.max(wordStart + 30, wordEnd), estimated: true });
+      wordCursor = Math.max(wordStart + 30, wordEnd);
+    });
+    cursorMs = safeEnd;
+  });
+  return {
+    language: 'en',
+    engine: 'fallback-estimated',
+    word_timestamps: false,
+    timing_quality: 'estimated',
+    segments,
+    words
+  };
+};
+
 const parseAlignmentInput = () => {
   if (!tiktokAlignmentInput) return null;
   const raw = tiktokAlignmentInput.value.trim();
@@ -27150,9 +29366,11 @@ const generateTikTokTtsAudio = async () => {
   tiktokAudioGenerating = true;
   tiktokTtsAbortController = new AbortController();
   if (tiktokTtsSpinner) tiktokTtsSpinner.classList.add('active');
+  setTikTokStep3Loading({ progress: 8, detail: 'Validating Step 3 input.' });
   setTikTokTtsStatus('Generating audio...');
 
   try {
+    setTikTokStep3Loading({ progress: 18, detail: 'Connecting to ElevenLabs API.' });
     const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}`, {
       method: 'POST',
       headers: {
@@ -27167,7 +29385,9 @@ const generateTikTokTtsAudio = async () => {
       })
     });
     if (!res.ok) throw new Error(`ElevenLabs error ${res.status}`);
+    setTikTokStep3Loading({ progress: 38, detail: 'ElevenLabs request accepted. Receiving audio stream.' });
     const blob = await res.blob();
+    setTikTokStep3Loading({ progress: 56, detail: 'Audio received. Preparing playback metadata.' });
     if (tiktokAudioUrl) URL.revokeObjectURL(tiktokAudioUrl);
     tiktokAudioUrl = URL.createObjectURL(blob);
     tiktokAudioBlob = blob;
@@ -27179,6 +29399,7 @@ const generateTikTokTtsAudio = async () => {
       });
     }
     const fileName = `tiktok-${script.id || Date.now()}.mp3`;
+    setTikTokStep3Loading({ progress: 70, detail: 'Saving audio file for alignment.' });
     tiktokAudioFilePath = await persistTikTokAudioBlob(blob, fileName);
     const durationMs = tiktokAudioPlayer?.duration
       ? Math.round(tiktokAudioPlayer.duration * 1000)
@@ -27198,16 +29419,27 @@ const generateTikTokTtsAudio = async () => {
     setTikTokTtsStatus('Audio ready.');
     syncTikTokAutomationAudioStage({ scriptId: script.id });
     scheduleSave();
-    runLocalTikTokAlignment();
+    setTikTokStep3Loading({ progress: 100, detail: 'Audio ready.' });
+    tiktokAudioGenerating = false;
+    tiktokTtsAbortController = null;
+    if (tiktokTtsSpinner) tiktokTtsSpinner.classList.remove('active');
+    setTikTokStep3Loading({ progress: 0, detail: '' });
+    await runLocalTikTokAlignment();
   } catch (err) {
     if (err?.name === 'AbortError') {
       setTikTokTtsStatus('TTS generation stopped.');
       return;
     }
-    setTikTokTtsStatus(err.message || 'TTS generation failed.', true);
+    const message = err.message || 'TTS generation failed.';
+    if (isTikTokCriticalGenerationErrorMessage(message)) {
+      setTikTokTtsStatus(`Critical error: ${message}. Generation stopped.`, true);
+    } else {
+      setTikTokTtsStatus(message, true);
+    }
   } finally {
     tiktokTtsAbortController = null;
     tiktokAudioGenerating = false;
+    if (!tiktokAutoAlignRunning) setTikTokStep3Loading({ progress: 0, detail: '' });
     if (tiktokTtsSpinner) tiktokTtsSpinner.classList.remove('active');
   }
 };
@@ -27224,6 +29456,8 @@ const clearTikTokAudio = () => {
   setTikTokTtsStatus('Audio cleared.');
   setTikTokAlignProgress(0);
   setTikTokAlignStep('');
+  setTikTokStep3Loading({ progress: 0, detail: '' });
+  setTikTokStep3AlignLoading({ progress: 0, detail: '' });
   tiktokAlignLogs = [];
   if (tiktokAlignLog) tiktokAlignLog.textContent = '';
   scheduleSave();
@@ -27242,6 +29476,7 @@ const runLocalTikTokAlignment = async () => {
   if (!tiktokAudioFilePath && tiktokAudioBlob) {
     setTikTokAlignStep('prepare');
     setTikTokAlignProgress(10);
+    setTikTokStep3AlignLoading({ progress: 10, detail: 'Preparing audio file for local alignment.' });
     pushTikTokAlignLog('Saving audio to disk for alignment.');
     tiktokAudioFilePath = await persistTikTokAudioBlob(tiktokAudioBlob, 'tiktok-audio.mp3');
   }
@@ -27252,9 +29487,10 @@ const runLocalTikTokAlignment = async () => {
 
   tiktokAutoAlignRunning = true;
   if (tiktokAutoAlignSpinner) tiktokAutoAlignSpinner.classList.add('active');
-  setTikTokAutoAlignStatus('Running local alignment...');
+  setTikTokAutoAlignStatus('', false, { notify: false });
   setTikTokAlignStep('run');
   setTikTokAlignProgress(35);
+  setTikTokStep3AlignLoading({ progress: 35, detail: 'Running local alignment engine (numpy + timing parser).' });
   pushTikTokAlignLog(`Aligning audio: ${tiktokAudioFilePath}`);
 
   try {
@@ -27269,19 +29505,49 @@ const runLocalTikTokAlignment = async () => {
     }
     setTikTokAlignStep('parse');
     setTikTokAlignProgress(65);
+    setTikTokStep3AlignLoading({ progress: 65, detail: 'Parsing alignment timestamps.' });
     pushTikTokAlignLog('Parsing alignment timestamps.');
     tiktokAlignment = result.alignment;
     setTikTokAlignStep('apply');
     setTikTokAlignProgress(85);
+    setTikTokStep3AlignLoading({ progress: 85, detail: 'Applying alignment to storyboard scenes.' });
     pushTikTokAlignLog('Applying timestamps to storyboard.');
     applyAlignmentToStoryboard(result.alignment);
     setTikTokAlignProgress(100);
-    setTikTokAutoAlignStatus('Alignment applied.');
+    setTikTokStep3AlignLoading({ progress: 100, detail: 'Audio alignment complete.' });
+    setTikTokAutoAlignStatus('', false, { notify: false });
   } catch (err) {
-    setTikTokAutoAlignStatus(err.message || 'Alignment failed.', true);
-    pushTikTokAlignLog(`Error: ${err.message || 'Alignment failed.'}`);
+    const message = err.message || 'Alignment failed.';
+    if (isTikTokCriticalGenerationErrorMessage(message)) {
+      pushTikTokAlignLog(`Critical dependency error: ${message}`);
+      const fallbackScript = getSelectedTikTokScript();
+      const fallbackAlignment = buildEstimatedAlignmentFallback({
+        script: fallbackScript,
+        durationMs: Number(tiktokAudio?.duration_ms) || 0
+      });
+      if (fallbackAlignment?.segments?.length) {
+        tiktokAlignment = fallbackAlignment;
+        applyAlignmentToStoryboard(fallbackAlignment);
+        setTikTokAlignProgress(100);
+        setTikTokAlignStep('apply');
+        setTikTokStep3AlignLoading({ progress: 100, detail: 'Local alignment unavailable. Used estimated timing fallback.' });
+        setTikTokAutoAlignStatus('', false, { notify: false });
+        pushTikTokAlignLog('Fallback alignment applied from script + audio duration.');
+      } else {
+        setTikTokAutoAlignStatus(`Critical error: ${message}. Step 3 stopped.`, true);
+        tiktokAlignment = null;
+        setTikTokAlignProgress(0);
+        setTikTokAlignStep('');
+        setTikTokStep3AlignLoading({ progress: 0, detail: 'Alignment stopped: local dependency missing (numpy).' });
+      }
+    } else {
+      setTikTokAutoAlignStatus(message, true);
+      pushTikTokAlignLog(`Error: ${message}`);
+      setTikTokStep3AlignLoading({ progress: 0, detail: message });
+    }
   } finally {
     tiktokAutoAlignRunning = false;
+    setTikTokStep3AlignLoading({ progress: 0, detail: '' });
     if (tiktokAutoAlignSpinner) tiktokAutoAlignSpinner.classList.remove('active');
   }
 };
@@ -27727,7 +29993,7 @@ const createTaskFromPlan = async (
     throw err;
   }
 
-  const imageList = payload.input.image_input || payload.input.image_urls || [];
+  const imageList = payload.input.image_input || payload.input.image_urls || payload.input.input_urls || [];
   log(`Batch submitting (${item.kind}) with ${imageList.length} image URL(s).`);
 
   setStatus('Submitting...');
@@ -28120,6 +30386,17 @@ const applyState = (state) => {
   aspectRatioSelect.value = state.aspect_ratio || 'auto';
   resolutionSelect.value = state.resolution || '1K';
   formatSelect.value = state.output_format || 'png';
+  if (wanEnableSequentialInput) wanEnableSequentialInput.checked = !!state.wan_enable_sequential;
+  if (wanImageCountInput) {
+    wanImageCountInput.value = String(
+      normalizeWanImageN(state.wan_image_n, !!wanEnableSequentialInput?.checked)
+    );
+  }
+  if (wanThinkingModeInput) wanThinkingModeInput.checked = !!state.wan_thinking_mode;
+  if (wanWatermarkInput) wanWatermarkInput.checked = !!state.wan_watermark;
+  if (wanNsfwCheckerInput) wanNsfwCheckerInput.checked = !!state.wan_nsfw_checker;
+  if (wanSeedInput) wanSeedInput.value = String(normalizeWanImageSeed(state.wan_seed));
+  if (wanBboxListInput) wanBboxListInput.value = String(state.wan_bbox_list || '').trim();
   if (imageBatchSizeInput) imageBatchSizeInput.value = String(normalizeImageBatchSize(state.image_batch_size));
   promptInput.value = state.prompt || '';
   imageSources = [];
@@ -28166,6 +30443,13 @@ const applyState = (state) => {
   const obj = getActiveObject();
   setObjectEnvStatus(obj?.environmentImage ? 'Environment image ready' : '');
   renderClothesPicker();
+  updateWanImageModelUi();
+  const restoredResults = serializeResultEntries(state.results || []);
+  aggregateResults = restoredResults;
+  renderResults(aggregateResults);
+  if (state.current_task_id) {
+    setCurrentTask(String(state.current_task_id || '').trim());
+  }
   setCreateView(currentCreateView || 'chooser');
 };
 
@@ -28221,6 +30505,98 @@ const applyVideoState = (state = {}) => {
     }
   });
   renderVideoImages();
+  aggregateResults = serializeResultEntries(state.results || []);
+  renderResults(aggregateResults);
+  if (state.current_task_id) {
+    setCurrentTask(String(state.current_task_id || '').trim());
+  }
+};
+
+const applyKlingMotionState = (state = {}) => {
+  if (klingMotionModelInput) klingMotionModelInput.value = state.model || 'kling-3.0/motion-control';
+  if (klingMotionModeSelect) klingMotionModeSelect.value = normalizeKlingMotionMode(state.mode || '720p');
+  if (klingMotionCharacterOrientationSelect) {
+    klingMotionCharacterOrientationSelect.value = state.character_orientation || 'video';
+  }
+  if (klingMotionBackgroundSourceSelect) {
+    klingMotionBackgroundSourceSelect.value = state.background_source || 'input_video';
+  }
+  if (klingMotionCallbackUrlInput) klingMotionCallbackUrlInput.value = state.callback_url || '';
+  if (klingMotionPromptInput) klingMotionPromptInput.value = state.prompt || '';
+
+  const hydrate = (items = []) => {
+    const list = [];
+    (Array.isArray(items) ? items : []).forEach((img) => {
+      const persistedPreview = String(img.preview || '').trim();
+      const safePreview = persistedPreview.startsWith('blob:') ? '' : persistedPreview;
+      const hasPath = !!(img.localPath || img.path);
+      if (hasPath) {
+        const local = img.localPath || img.path;
+        list.push({
+          type: img.type || 'file',
+          value: img.value || '',
+          uploadedUrl: img.uploadedUrl || '',
+          label: img.label || '',
+          path: local,
+          localPath: local,
+          name: img.name || '',
+          mime: img.mime || '',
+          preview: safePreview || filePathToUrl(local) || `file://${local}`,
+          originalType: img.originalType || img.type || 'file',
+          cropped916: !!img.cropped916,
+          cropSourceUrl: img.cropSourceUrl || ''
+        });
+      } else if (img.uploadedUrl || img.value || safePreview) {
+        const raw = img.uploadedUrl || img.value || '';
+        list.push({
+          type: img.type || (isHttpUrl(raw) ? 'url' : 'file'),
+          uploadedUrl: img.uploadedUrl || '',
+          value: img.value || '',
+          label: img.label || raw || img.name || '',
+          path: '',
+          localPath: '',
+          name: img.name || '',
+          mime: img.mime || '',
+          preview: safePreview || '',
+          cropped916: !!img.cropped916,
+          cropSourceUrl: img.cropSourceUrl || ''
+        });
+      }
+    });
+    return list;
+  };
+
+  klingMotionImageSources = hydrate(state.input_images || []);
+  klingMotionVideoSources = hydrate(state.motion_videos || []);
+  renderKlingMotionImageSources();
+  renderKlingMotionVideoSources();
+  renderKlingResults(
+    serializeResultEntries(state.results || [])
+      .filter((entry) => entry.mediaType === 'video')
+      .map((entry) => entry.url)
+  );
+  klingCurrentTaskId = String(state.current_task_id || '').trim();
+  if (klingCurrentTaskEl) {
+    klingCurrentTaskEl.textContent = klingCurrentTaskId ? `Task: ${klingCurrentTaskId}` : '';
+  }
+};
+
+const applyPipelineState = (state = {}) => {
+  const imageState = state.image && typeof state.image === 'object' ? state.image : {};
+  const klingState = state.kling && typeof state.kling === 'object' ? state.kling : {};
+  const pipelineState = state.pipeline && typeof state.pipeline === 'object' ? state.pipeline : {};
+  applyState(imageState);
+  applyKlingMotionState(klingState);
+  pipelineSelectedImageUrl = String(pipelineState.selected_url || '').trim();
+  pipelineGeneratedImageUrls = (Array.isArray(pipelineState.generated_urls) ? pipelineState.generated_urls : [])
+    .map((url) => String(url || '').trim())
+    .filter((url) => isHttpUrl(url));
+  if (Array.isArray(pipelineState.results)) {
+    aggregateResults = serializeResultEntries(pipelineState.results);
+    renderResults(aggregateResults);
+  }
+  renderPipelineGeneratedImages();
+  setPipelineSelectionStatus();
 };
 
 const applyBatchState = (data = {}) => {
@@ -28259,6 +30635,7 @@ const applyBatchState = (data = {}) => {
   setObjectEnvStatus(obj?.environmentImage ? 'Environment image ready' : '');
   renderBatchPlan();
   renderBatchOutfits();
+  updateWanImageModelUi();
 };
 
 const applyTikTokState = (data = {}) => {
@@ -28282,12 +30659,18 @@ const applyTikTokState = (data = {}) => {
   if (tiktokAudienceInput) tiktokAudienceInput.value = data.audience || '';
   if (tiktokStyleInput) tiktokStyleInput.value = data.style || '';
   if (tiktokCountInput) tiktokCountInput.value = data.variations || 3;
+  updateTikTokVariationStepperState();
+  const variationLimit = Math.min(6, Math.max(1, Number(tiktokCountInput?.value || data.variations || 3) || 3));
   tiktokScripts = Array.isArray(data.scripts) ? data.scripts.map((s) => ({ ...s })) : [];
   try {
     localStorage.setItem(TIKTOK_SCRIPT_MEMORY_KEY, JSON.stringify(tiktokScripts));
   } catch (_err) {}
   const automationState = incomingAutomationState;
   tiktokMode = automationState.mode === 'automatic' ? 'automatic' : 'manual';
+  if (tiktokMode === 'manual' && tiktokScripts.length > variationLimit) {
+    tiktokScripts = tiktokScripts.slice(0, variationLimit);
+  }
+  tiktokStep1InlinePreviewActivated = tiktokScripts.length > 0;
   tiktokAutomationConfig = normalizeTikTokAutomationConfig(automationState.config || {});
   tiktokAutomationState = normalizeTikTokAutomationState(automationState.state || {});
   tiktokAutomationIdeaHistory = Array.isArray(automationState.ideaHistory)
@@ -28316,8 +30699,13 @@ const applyTikTokState = (data = {}) => {
     ? automationState.memoryExplorerView
     : 'history';
   tiktokStoryboard = data.storyboard || null;
+  tiktokStep2StoryboardOutputActivated = Array.isArray(tiktokStoryboard?.scenes) && tiktokStoryboard.scenes.length > 0;
   tiktokAudio = data.audio || null;
   tiktokAlignment = data.alignment || null;
+  tiktokStep3AudioOutputActivated = !!(
+    tiktokAudio ||
+    (tiktokAlignment && Array.isArray(tiktokAlignment?.segments) && tiktokAlignment.segments.length)
+  );
   tiktokClipResults = data.clipResults || {};
   tiktokClipValidationCache = data.clipValidationCache || {};
   tiktokAutoPickLogs = data.autoPickLogs || {};
@@ -28713,6 +31101,9 @@ const applyTikTokState = (data = {}) => {
   renderAvatarOptions();
   renderAvatarSelectPreview();
   resetClothesSelection(useClothesToggle?.checked ?? false);
+  const resumeStepIndex = getTikTokWizardResumeStepIndexFromState();
+  tiktokWizardStepIndex = resumeStepIndex;
+  tiktokWizardMaxVisibleStepIndex = resumeStepIndex;
   renderTikTokScripts();
   renderTikTokAssetsPanel();
   renderTikTokTimeline();
@@ -28863,6 +31254,24 @@ const persistYoutubeKeyIfNeeded = (keyValue) => {
   });
 };
 
+const persistDriveOauthClientIdIfNeeded = (keyValue) => {
+  persistRememberedAccessKey({
+    rememberFlag: 'rememberDriveOauth',
+    storageKey: DRIVE_OAUTH_CLIENT_ID_KEY,
+    rememberChecked: !!rememberDriveOauthCheckbox?.checked,
+    keyValue
+  });
+};
+
+const persistDriveOauthClientSecretIfNeeded = (keyValue) => {
+  persistRememberedAccessKey({
+    rememberFlag: 'rememberDriveOauthSecret',
+    storageKey: DRIVE_OAUTH_CLIENT_SECRET_KEY,
+    rememberChecked: !!rememberDriveOauthSecretCheckbox?.checked,
+    keyValue
+  });
+};
+
 const persistElevenlabsKeyIfNeeded = (keyValue) => {
   persistRememberedAccessKey({
     rememberFlag: 'rememberElevenlabs',
@@ -28896,6 +31305,24 @@ const debugTrace = (scope = 'app', payload = {}) => {
       window.electronAPI.sendLog('trace', `[trace:${scope}] ${serialized}`);
     }
   } catch (_err) {}
+};
+
+const appendKlingAlwaysSentPrompt = (prompt = '') => {
+  const base = String(prompt || '').trim();
+  if (!base) return KLING_ALWAYS_SENT_PROMPT;
+  if (base.includes(KLING_ALWAYS_SENT_PROMPT)) return base;
+  return `${base}\n\n${KLING_ALWAYS_SENT_PROMPT}`;
+};
+
+const ensureKlingPromptNotice = (input = null) => {
+  if (!input || !input.parentElement) return;
+  const existing = input.parentElement.querySelector('.kling-always-sent-note');
+  if (existing) return;
+  const note = document.createElement('div');
+  note.className = 'small kling-always-sent-note';
+  note.style.marginTop = '6px';
+  note.textContent = `Always sent: ${KLING_ALWAYS_SENT_PROMPT}`;
+  input.parentElement.appendChild(note);
 };
 
 window.addEventListener('error', (event) => {
@@ -29048,6 +31475,19 @@ const setStatus = (text, isError = false) => {
   }
 };
 
+const setKlingStatus = (text, isError = false) => {
+  const message = String(text || '').trim();
+  const isIdleState = !message || /^idle\.?$/i.test(message);
+  if (klingStatusPill) {
+    klingStatusPill.textContent = isIdleState ? '' : message;
+    klingStatusPill.classList.toggle('error', !isIdleState && isError);
+    klingStatusPill.classList.toggle('hidden', isIdleState);
+  }
+  if (!isIdleState) {
+    showToast(message, isError, 'Kling');
+  }
+};
+
 const formatKieError = (code, message = '') => {
   const base = `Error ${code}: ${message || 'Unknown error'}`;
   if (Number(code) >= 500) {
@@ -29150,8 +31590,11 @@ const readLoraLabState = () => {
   const learningRate = sanitizeLoraLearningRate(loraLearningRateInput?.value);
   const resolutions = parseLoraResolutionList(loraResolutionsInput?.value);
   const cacheTextEmbeddings = !!loraCacheEmbeddingsToggle?.checked;
+  const runpodPodName = String(loraRunpodPodNameInput?.value || '').trim();
+  const runpodImageName = String(loraRunpodImageInput?.value || '').trim();
   const runpodPodId = String(loraRunpodPodSelect?.value || '').trim();
   const runpodToolkitUrl = sanitizeLoraToolkitUrl(loraRunpodToolkitUrlInput?.value || '');
+  const runpodSshKeyPath = String(loraRunpodSshKeyPathInput?.value || '').trim();
   return {
     characterName,
     characterSlug,
@@ -29166,8 +31609,11 @@ const readLoraLabState = () => {
     learningRate,
     resolutions,
     cacheTextEmbeddings,
+    runpodPodName,
+    runpodImageName,
     runpodPodId,
-    runpodToolkitUrl
+    runpodToolkitUrl,
+    runpodSshKeyPath
   };
 };
 
@@ -29193,9 +31639,20 @@ const applyLoraLabState = (state = {}) => {
   loraAlphaInput.value = String(parseLoraInteger(next.alpha, 32));
   loraResolutionsInput.value = Array.isArray(next.resolutions) && next.resolutions.length ? next.resolutions.join(',') : '512,768,1024';
   loraCacheEmbeddingsToggle.checked = next.cacheTextEmbeddings !== false;
+  if (loraRunpodPodNameInput) {
+    loraRunpodPodNameInput.value = String(next.runpodPodName || '').trim();
+  }
+  if (loraRunpodImageInput) {
+    loraRunpodImageInput.value =
+      String(next.runpodImageName || '').trim() || 'runpod/pytorch:2.1.0-py3.10-cuda11.8.0-devel-ubuntu22.04';
+  }
   if (loraRunpodToolkitUrlInput) {
     loraRunpodToolkitUrlInput.value = sanitizeLoraToolkitUrl(next.runpodToolkitUrl || '');
   }
+  if (loraRunpodSshKeyPathInput) {
+    loraRunpodSshKeyPathInput.value = String(next.runpodSshKeyPath || '').trim() || '~/.ssh/id_ed25519';
+  }
+  syncLoraWizardSetupFieldsFromMain();
 };
 
 const buildLoraLabConfigYaml = (state = readLoraLabState()) => {
@@ -29251,7 +31708,7 @@ git clone https://github.com/ostris/ai-toolkit.git
 cd ai-toolkit
 python3 -m venv venv
 source venv/bin/activate
-pip3 install --no-cache-dir torch==2.7.0 torchvision==0.22.0 torchaudio==2.7.0 --index-url https://download.pytorch.org/whl/cu126
+pip3 install --no-cache-dir torch==2.9.1 torchvision==0.24.1 torchaudio==2.9.1 --index-url https://download.pytorch.org/whl/cu128
 pip3 install -r requirements.txt
 
 # 3) Start AI Toolkit UI (open http://<pod-ip>:8675)
@@ -29299,6 +31756,79 @@ const getLoraWizardStep = (index = 0) => {
 
 const isLoraWizardOpen = () => !!(loraWizardModal && loraWizardModal.classList.contains('show'));
 
+const syncLoraWizardSetupFieldsFromMain = () => {
+  if (loraWizardRunpodApiKeyInput && loraRunpodApiKeyInput) {
+    loraWizardRunpodApiKeyInput.value = String(loraRunpodApiKeyInput.value || '').trim();
+  }
+  if (loraWizardRunpodRememberToggle && loraRunpodRememberToggle) {
+    loraWizardRunpodRememberToggle.checked = !!loraRunpodRememberToggle.checked;
+  }
+  if (loraWizardPodNameInput && loraRunpodPodNameInput) {
+    loraWizardPodNameInput.value = String(loraRunpodPodNameInput.value || '').trim();
+  }
+  if (loraWizardImageInput && loraRunpodImageInput) {
+    loraWizardImageInput.value = String(loraRunpodImageInput.value || '').trim();
+  }
+  if (loraWizardSshKeyPathInput && loraRunpodSshKeyPathInput) {
+    loraWizardSshKeyPathInput.value = String(loraRunpodSshKeyPathInput.value || '').trim();
+  }
+};
+
+const syncLoraMainFieldsFromWizard = () => {
+  if (loraWizardRunpodApiKeyInput && loraRunpodApiKeyInput) {
+    loraRunpodApiKeyInput.value = String(loraWizardRunpodApiKeyInput.value || '').trim();
+  }
+  if (loraWizardRunpodRememberToggle && loraRunpodRememberToggle) {
+    loraRunpodRememberToggle.checked = !!loraWizardRunpodRememberToggle.checked;
+  }
+  if (loraWizardPodNameInput && loraRunpodPodNameInput) {
+    loraRunpodPodNameInput.value = String(loraWizardPodNameInput.value || '').trim();
+  }
+  if (loraWizardImageInput && loraRunpodImageInput) {
+    loraRunpodImageInput.value = String(loraWizardImageInput.value || '').trim();
+  }
+  if (loraWizardSshKeyPathInput && loraRunpodSshKeyPathInput) {
+    loraRunpodSshKeyPathInput.value = String(loraWizardSshKeyPathInput.value || '').trim();
+  }
+};
+
+const renderLoraWizardStep2Summary = () => {
+  if (!loraWizardStep2Panel) return;
+  const podId = String(loraRunpodPodSelect?.value || '').trim();
+  const pod = podId ? loraRunpodPods.find((entry) => String(entry?.id || '').trim() === podId) || null : null;
+  if (loraWizardStep2StorageValue) {
+    loraWizardStep2StorageValue.textContent = 'Volume 80GB + Container disk 40GB (create preset)';
+  }
+  if (loraWizardStep2PortsValue) {
+    loraWizardStep2PortsValue.textContent = '8675/http + 22/tcp required';
+  }
+  if (!pod) {
+    if (loraWizardStep2PodText) {
+      loraWizardStep2PodText.textContent = loraRunpodPods.length
+        ? 'Select a pod in LoRA Lab operator, then refresh this step.'
+        : 'No pod selected yet. Load pods first.';
+    }
+    if (loraWizardStep2RuntimeValue) {
+      loraWizardStep2RuntimeValue.textContent = 'Load pods to evaluate status and exposed ports.';
+    }
+    return;
+  }
+  const status = String(pod?.desiredStatus || 'unknown').trim() || 'unknown';
+  const ports = Array.isArray(pod?.runtime?.ports) ? pod.runtime.ports : [];
+  const has8675 = ports.some((entry) => Number(entry?.privatePort || 0) === 8675 || Number(entry?.publicPort || 0) === 8675);
+  const isRunning = /running|run|active|ready/i.test(status);
+  if (loraWizardStep2PodText) {
+    loraWizardStep2PodText.textContent = `Selected pod: ${pod.name || pod.id} (${status})`;
+  }
+  if (loraWizardStep2RuntimeValue) {
+    const runtimeStatus = [
+      isRunning ? 'Pod is running' : 'Pod not running',
+      has8675 ? 'Port 8675 detected' : 'Port 8675 missing'
+    ];
+    loraWizardStep2RuntimeValue.textContent = runtimeStatus.join(' • ');
+  }
+};
+
 const renderLoraWizard = () => {
   const total = LORA_SETUP_WIZARD_STEPS.length;
   if (!total) return;
@@ -29307,6 +31837,9 @@ const renderLoraWizard = () => {
   const current = getLoraWizardStep(safeIndex);
   if (!current) return;
   const stepNumber = safeIndex + 1;
+  if (loraWizardModal) {
+    loraWizardModal.setAttribute('data-step', String(safeIndex));
+  }
   if (loraWizardStepLabel) loraWizardStepLabel.textContent = `Step ${stepNumber}`;
   if (loraWizardStepEyebrow) loraWizardStepEyebrow.textContent = `Step ${stepNumber}`;
   if (loraWizardTitle) loraWizardTitle.textContent = current.title;
@@ -29324,6 +31857,7 @@ const renderLoraWizard = () => {
       item.textContent = String(point || '').trim();
       if (item.textContent) loraWizardPoints.appendChild(item);
     });
+    loraWizardPoints.classList.toggle('hidden', safeIndex <= 1);
   }
   if (loraWizardBackBtn) loraWizardBackBtn.disabled = safeIndex <= 0;
   if (loraWizardNextBtn) loraWizardNextBtn.textContent = safeIndex >= total - 1 ? 'Done' : 'Next';
@@ -29332,7 +31866,18 @@ const renderLoraWizard = () => {
       safeIndex >= total - 1
         ? 'Final step: validate connection, then load AI Toolkit and start training.'
         : `Current focus: ${current.title}`;
+    loraWizardStatus.style.color = 'var(--muted)';
   }
+  if (loraWizardSetupPanel) {
+    const showSetupPanel = safeIndex === 0;
+    loraWizardSetupPanel.classList.toggle('hidden', !showSetupPanel);
+  }
+  if (loraWizardStep2Panel) {
+    const showStep2Panel = safeIndex === 1;
+    loraWizardStep2Panel.classList.toggle('hidden', !showStep2Panel);
+  }
+  syncLoraWizardSetupFieldsFromMain();
+  renderLoraWizardStep2Summary();
 };
 
 const closeLoraWizard = () => {
@@ -29379,19 +31924,407 @@ const copyLoraChecklistText = async () => {
   return copyTextToClipboardSafe(text);
 };
 
+const renderLoraWizardActionButtons = () => {
+  if (loraWizardCreatePodBtn) {
+    loraWizardCreatePodBtn.textContent = loraWizardPendingAction === 'create' ? 'Creating pod…' : 'Create 4090 pod';
+  }
+  if (loraWizardLoadPodsBtn) {
+    loraWizardLoadPodsBtn.textContent = loraWizardPendingAction === 'load' ? 'Loading pods…' : 'Load pods';
+  }
+  if (loraWizardStep2LoadPodsBtn) {
+    loraWizardStep2LoadPodsBtn.textContent = loraWizardPendingAction === 'load' ? 'Loading pods…' : 'Load pods';
+  }
+};
+
+const isRunpodFundingError = (message = '') =>
+  /balance\s+is\s+too\s+low|add\s+funds|insufficient\s+balance|insufficient\s+funds|low\s+balance/i.test(String(message || ''));
+
+const setLoraWizardFundingAlert = ({ visible = false, message = '' } = {}) => {
+  if (!loraWizardFundingAlert) return;
+  const show = !!visible;
+  loraWizardFundingAlert.classList.toggle('hidden', !show);
+  if (show && loraWizardFundingAlertText) {
+    loraWizardFundingAlertText.textContent =
+      String(message || '').trim() || 'Your RunPod balance is too low to rent a pod. Add funds, then retry creating the pod.';
+  }
+};
+
 const setLoraRunpodStatus = (text = 'Idle.', isError = false) => {
-  if (!loraRunpodStatus) return;
-  loraRunpodStatus.textContent = String(text || '').trim() || 'Idle.';
-  loraRunpodStatus.style.color = isError ? 'var(--error)' : 'var(--muted)';
+  const message = String(text || '').trim() || 'Idle.';
+  if (loraRunpodStatus) {
+    loraRunpodStatus.textContent = message;
+    loraRunpodStatus.style.color = isError ? 'var(--error)' : 'var(--muted)';
+  }
+  if (isLoraWizardOpen() && loraWizardStatus) {
+    loraWizardStatus.textContent = message;
+    loraWizardStatus.style.color = isError ? 'var(--error)' : 'var(--muted)';
+  }
 };
 
 const setLoraRunpodBusy = (busy = false) => {
   const isBusy = !!busy;
+  renderLoraWizardActionButtons();
+  if (loraWizardLoadPodsBtn) loraWizardLoadPodsBtn.disabled = isBusy;
+  if (loraWizardCreatePodBtn) loraWizardCreatePodBtn.disabled = isBusy;
+  if (loraWizardApiKeyHelpBtn) loraWizardApiKeyHelpBtn.disabled = isBusy;
+  if (loraWizardOpenBillingBtn) loraWizardOpenBillingBtn.disabled = isBusy;
+  if (loraWizardRetryCreateBtn) loraWizardRetryCreateBtn.disabled = isBusy;
+  if (loraWizardStep2LoadPodsBtn) loraWizardStep2LoadPodsBtn.disabled = isBusy;
+  if (loraWizardStep2RefreshPodBtn) loraWizardStep2RefreshPodBtn.disabled = isBusy;
+  if (loraWizardStep2StartPodBtn) loraWizardStep2StartPodBtn.disabled = isBusy;
+  if (loraWizardStep2ValidateBtn) loraWizardStep2ValidateBtn.disabled = isBusy;
+  if (loraRunpodCreatePodBtn) loraRunpodCreatePodBtn.disabled = isBusy;
+  if (loraRunpodStartPodBtn) loraRunpodStartPodBtn.disabled = isBusy;
+  if (loraRunpodStopPodBtn) loraRunpodStopPodBtn.disabled = isBusy;
   if (loraRunpodLoadPodsBtn) loraRunpodLoadPodsBtn.disabled = isBusy;
   if (loraRunpodRefreshPodBtn) loraRunpodRefreshPodBtn.disabled = isBusy;
   if (loraRunpodValidateBtn) loraRunpodValidateBtn.disabled = isBusy;
   if (loraRunpodConnectBtn) loraRunpodConnectBtn.disabled = isBusy;
   if (loraRunpodOpenExternalBtn) loraRunpodOpenExternalBtn.disabled = isBusy;
+  if (loraRunpodInstallToolkitBtn) loraRunpodInstallToolkitBtn.disabled = isBusy;
+  if (loraRunpodStartToolkitBtn) loraRunpodStartToolkitBtn.disabled = isBusy;
+  if (loraRunpodStartTrainingBtn) loraRunpodStartTrainingBtn.disabled = isBusy;
+};
+
+const appendLoraRunpodTaskLog = (line = '') => {
+  if (!loraRunpodTaskLogs) return;
+  const stickBottom = shouldStickToBottom(loraRunpodTaskLogs);
+  const text = String(line || '').trim();
+  if (!text) return;
+  const prefix = new Date().toLocaleTimeString([], { hour12: false });
+  const next = `${prefix} ${text}`;
+  const current = String(loraRunpodTaskLogs.value || '');
+  const merged = current ? `${current}\n${next}` : next;
+  const lines = merged.split('\n');
+  const capped = lines.length > 800 ? lines.slice(lines.length - 800).join('\n') : merged;
+  loraRunpodTaskLogs.value = capped;
+  if (stickBottom) loraRunpodTaskLogs.scrollTop = loraRunpodTaskLogs.scrollHeight;
+};
+
+const setLoraRunpodTaskMetaText = (text = '') => {
+  if (!loraRunpodTaskMeta) return;
+  loraRunpodTaskMeta.textContent = String(text || '').trim() || 'No active remote task.';
+};
+
+const ensureLoraRunpodCredentials = () => {
+  const apiKey = String(loraRunpodApiKeyInput?.value || '').trim();
+  if (!apiKey) {
+    setLoraRunpodStatus('Enter your RunPod API key first.', true);
+    return null;
+  }
+  const podId = String(loraRunpodPodSelect?.value || '').trim();
+  if (!podId) {
+    setLoraRunpodStatus('Select a pod first.', true);
+    return null;
+  }
+  return { apiKey, podId };
+};
+
+const buildLoraRemoteInstallCommand = () => `set -e
+cd /workspace
+if [ ! -d ai-toolkit ]; then
+  git clone https://github.com/ostris/ai-toolkit.git
+fi
+cd ai-toolkit
+python3 -m venv venv
+source venv/bin/activate
+pip3 install --no-cache-dir torch==2.9.1 torchvision==0.24.1 torchaudio==2.9.1 --index-url https://download.pytorch.org/whl/cu128
+pip3 install -r requirements.txt`;
+
+const buildLoraRemoteStartToolkitCommand = () => `set -e
+cd /workspace/ai-toolkit/ui
+npm install
+nohup npm run build_and_start > /workspace/ai-toolkit/ui/toolkit-ui.log 2>&1 &
+sleep 2
+echo "AI Toolkit UI started. Log: /workspace/ai-toolkit/ui/toolkit-ui.log"`;
+
+const buildLoraRemoteWriteConfigCommand = () => {
+  const state = readLoraLabState();
+  const yaml = buildLoraLabConfigYaml(state);
+  const baseName = String(state.configName || 'wan22_lora').trim();
+  const safeName = baseName.replace(/[^a-zA-Z0-9._-]/g, '_') || 'wan22_lora';
+  const heredoc = `cat > /workspace/ai-toolkit/config/${safeName}.yml <<'EOF_CONTENT_STUDIO_LORA'
+${yaml}
+EOF_CONTENT_STUDIO_LORA`;
+  return {
+    configName: safeName,
+    command: `set -e
+cd /workspace/ai-toolkit
+mkdir -p config
+${heredoc}
+echo "Saved config to /workspace/ai-toolkit/config/${safeName}.yml"`
+  };
+};
+
+const buildLoraRemoteStartTrainingCommand = () => {
+  const { configName, command: writeConfigCommand } = buildLoraRemoteWriteConfigCommand();
+  return {
+    configName,
+    command: `set -e
+${writeConfigCommand}
+cd /workspace/ai-toolkit
+source venv/bin/activate
+python run.py config/${configName}.yml`
+  };
+};
+
+const startLoraRunpodRemoteTask = async ({ label = 'remote-task', command = '' } = {}) => {
+  const creds = ensureLoraRunpodCredentials();
+  if (!creds) return false;
+  const sshKeyPath = String(loraRunpodSshKeyPathInput?.value || '').trim() || '~/.ssh/id_ed25519';
+  if (!window.electronAPI?.runpodStartRemoteTask) {
+    setLoraRunpodStatus('Remote task runner is not available in this build.', true);
+    return false;
+  }
+  setLoraRunpodBusy(true);
+  setLoraRunpodStatus(`Starting ${label}...`);
+  try {
+    const res = await window.electronAPI.runpodStartRemoteTask({
+      podId: creds.podId,
+      sshKeyPath,
+      label,
+      command
+    });
+    if (!res?.success || !res?.taskId) {
+      setLoraRunpodStatus(String(res?.error || `Could not start ${label}.`).trim() || `Could not start ${label}.`, true);
+      return false;
+    }
+    loraActiveRemoteTaskId = String(res.taskId || '').trim();
+    loraActiveRemoteTaskLabel = label;
+    setLoraRunpodTaskMetaText(`Active task: ${label} (${loraActiveRemoteTaskId})`);
+    appendLoraRunpodTaskLog(`Started ${label}.`);
+    return true;
+  } catch (err) {
+    setLoraRunpodStatus(String(err?.message || `Could not start ${label}.`).trim() || `Could not start ${label}.`, true);
+    return false;
+  } finally {
+    setLoraRunpodBusy(false);
+  }
+};
+
+const stopLoraRunpodRemoteTask = async () => {
+  const taskId = String(loraActiveRemoteTaskId || '').trim();
+  if (!taskId) {
+    setLoraRunpodStatus('No active remote task to stop.', true);
+    return false;
+  }
+  if (!window.electronAPI?.runpodStopRemoteTask) {
+    setLoraRunpodStatus('Remote task stop is not available in this build.', true);
+    return false;
+  }
+  setLoraRunpodBusy(true);
+  try {
+    const res = await window.electronAPI.runpodStopRemoteTask({ taskId });
+    if (!res?.success) {
+      setLoraRunpodStatus(String(res?.error || 'Could not stop remote task.').trim() || 'Could not stop remote task.', true);
+      return false;
+    }
+    appendLoraRunpodTaskLog('Stop requested.');
+    setLoraRunpodStatus('Stop requested for active remote task.');
+    return true;
+  } catch (err) {
+    setLoraRunpodStatus(String(err?.message || 'Could not stop remote task.').trim() || 'Could not stop remote task.', true);
+    return false;
+  } finally {
+    setLoraRunpodBusy(false);
+  }
+};
+
+const handleLoraCreatePodError = (errorText = '') => {
+  const message = String(errorText || 'Could not create pod.').trim() || 'Could not create pod.';
+  if (isRunpodFundingError(message)) {
+    const fundingText =
+      'Your RunPod balance is too low to rent a pod. Add funds in billing, then click Retry create pod.';
+    setLoraWizardFundingAlert({ visible: true, message: fundingText });
+    setLoraRunpodStatus(fundingText, true);
+    showToast('Insufficient RunPod balance. Add funds, then retry.', true, 'LoRA Lab');
+    return;
+  }
+  setLoraWizardFundingAlert({ visible: false });
+  setLoraRunpodStatus(message, true);
+  showToast(message, true, 'LoRA Lab');
+};
+
+const createRunpodPodFromLora = async () => {
+  const apiKey = String(loraRunpodApiKeyInput?.value || '').trim();
+  if (!apiKey) {
+    setLoraWizardFundingAlert({ visible: false });
+    setLoraRunpodStatus('Enter your RunPod API key first.', true);
+    showToast('RunPod API key is required before creating a pod.', true, 'LoRA Lab');
+    return;
+  }
+  if (!window.electronAPI?.runpodCreatePod) {
+    setLoraWizardFundingAlert({ visible: false });
+    setLoraRunpodStatus('Pod creation is not available in this build.', true);
+    showToast('Pod creation is not available in this build.', true, 'LoRA Lab');
+    return;
+  }
+  const state = readLoraLabState();
+  const podName = String(state.runpodPodName || '').trim() || `content-studio-lora-${Date.now()}`;
+  const imageName =
+    String(state.runpodImageName || '').trim() || 'runpod/pytorch:2.1.0-py3.10-cuda11.8.0-devel-ubuntu22.04';
+  setLoraWizardFundingAlert({ visible: false });
+  setLoraRunpodBusy(true);
+  setLoraRunpodStatus('Creating RunPod 4090 pod...');
+  try {
+    const res = await window.electronAPI.runpodCreatePod({
+      apiKey,
+      name: podName,
+      imageName,
+      gpuTypeId: 'NVIDIA GeForce RTX 4090',
+      cloudType: 'COMMUNITY',
+      ports: '8675/http,22/tcp',
+      volumeInGb: 80,
+      containerDiskInGb: 40,
+      minVcpuCount: 2,
+      minMemoryInGb: 15,
+      gpuCount: 1,
+      volumeMountPath: '/workspace'
+    });
+    if (!res?.success || !res?.pod) {
+      handleLoraCreatePodError(String(res?.error || 'Could not create pod.').trim() || 'Could not create pod.');
+      return;
+    }
+    loraRunpodPods = [res.pod, ...loraRunpodPods.filter((entry) => String(entry?.id || '').trim() !== res.pod.id)];
+    renderLoraRunpodPodOptions(res.pod.id);
+    applyLoraToolkitUrlFromPod({ force: true });
+    setLoraWizardFundingAlert({ visible: false });
+    persistLoraLabState();
+    renderLoraLab();
+    setLoraRunpodStatus(`Created pod "${res.pod.name || res.pod.id}". Next: click Start pod, then Validate connection.`);
+    showToast(`Created pod "${res.pod.name || res.pod.id}".`, false, 'LoRA Lab');
+  } catch (err) {
+    handleLoraCreatePodError(String(err?.message || 'Could not create pod.').trim() || 'Could not create pod.');
+  } finally {
+    setLoraRunpodBusy(false);
+  }
+};
+
+const startSelectedRunpodPodForLora = async () => {
+  const creds = ensureLoraRunpodCredentials();
+  if (!creds) return;
+  if (!window.electronAPI?.runpodStartPod) {
+    setLoraRunpodStatus('Pod start is not available in this build.', true);
+    showToast('Pod start is not available in this build.', true, 'LoRA Lab');
+    return;
+  }
+  setLoraRunpodBusy(true);
+  setLoraRunpodStatus(`Sending start request for pod ${creds.podId}...`);
+  try {
+    const res = await window.electronAPI.runpodStartPod({ apiKey: creds.apiKey, podId: creds.podId, gpuCount: 1 });
+    if (!res?.success || !res?.pod) {
+      const errorText = String(res?.error || 'Could not start pod.').trim() || 'Could not start pod.';
+      setLoraRunpodStatus(errorText, true);
+      showToast(errorText, true, 'LoRA Lab');
+      return;
+    }
+    upsertLoraRunpodPod(res.pod, res.pod.id);
+    renderLoraLab();
+    setLoraRunpodStatus(`Pod "${res.pod.name || res.pod.id}" start accepted. Waiting for running state...`);
+
+    const maxChecks = 24;
+    const intervalMs = 5000;
+    for (let i = 1; i <= maxChecks; i += 1) {
+      await waitMs(intervalMs);
+      const snapshot = await fetchLoraRunpodPodSnapshot({ apiKey: creds.apiKey, podId: creds.podId });
+      if (!snapshot) {
+        setLoraRunpodStatus(`Still waiting for pod startup... check ${i}/${maxChecks} (snapshot unavailable)`);
+        continue;
+      }
+      const status = String(snapshot.desiredStatus || 'unknown').trim() || 'unknown';
+      const running = /running|run|active|ready/i.test(status);
+      const ports = Array.isArray(snapshot?.runtime?.ports) ? snapshot.runtime.ports : [];
+      const has8675 = ports.some((port) => Number(port?.privatePort || 0) === 8675 || Number(port?.publicPort || 0) === 8675);
+      if (running) {
+        const readyText = has8675
+          ? `Pod "${snapshot.name || snapshot.id}" is running and port 8675 is detected.`
+          : `Pod "${snapshot.name || snapshot.id}" is running, but port 8675 is not detected yet.`;
+        setLoraRunpodStatus(readyText, !has8675);
+        showToast(
+          has8675 ? 'Pod is running. You can validate connection now.' : 'Pod is running. Check 8675/http exposure.',
+          !has8675,
+          'LoRA Lab'
+        );
+        return;
+      }
+      setLoraRunpodStatus(`Pod startup in progress: status "${status}" (check ${i}/${maxChecks})`);
+    }
+    setLoraRunpodStatus(
+      'Pod start request sent, but it is still not running after 2 minutes. Use Refresh pod or Open RunPod to inspect.',
+      true
+    );
+    showToast('Pod is still starting after 2 minutes. Check RunPod status/billing.', true, 'LoRA Lab');
+  } catch (err) {
+    const errorText = String(err?.message || 'Could not start pod.').trim() || 'Could not start pod.';
+    setLoraRunpodStatus(errorText, true);
+    showToast(errorText, true, 'LoRA Lab');
+  } finally {
+    setLoraRunpodBusy(false);
+  }
+};
+
+const stopSelectedRunpodPodForLora = async () => {
+  const creds = ensureLoraRunpodCredentials();
+  if (!creds) return;
+  if (!window.electronAPI?.runpodStopPod) {
+    setLoraRunpodStatus('Pod stop is not available in this build.', true);
+    return;
+  }
+  setLoraRunpodBusy(true);
+  setLoraRunpodStatus(`Stopping pod ${creds.podId}...`);
+  try {
+    const res = await window.electronAPI.runpodStopPod({ apiKey: creds.apiKey, podId: creds.podId });
+    if (!res?.success || !res?.pod) {
+      setLoraRunpodStatus(String(res?.error || 'Could not stop pod.').trim() || 'Could not stop pod.', true);
+      return;
+    }
+    const idx = loraRunpodPods.findIndex((entry) => String(entry?.id || '').trim() === creds.podId);
+    if (idx >= 0) loraRunpodPods[idx] = res.pod;
+    else loraRunpodPods.unshift(res.pod);
+    renderLoraRunpodPodOptions(res.pod.id);
+    renderLoraLab();
+    setLoraRunpodStatus(`Pod "${res.pod.name || res.pod.id}" stopped.`);
+  } catch (err) {
+    setLoraRunpodStatus(String(err?.message || 'Could not stop pod.').trim() || 'Could not stop pod.', true);
+  } finally {
+    setLoraRunpodBusy(false);
+  }
+};
+
+const handleRunpodRemoteTaskEvent = (payload = {}) => {
+  const taskId = String(payload?.taskId || '').trim();
+  const label = String(payload?.label || '').trim() || 'remote-task';
+  const type = String(payload?.type || '').trim().toLowerCase();
+  if (type === 'stdout' || type === 'stderr') {
+    const line = String(payload?.line || '').trim();
+    if (line) appendLoraRunpodTaskLog(`[${label}] ${line}`);
+    return;
+  }
+  if (type !== 'status') return;
+  const status = String(payload?.status || '').trim().toLowerCase();
+  const detail = String(payload?.detail || '').trim();
+  const isError = status === 'failed';
+  if (detail) appendLoraRunpodTaskLog(`[${label}] ${detail}`);
+  if (taskId && !loraActiveRemoteTaskId) {
+    loraActiveRemoteTaskId = taskId;
+    loraActiveRemoteTaskLabel = label;
+  }
+  if (status === 'started' || status === 'stopping') {
+    setLoraRunpodTaskMetaText(`Active task: ${label} (${taskId || 'pending'})`);
+    setLoraRunpodStatus(detail || `Task ${status}.`, false);
+    return;
+  }
+  if (status === 'success' || status === 'failed') {
+    if (!loraActiveRemoteTaskId || loraActiveRemoteTaskId === taskId) {
+      loraActiveRemoteTaskId = '';
+      loraActiveRemoteTaskLabel = '';
+      setLoraRunpodTaskMetaText('No active remote task.');
+    }
+    setLoraRunpodStatus(detail || `Task ${status}.`, isError);
+    if (status === 'success' && /start-toolkit-ui/i.test(label)) {
+      loadLoraToolkitFrame();
+    }
+  }
 };
 
 const setLoraToolkitFrameUrl = (url = '') => {
@@ -29409,16 +32342,32 @@ const setLoraToolkitFrameUrl = (url = '') => {
 };
 
 const deriveLoraToolkitUrlsFromPod = (pod = {}) => {
+  const podId = String(pod?.id || '').trim();
   const runtime = pod?.runtime && typeof pod.runtime === 'object' ? pod.runtime : {};
   const ports = Array.isArray(runtime.ports) ? runtime.ports : [];
+  const isLikelyPrivateHost = (host = '') => {
+    const value = String(host || '').trim().toLowerCase();
+    if (!value) return false;
+    if (value === 'localhost' || value.endsWith('.local')) return true;
+    const privateIpv4 =
+      /^10\./.test(value) ||
+      /^192\.168\./.test(value) ||
+      /^172\.(1[6-9]|2\d|3[01])\./.test(value) ||
+      /^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./.test(value);
+    return privateIpv4;
+  };
   const sorted = [...ports].sort((a, b) => {
     const score = (port = {}) => {
       let total = 0;
+      const ipRaw = String(port.ip || '').trim();
       const privatePort = Number(port.privatePort || 0);
       const publicPort = Number(port.publicPort || 0);
+      const isIpPublic = !!port.isIpPublic;
       const type = String(port.type || '').toLowerCase();
       if (privatePort === 8675) total += 100;
       if (publicPort === 8675) total += 80;
+      if (isIpPublic) total += 30;
+      if (isLikelyPrivateHost(ipRaw)) total -= 20;
       if (type.includes('http')) total += 30;
       if (type.includes('tcp')) total += 10;
       return total;
@@ -29430,6 +32379,21 @@ const deriveLoraToolkitUrlsFromPod = (pod = {}) => {
     const clean = sanitizeLoraToolkitUrl(value);
     if (clean) candidates.add(clean);
   };
+  const proxyPorts = new Set([8675]);
+  sorted.forEach((entry) => {
+    const publicPort = Number(entry?.publicPort || 0);
+    const privatePort = Number(entry?.privatePort || 0);
+    if (publicPort > 0) proxyPorts.add(publicPort);
+    if (privatePort > 0) proxyPorts.add(privatePort);
+  });
+  if (podId) {
+    [...proxyPorts]
+      .filter((port) => Number.isFinite(port) && port > 0)
+      .sort((a, b) => (a === 8675 ? -1 : b === 8675 ? 1 : a - b))
+      .forEach((port) => {
+        add(`https://${podId}-${port}.proxy.runpod.net`);
+      });
+  }
   sorted.forEach((entry) => {
     const ipRaw = String(entry?.ip || '').trim();
     const publicPort = Number(entry?.publicPort || 0);
@@ -29459,6 +32423,48 @@ const deriveLoraToolkitUrlsFromPod = (pod = {}) => {
   return [...candidates];
 };
 
+const buildLoraToolkitProbeCandidates = ({ toolkitUrl = '', pod = null } = {}) => {
+  const ordered = [];
+  const seen = new Set();
+  const add = (value = '') => {
+    const clean = sanitizeLoraToolkitUrl(value);
+    if (!clean || seen.has(clean)) return;
+    seen.add(clean);
+    ordered.push(clean);
+  };
+  const primary = sanitizeLoraToolkitUrl(toolkitUrl);
+  if (primary) {
+    add(primary);
+    try {
+      const parsed = new URL(primary);
+      const alt = `${parsed.protocol === 'https:' ? 'http:' : 'https:'}//${parsed.host}${parsed.pathname || '/'}${
+        parsed.search || ''
+      }${parsed.hash || ''}`;
+      add(alt);
+    } catch (_err) {}
+  }
+  if (pod) {
+    const podCandidates = deriveLoraToolkitUrlsFromPod(pod);
+    podCandidates.forEach((candidate) => add(candidate));
+  }
+  return ordered;
+};
+
+const probeLoraToolkitCandidates = async ({ candidates = [], statusPrefix = 'Validation' } = {}) => {
+  const list = Array.isArray(candidates) ? candidates.filter((value) => !!sanitizeLoraToolkitUrl(value)) : [];
+  const failures = [];
+  for (let index = 0; index < list.length; index += 1) {
+    const candidate = list[index];
+    setLoraRunpodStatus(`${statusPrefix}: probing AI Toolkit endpoint (${index + 1}/${list.length})...`);
+    const probe = await window.electronAPI.runpodProbeUrl({ url: candidate });
+    if (probe?.success) {
+      return { success: true, candidate, probe, tried: index + 1, failures };
+    }
+    failures.push({ url: candidate, error: String(probe?.error || 'unknown error').trim() || 'unknown error' });
+  }
+  return { success: false, failures, tried: list.length };
+};
+
 const getSelectedLoraRunpodPod = () => {
   const podId = String(loraRunpodPodSelect?.value || '').trim();
   if (!podId) return null;
@@ -29470,6 +32476,7 @@ const renderLoraRunpodPodMeta = () => {
   const pod = getSelectedLoraRunpodPod();
   if (!pod) {
     loraRunpodPodMeta.textContent = loraRunpodPods.length ? 'Select a pod to view runtime details.' : 'No pod loaded.';
+    renderLoraWizardStep2Summary();
     return;
   }
   const runtime = pod.runtime && typeof pod.runtime === 'object' ? pod.runtime : {};
@@ -29487,6 +32494,7 @@ const renderLoraRunpodPodMeta = () => {
     : 'No exposed ports reported by API yet.';
   const status = String(pod.desiredStatus || 'unknown').trim() || 'unknown';
   loraRunpodPodMeta.textContent = `${pod.name || pod.id} (${status}) • ${portText}`;
+  renderLoraWizardStep2Summary();
 };
 
 const renderLoraRunpodPodOptions = (preferredPodId = '') => {
@@ -29520,38 +32528,116 @@ const applyLoraToolkitUrlFromPod = ({ force = false } = {}) => {
   }
 };
 
+const upsertLoraRunpodPod = (pod = null, preferredPodId = '') => {
+  if (!pod || typeof pod !== 'object') return;
+  const podId = String(pod.id || '').trim();
+  if (!podId) return;
+  const idx = loraRunpodPods.findIndex((entry) => String(entry?.id || '').trim() === podId);
+  if (idx >= 0) loraRunpodPods[idx] = pod;
+  else loraRunpodPods.unshift(pod);
+  renderLoraRunpodPodOptions(preferredPodId || podId);
+  applyLoraToolkitUrlFromPod({ force: false });
+};
+
+const fetchLoraRunpodPodSnapshot = async ({ apiKey = '', podId = '' } = {}) => {
+  const key = String(apiKey || '').trim();
+  const id = String(podId || '').trim();
+  if (!key || !id) return null;
+  if (!window.electronAPI?.runpodGetPod) return null;
+  const res = await window.electronAPI.runpodGetPod({ apiKey: key, podId: id });
+  if (!res?.success || !res?.pod) return null;
+  upsertLoraRunpodPod(res.pod, id);
+  return res.pod;
+};
+
+const waitMs = (ms = 0) =>
+  new Promise((resolve) => {
+    window.setTimeout(resolve, Math.max(0, Number(ms) || 0));
+  });
+
 const loadStoredRunpodKey = () => {
   if (!loraRunpodApiKeyInput || !loraRunpodRememberToggle) return;
-  const remember = localStorage.getItem(RUNPOD_API_REMEMBER_KEY) === '1';
+  if (loraRunpodSshKeyPathInput) {
+    loraRunpodSshKeyPathInput.value = localStorage.getItem(RUNPOD_SSH_KEY_PATH_KEY) || '~/.ssh/id_ed25519';
+  }
+  const rememberModern = localStorage.getItem('rememberRunpod');
+  const rememberLegacy = localStorage.getItem(RUNPOD_API_REMEMBER_KEY) === '1';
+  const remember = rememberModern === null ? rememberLegacy : rememberModern === 'true';
   loraRunpodRememberToggle.checked = remember;
-  if (!remember) {
+  if (rememberRunpodCheckbox) rememberRunpodCheckbox.checked = remember;
+  const key = localStorage.getItem(RUNPOD_API_KEY_LATEST_KEY) || localStorage.getItem(RUNPOD_API_KEY_KEY) || '';
+  if (!key) {
     loraRunpodApiKeyInput.value = '';
+    if (runpodKeyInput) runpodKeyInput.value = '';
+    currentRunpodApiKey = '';
+    syncLoraWizardSetupFieldsFromMain();
     return;
   }
-  loraRunpodApiKeyInput.value = localStorage.getItem(RUNPOD_API_KEY_KEY) || '';
+  loraRunpodApiKeyInput.value = key;
+  if (runpodKeyInput) runpodKeyInput.value = key;
+  currentRunpodApiKey = String(key || '').trim();
+  if (rememberRunpodCheckbox) rememberRunpodCheckbox.checked = true;
+  if (loraRunpodRememberToggle) loraRunpodRememberToggle.checked = true;
+  localStorage.setItem('rememberRunpod', 'true');
+  localStorage.setItem(RUNPOD_API_REMEMBER_KEY, '1');
+  localStorage.setItem(RUNPOD_API_KEY_KEY, key);
+  localStorage.setItem(RUNPOD_API_KEY_LATEST_KEY, key);
+  syncLoraWizardSetupFieldsFromMain();
 };
 
 const persistRunpodKey = () => {
   if (!loraRunpodApiKeyInput || !loraRunpodRememberToggle) return;
-  const remember = !!loraRunpodRememberToggle.checked;
+  const sshPath = String(loraRunpodSshKeyPathInput?.value || '').trim() || '~/.ssh/id_ed25519';
+  localStorage.setItem(RUNPOD_SSH_KEY_PATH_KEY, sshPath);
+  const remember = rememberRunpodCheckbox ? !!rememberRunpodCheckbox.checked : !!loraRunpodRememberToggle.checked;
+  if (loraRunpodRememberToggle) loraRunpodRememberToggle.checked = remember;
+  if (rememberRunpodCheckbox) rememberRunpodCheckbox.checked = remember;
   localStorage.setItem(RUNPOD_API_REMEMBER_KEY, remember ? '1' : '0');
+  localStorage.setItem('rememberRunpod', remember ? 'true' : 'false');
   if (!remember) {
     localStorage.removeItem(RUNPOD_API_KEY_KEY);
+    currentRunpodApiKey = '';
+    localStorage.removeItem(RUNPOD_API_KEY_LATEST_KEY);
     return;
   }
-  const key = String(loraRunpodApiKeyInput.value || '').trim();
-  if (key) localStorage.setItem(RUNPOD_API_KEY_KEY, key);
-  else localStorage.removeItem(RUNPOD_API_KEY_KEY);
+  const key = String(runpodKeyInput?.value || loraRunpodApiKeyInput.value || '').trim();
+  currentRunpodApiKey = key;
+  if (loraRunpodApiKeyInput) loraRunpodApiKeyInput.value = key;
+  if (runpodKeyInput) runpodKeyInput.value = key;
+  if (key) {
+    localStorage.setItem(RUNPOD_API_KEY_KEY, key);
+    localStorage.setItem(RUNPOD_API_KEY_LATEST_KEY, key);
+  } else {
+    localStorage.removeItem(RUNPOD_API_KEY_KEY);
+    localStorage.removeItem(RUNPOD_API_KEY_LATEST_KEY);
+  }
+  saveRepoCredentialsIfUnlocked();
+};
+
+const forcePersistRunpodKey = (keyValue = '') => {
+  const key = String(keyValue || '').trim();
+  if (!key) return;
+  currentRunpodApiKey = key;
+  if (runpodKeyInput) runpodKeyInput.value = key;
+  if (loraRunpodApiKeyInput) loraRunpodApiKeyInput.value = key;
+  if (rememberRunpodCheckbox) rememberRunpodCheckbox.checked = true;
+  if (loraRunpodRememberToggle) loraRunpodRememberToggle.checked = true;
+  localStorage.setItem(RUNPOD_API_REMEMBER_KEY, '1');
+  localStorage.setItem('rememberRunpod', 'true');
+  localStorage.setItem(RUNPOD_API_KEY_KEY, key);
+  localStorage.setItem(RUNPOD_API_KEY_LATEST_KEY, key);
 };
 
 const fetchRunpodPodsForLora = async () => {
   const key = String(loraRunpodApiKeyInput?.value || '').trim();
   if (!key) {
     setLoraRunpodStatus('Enter your RunPod API key first.', true);
+    showToast('RunPod API key is required before loading pods.', true, 'LoRA Lab');
     return;
   }
   if (!window.electronAPI?.runpodListPods) {
     setLoraRunpodStatus('RunPod integration is not available in this build.', true);
+    showToast('RunPod integration is not available in this build.', true, 'LoRA Lab');
     return;
   }
   setLoraRunpodBusy(true);
@@ -29559,19 +32645,30 @@ const fetchRunpodPodsForLora = async () => {
   try {
     const res = await window.electronAPI.runpodListPods({ apiKey: key });
     if (!res?.success) {
-      setLoraRunpodStatus(String(res?.error || 'Could not load pods.').trim() || 'Could not load pods.', true);
+      const errorText = String(res?.error || 'Could not load pods.').trim() || 'Could not load pods.';
+      setLoraRunpodStatus(errorText, true);
+      showToast(errorText, true, 'LoRA Lab');
       return;
     }
     loraRunpodPods = Array.isArray(res.pods) ? res.pods : [];
     const preferredPodId = String(readLoraLabState().runpodPodId || '').trim();
     renderLoraRunpodPodOptions(preferredPodId);
     applyLoraToolkitUrlFromPod({ force: !sanitizeLoraToolkitUrl(loraRunpodToolkitUrlInput?.value || '') });
+    if (loraRunpodPods.length) {
+      setLoraWizardFundingAlert({ visible: false });
+    }
     persistRunpodKey();
     persistLoraLabState();
     renderLoraLab();
-    setLoraRunpodStatus(loraRunpodPods.length ? `Loaded ${loraRunpodPods.length} pod(s).` : 'No pods found for this RunPod account.');
+    const message = loraRunpodPods.length
+      ? `Loaded ${loraRunpodPods.length} pod(s). Select one, then click Start pod.`
+      : 'No pods found for this RunPod account.';
+    setLoraRunpodStatus(message, !loraRunpodPods.length);
+    showToast(message, !loraRunpodPods.length, 'LoRA Lab');
   } catch (err) {
-    setLoraRunpodStatus(String(err?.message || 'Could not load pods.').trim() || 'Could not load pods.', true);
+    const errorText = String(err?.message || 'Could not load pods.').trim() || 'Could not load pods.';
+    setLoraRunpodStatus(errorText, true);
+    showToast(errorText, true, 'LoRA Lab');
   } finally {
     setLoraRunpodBusy(false);
   }
@@ -29582,34 +32679,35 @@ const refreshSelectedRunpodPodForLora = async () => {
   const podId = String(loraRunpodPodSelect?.value || '').trim();
   if (!key) {
     setLoraRunpodStatus('Enter your RunPod API key first.', true);
+    showToast('RunPod API key is required before refreshing pod.', true, 'LoRA Lab');
     return;
   }
   if (!podId) {
     setLoraRunpodStatus('Select a pod first.', true);
+    showToast('Select a pod first.', true, 'LoRA Lab');
     return;
   }
   if (!window.electronAPI?.runpodGetPod) {
     setLoraRunpodStatus('RunPod integration is not available in this build.', true);
+    showToast('RunPod integration is not available in this build.', true, 'LoRA Lab');
     return;
   }
   setLoraRunpodBusy(true);
   setLoraRunpodStatus(`Refreshing pod ${podId}...`);
   try {
-    const res = await window.electronAPI.runpodGetPod({ apiKey: key, podId });
-    if (!res?.success || !res?.pod) {
-      setLoraRunpodStatus(String(res?.error || 'Could not refresh pod.').trim() || 'Could not refresh pod.', true);
+    const pod = await fetchLoraRunpodPodSnapshot({ apiKey: key, podId });
+    if (!pod) {
+      setLoraRunpodStatus('Could not refresh pod.', true);
+      showToast('Could not refresh pod.', true, 'LoRA Lab');
       return;
     }
-    const idx = loraRunpodPods.findIndex((entry) => String(entry?.id || '').trim() === podId);
-    if (idx >= 0) loraRunpodPods[idx] = res.pod;
-    else loraRunpodPods.unshift(res.pod);
-    renderLoraRunpodPodOptions(podId);
-    applyLoraToolkitUrlFromPod({ force: false });
     persistLoraLabState();
     renderLoraLab();
-    setLoraRunpodStatus(`Pod "${res.pod.name || res.pod.id}" refreshed.`);
+    setLoraRunpodStatus(`Pod "${pod.name || pod.id}" refreshed.`);
   } catch (err) {
-    setLoraRunpodStatus(String(err?.message || 'Could not refresh pod.').trim() || 'Could not refresh pod.', true);
+    const errorText = String(err?.message || 'Could not refresh pod.').trim() || 'Could not refresh pod.';
+    setLoraRunpodStatus(errorText, true);
+    showToast(errorText, true, 'LoRA Lab');
   } finally {
     setLoraRunpodBusy(false);
   }
@@ -29619,20 +32717,25 @@ const validateLoraRunpodConnection = async () => {
   const key = String(loraRunpodApiKeyInput?.value || '').trim();
   if (!key) {
     setLoraRunpodStatus('Enter your RunPod API key first.', true);
+    showToast('RunPod API key is required before validation.', true, 'LoRA Lab');
     return;
   }
   if (!window.electronAPI?.runpodListPods || !window.electronAPI?.runpodProbeUrl) {
     setLoraRunpodStatus('RunPod validation is not available in this build.', true);
+    showToast('Validation is not available in this build.', true, 'LoRA Lab');
     return;
   }
   setLoraRunpodBusy(true);
-  setLoraRunpodStatus('Running RunPod + AI Toolkit validation...');
+  setLoraRunpodStatus('Validation: checking API key and pod list...');
   try {
     const checks = [];
     const issues = [];
     const listRes = await window.electronAPI.runpodListPods({ apiKey: key });
     if (!listRes?.success) {
-      setLoraRunpodStatus(String(listRes?.error || 'Could not load pods for validation.').trim() || 'Could not load pods for validation.', true);
+      const errorText =
+        String(listRes?.error || 'Could not load pods for validation.').trim() || 'Could not load pods for validation.';
+      setLoraRunpodStatus(errorText, true);
+      showToast(errorText, true, 'LoRA Lab');
       return;
     }
     loraRunpodPods = Array.isArray(listRes.pods) ? listRes.pods : [];
@@ -29642,6 +32745,7 @@ const validateLoraRunpodConnection = async () => {
     checks.push(`API key valid (${loraRunpodPods.length} pod${loraRunpodPods.length === 1 ? '' : 's'} found)`);
     if (!loraRunpodPods.length) {
       setLoraRunpodStatus('Validation failed: no pods found for this RunPod account.', true);
+      showToast('Validation failed: no pods found.', true, 'LoRA Lab');
       persistLoraLabState();
       renderLoraLab();
       return;
@@ -29656,8 +32760,10 @@ const validateLoraRunpodConnection = async () => {
     }
     if (!pod) {
       setLoraRunpodStatus('Validation failed: could not resolve a pod for checks.', true);
+      showToast('Validation failed: could not resolve selected pod.', true, 'LoRA Lab');
       return;
     }
+    setLoraRunpodStatus('Validation: checking pod runtime and ports...');
     if (window.electronAPI?.runpodGetPod) {
       const podRes = await window.electronAPI.runpodGetPod({ apiKey: key, podId: pod.id });
       if (podRes?.success && podRes?.pod) {
@@ -29698,38 +32804,63 @@ const validateLoraRunpodConnection = async () => {
       issues.push('Toolkit URL is missing. Enter it manually or expose an HTTP endpoint.');
       persistLoraLabState();
       renderLoraLab();
-      setLoraRunpodStatus(`Validation found issues: ${issues.join(' ')}`, true);
+      const issueText = `Validation found issues: ${issues.join(' ')}`;
+      setLoraRunpodStatus(issueText, true);
+      showToast('Validation failed: toolkit URL is missing.', true, 'LoRA Lab');
       return;
     }
 
-    const probeRes = await window.electronAPI.runpodProbeUrl({ url: toolkitUrl });
-    if (!probeRes?.success) {
-      issues.push(`Toolkit URL probe failed (${probeRes?.error || 'unknown error'}).`);
+    const probeCandidates = buildLoraToolkitProbeCandidates({ toolkitUrl, pod });
+    const probeResult = await probeLoraToolkitCandidates({ candidates: probeCandidates, statusPrefix: 'Validation' });
+    if (!probeResult.success) {
+      const failurePreview = probeResult.failures
+        .slice(0, 2)
+        .map((entry) => `${entry.url} (${entry.error})`)
+        .join(' • ');
+      const probeFailureText = `Toolkit URL probe failed after ${probeResult.tried} attempt${
+        probeResult.tried === 1 ? '' : 's'
+      }${failurePreview ? `: ${failurePreview}` : '.'}`;
+      if (has8675) {
+        checks.push('Toolkit endpoint is not responding yet (this can be normal before Step 3 starts toolkit UI).');
+        if (probeFailureText) checks.push(probeFailureText);
+      } else {
+        issues.push(probeFailureText);
+      }
     } else {
+      const probeRes = probeResult.probe;
+      const attemptedUrl = sanitizeLoraToolkitUrl(probeResult.candidate || toolkitUrl);
       const statusCode = Number(probeRes.status || 0);
       if (statusCode > 0) {
         checks.push(`Toolkit endpoint reachable (HTTP ${statusCode})`);
       } else {
         checks.push('Toolkit endpoint reachable');
       }
-      if (statusCode >= 400) {
+      if (statusCode >= 500) {
         issues.push(`Toolkit endpoint returned HTTP ${statusCode}.`);
+      } else if (statusCode >= 400) {
+        checks.push(`Toolkit endpoint returned HTTP ${statusCode} (reachable)`);
       }
       const finalUrl = sanitizeLoraToolkitUrl(probeRes.finalUrl || '');
-      if (finalUrl && finalUrl !== toolkitUrl && loraRunpodToolkitUrlInput) {
-        loraRunpodToolkitUrlInput.value = finalUrl;
+      const resolvedUrl = finalUrl || attemptedUrl;
+      if (resolvedUrl && loraRunpodToolkitUrlInput) {
+        loraRunpodToolkitUrlInput.value = resolvedUrl;
       }
     }
 
     persistLoraLabState();
     renderLoraLab();
     if (issues.length) {
-      setLoraRunpodStatus(`Validation found issues: ${issues.join(' ')}`, true);
+      const issueText = `Validation found issues: ${issues.join(' ')}`;
+      setLoraRunpodStatus(issueText, true);
+      showToast('Validation found issues. See status for details.', true, 'LoRA Lab');
       return;
     }
     setLoraRunpodStatus(`Validation passed: ${checks.join(' • ')}`);
+    showToast('Validation passed. Continue to Step 3.', false, 'LoRA Lab');
   } catch (err) {
-    setLoraRunpodStatus(String(err?.message || 'Validation failed.').trim() || 'Validation failed.', true);
+    const errorText = String(err?.message || 'Validation failed.').trim() || 'Validation failed.';
+    setLoraRunpodStatus(errorText, true);
+    showToast(errorText, true, 'LoRA Lab');
   } finally {
     setLoraRunpodBusy(false);
   }
@@ -29737,25 +32868,35 @@ const validateLoraRunpodConnection = async () => {
 
 const loadLoraToolkitFrame = async () => {
   const rawUrl = String(loraRunpodToolkitUrlInput?.value || '').trim();
-  const url = sanitizeLoraToolkitUrl(rawUrl);
-  if (!url) {
+  const initialUrl = sanitizeLoraToolkitUrl(rawUrl);
+  const selectedPod = getSelectedLoraRunpodPod();
+  const probeCandidates = buildLoraToolkitProbeCandidates({ toolkitUrl: initialUrl, pod: selectedPod });
+  if (!probeCandidates.length) {
     setLoraRunpodStatus('Enter a valid AI Toolkit URL first.', true);
     return;
   }
   setLoraRunpodBusy(true);
   setLoraRunpodStatus('Checking AI Toolkit endpoint...');
   try {
-    let finalUrl = url;
+    let finalUrl = probeCandidates[0];
     if (window.electronAPI?.runpodProbeUrl) {
-      const probe = await window.electronAPI.runpodProbeUrl({ url });
-      if (!probe?.success) {
-        setLoraRunpodStatus(`Probe failed: ${probe?.error || 'Endpoint unreachable'}. Loading anyway...`, true);
+      const probeResult = await probeLoraToolkitCandidates({
+        candidates: probeCandidates,
+        statusPrefix: 'Connection check'
+      });
+      if (!probeResult.success) {
+        const firstError = probeResult.failures[0]?.error || 'Endpoint unreachable';
+        setLoraRunpodStatus(`Probe failed on ${probeResult.tried} attempt(s): ${firstError}. Loading anyway...`, true);
       } else {
+        const probe = probeResult.probe;
+        if (sanitizeLoraToolkitUrl(probeResult.candidate || '')) {
+          finalUrl = sanitizeLoraToolkitUrl(probeResult.candidate || '');
+        }
         if (sanitizeLoraToolkitUrl(probe.finalUrl || '')) {
           finalUrl = sanitizeLoraToolkitUrl(probe.finalUrl || '');
-          if (loraRunpodToolkitUrlInput) loraRunpodToolkitUrlInput.value = finalUrl;
         }
         const statusCode = Number(probe.status || 0);
+        if (loraRunpodToolkitUrlInput) loraRunpodToolkitUrlInput.value = finalUrl;
         setLoraRunpodStatus(statusCode ? `Endpoint responded (HTTP ${statusCode}). Loading UI...` : 'Endpoint reachable. Loading UI...');
       }
     }
@@ -29801,9 +32942,149 @@ const openRunpodPodConsole = async () => {
   setLoraRunpodStatus('Opened RunPod console in your browser.');
 };
 
+const getProjectTypeLabel = (type = getActiveSaveType()) => {
+  if (type === 'comfy') return 'ComfyUI';
+  if (type === 'tiktok') return 'Short-Form';
+  if (type === 'video') return 'Video';
+  if (type === 'klingmotion') return 'Kling Motion';
+  if (type === 'klingonly') return 'Kling Only';
+  if (type === 'pipeline') return 'Pipeline';
+  if (type === 'batch') return 'Batch';
+  return 'Image';
+};
+
+const getProjectGuideData = () => {
+  const type = getActiveSaveType();
+  if (type === 'comfy') {
+    return {
+      title: 'ComfyUI A2V guide',
+      text: 'Save and restore your workflow selection, inputs, segments, and outputs.',
+      steps: [
+        'Step 1: Select audio and segment clips.',
+        'Step 2: Select image + prompt, then generate outputs.',
+        'Reopen project later to continue from saved segments.'
+      ]
+    };
+  }
+  if (type === 'tiktok') {
+    if (tiktokMode === 'automatic') {
+      return {
+        title: 'Short-Form automation guide',
+        text: 'Automation reuses the same core production pipeline, then runs it on a schedule.',
+        steps: [
+          'Set workspace, profile, and target videos per day.',
+          'Select avatar + clip defaults and confirm key credentials.',
+          'Run a test simulation first, then start the live run.',
+          'Track run history, posting status, and memory feedback.'
+        ]
+      };
+    }
+    return {
+      title: 'Short-Form guide',
+      text: 'Build one short-form video from idea to publish using the wizard steps.',
+      steps: [
+        'Step 1: Draft idea and generate script options.',
+        'Step 2: Build storyboard scenes from the selected script.',
+        'Step 3: Generate voice + timing alignment.',
+        'Step 4: Source clips and validate scene picks.',
+        'Step 5: Assemble timeline and export the video.',
+        'Step 6: Build caption pack and prep publishing.',
+        'Step 7: Verify avatar assets and readiness.'
+      ]
+    };
+  }
+  if (type === 'video') {
+    return {
+      title: 'Video guide',
+      text: 'Start from a frame, tune generation settings, then run and review output.',
+      steps: [
+        'Set model, duration, and quality.',
+        'Pick source image/object and motion prompt.',
+        'Generate and compare outputs before saving.'
+      ]
+    };
+  }
+  if (type === 'klingmotion' || type === 'klingonly') {
+    return {
+      title: type === 'klingonly' ? 'Kling only guide' : 'Kling motion guide',
+      text: 'Use one subject image plus one motion reference video to create controlled animation.',
+      steps: [
+        'Add one reference image and one motion video.',
+        'Set mode, character orientation, and background source.',
+        'Submit the task and review the output video.'
+      ]
+    };
+  }
+  if (type === 'pipeline') {
+    return {
+      title: 'Image to Kling pipeline guide',
+      text: 'Generate a still image first, select the best one, then feed it into Kling motion control.',
+      steps: [
+        'Step 1: Enter prompt and generate images.',
+        'Step 2: Select one generated image.',
+        'Step 3: Add one motion reference video and run Kling.'
+      ]
+    };
+  }
+  if (type === 'batch') {
+    return {
+      title: 'Batch guide',
+      text: 'Draft a repeatable image set and generate all outputs in one run.',
+      steps: [
+        'Choose batch type and core prompt.',
+        'Set counts, avatar/object inputs, and outfit options.',
+        'Draft the plan, then run generation.'
+      ]
+    };
+  }
+  return {
+    title: 'Image guide',
+    text: 'Use prompt + references to generate still images quickly.',
+    steps: [
+      'Set model, ratio, and output format.',
+      'Add prompt, avatar/object refs, and image sources.',
+      'Generate, review, and save best results.'
+    ]
+  };
+};
+
+const renderProjectGuideContent = () => {
+  const guide = getProjectGuideData();
+  if (projectGuideTitle) projectGuideTitle.textContent = guide.title;
+  if (projectGuideText) projectGuideText.textContent = guide.text;
+  if (projectGuideList) {
+    projectGuideList.innerHTML = '';
+    guide.steps.forEach((stepText) => {
+      const item = document.createElement('li');
+      item.textContent = stepText;
+      projectGuideList.appendChild(item);
+    });
+  }
+};
+
+const updateWorkspaceProjectTag = () => {
+  const label = getProjectTypeLabel();
+  if (projectTypeTag) projectTypeTag.textContent = `${label} project`;
+  if (projectGuideBtn) projectGuideBtn.setAttribute('aria-label', `Open ${label} guide`);
+  renderProjectGuideContent();
+};
+
+const openProjectGuideModal = () => {
+  if (!projectGuideModal) return;
+  renderProjectGuideContent();
+  projectGuideModal.classList.add('show');
+};
+
+const closeProjectGuideModal = () => {
+  if (!projectGuideModal) return;
+  projectGuideModal.classList.remove('show');
+};
+
 const setActiveSaveDisplay = () => {
+  updateWorkspaceProjectTag();
+  if (!activeSaveDisplay) return;
   if (!activeSaveName) {
-    activeSaveDisplay.textContent = 'No save active';
+    activeSaveDisplay.textContent = 'Save: —';
     return;
   }
   const activeType = getActiveSaveType();
@@ -29900,23 +33181,29 @@ const updateBatchModeUI = () => {
 };
 
 const setCreateView = (view, { skipTikTokInit = false } = {}) => {
-  const normalized = ['chooser', 'image', 'video', 'batch', 'tiktok'].includes(view) ? view : 'image';
+  const normalized = ['chooser', 'image', 'video', 'klingmotion', 'klingonly', 'pipeline', 'batch', 'tiktok'].includes(view) ? view : 'image';
   currentCreateView = normalized;
   if (normalized) {
     localStorage.setItem(LAST_CREATE_VIEW_KEY, normalized);
   }
   if (createChooser) createChooser.classList.toggle('hidden', normalized !== 'chooser');
-  if (imageView) imageView.classList.toggle('hidden', normalized !== 'image');
+  if (imageView) imageView.classList.toggle('hidden', !(normalized === 'image' || normalized === 'pipeline'));
   if (videoView) videoView.classList.toggle('hidden', normalized !== 'video');
+  if (klingMotionView)
+    klingMotionView.classList.toggle('hidden', !(normalized === 'klingmotion' || normalized === 'klingonly' || normalized === 'pipeline'));
+  if (pipelineView) pipelineView.classList.toggle('hidden', normalized !== 'pipeline');
   if (batchView) batchView.classList.toggle('hidden', normalized !== 'batch');
   if (tiktokView) tiktokView.classList.toggle('hidden', normalized !== 'tiktok');
-  if (builderShared) builderShared.classList.toggle('hidden', !(normalized === 'image' || normalized === 'batch'));
+  if (builderShared) {
+    builderShared.classList.toggle('hidden', !(normalized === 'image' || normalized === 'batch' || normalized === 'pipeline'));
+  }
   if (builderImageTab) builderImageTab.classList.toggle('active', normalized === 'image');
   if (builderVideoTab) builderVideoTab.classList.toggle('active', normalized === 'video');
   if (builderBatchTab) builderBatchTab.classList.toggle('active', normalized === 'batch');
   if (builderTikTokTab) builderTikTokTab.classList.toggle('active', normalized === 'tiktok');
   if (normalized === 'video') syncVideoFrameFromObject();
   if (normalized === 'batch') updateBatchModeUI();
+  if (normalized === 'pipeline') setPipelineSelectionStatus();
   if (normalized === 'tiktok') {
     try {
       if (!skipTikTokInit) {
@@ -29937,6 +33224,7 @@ const setCreateView = (view, { skipTikTokInit = false } = {}) => {
   }
   updateTaskVisibility();
   updateAppHeaderVisibility();
+  setActiveSaveDisplay();
   scheduleTikTokStickyStepUpdate();
   debugTrace('ui.createView', buildTikTokAutomationDebugSnapshot({
     requestedView: String(view || '').trim(),
@@ -30000,15 +33288,41 @@ const closeCreatorPanel = () => {
 const getActiveSaveType = () => {
   const record = findSaveByName(activeSaveName, { preferSession: activeSaveIsSession }).save;
   if (record?.type) return record.type;
+  if (isComfyView()) return 'comfy';
   if (currentCreateView === 'batch') return 'batch';
   if (currentCreateView === 'video') return 'video';
+  if (currentCreateView === 'klingmotion' || currentCreateView === 'klingonly') return 'klingonly';
+  if (currentCreateView === 'pipeline') return 'pipeline';
   if (currentCreateView === 'tiktok') return 'tiktok';
   return 'image';
 };
 
+const getCurrentUiTypeForSave = () => {
+  if (isComfyView()) return 'comfy';
+  if (currentCreateView === 'batch') return 'batch';
+  if (currentCreateView === 'video') return 'video';
+  if (currentCreateView === 'klingmotion' || currentCreateView === 'klingonly') return 'klingonly';
+  if (currentCreateView === 'pipeline') return 'pipeline';
+  if (currentCreateView === 'tiktok') return 'tiktok';
+  return 'image';
+};
+
+const getComfySavedSubView = (data = {}) => {
+  const subView = String(data?.subView || '').trim();
+  if (subView === 'comfy-image' || subView === 'comfy-video') return subView;
+  return 'comfy';
+};
+
+const activateComfySavedView = (data = {}, reason = 'comfy-save') => {
+  setActiveView(getComfySavedSubView(data), { force: true, reason });
+};
+
 const buildCurrentStateByType = (type = 'image') => {
+  if (type === 'comfy') return serializeComfyProjectState();
   if (type === 'batch') return serializeBatchState();
   if (type === 'video') return serializeVideoState();
+  if (type === 'klingmotion' || type === 'klingonly') return serializeKlingMotionState();
+  if (type === 'pipeline') return serializePipelineState();
   if (type === 'tiktok') return serializeTikTokState();
   return serializeState();
 };
@@ -30055,8 +33369,11 @@ const captureActiveSaveState = () => {
   const sessionId = isSession ? save?.id || generateSessionId() : '';
   let data;
   try {
-    if (type === 'batch') data = serializeBatchState();
+    if (type === 'comfy') data = serializeComfyProjectState();
+    else if (type === 'batch') data = serializeBatchState();
     else if (type === 'video') data = serializeVideoState();
+    else if (type === 'klingmotion' || type === 'klingonly') data = serializeKlingMotionState();
+    else if (type === 'pipeline') data = serializePipelineState();
     else if (type === 'tiktok') data = serializeTikTokState();
     else data = serializeState();
   } catch (err) {
@@ -30130,8 +33447,8 @@ window.addEventListener('focus', () => {
 const scheduleSave = () => {
   if (saveRestoreInProgress) return;
   if (!activeSaveName) {
-    const inBuilder = activeView === 'builder';
-    if (!inBuilder) return;
+    const canCreateUntitled = activeView === 'builder' || isComfyView();
+    if (!canCreateUntitled) return;
     createUntitledSave(getActiveSaveType(), { skipCapture: true });
     if (!activeSaveName) return;
   }
@@ -30143,8 +33460,12 @@ const scheduleSave = () => {
 };
 
 const getUntitledBase = (type) => {
+  if (type === 'comfy') return `${UNTITLED_PREFIX} Comfy`;
   if (type === 'batch') return `${UNTITLED_PREFIX} Batch`;
   if (type === 'video') return `${UNTITLED_PREFIX} Video`;
+  if (type === 'klingmotion') return `${UNTITLED_PREFIX} Kling Motion`;
+  if (type === 'klingonly') return `${UNTITLED_PREFIX} Kling Only`;
+  if (type === 'pipeline') return `${UNTITLED_PREFIX} Pipeline`;
   if (type === 'tiktok') return `${UNTITLED_PREFIX} TikTok`;
   return `${UNTITLED_PREFIX} Image`;
 };
@@ -30161,8 +33482,11 @@ const getUniqueUntitledName = (type) => {
 const createUntitledSave = (type, { skipCapture = false } = {}) => {
   const name = getUniqueUntitledName(type);
   let data = {};
-  if (type === 'batch') data = serializeBatchState();
+  if (type === 'comfy') data = serializeComfyProjectState();
+  else if (type === 'batch') data = serializeBatchState();
   else if (type === 'video') data = serializeVideoState();
+  else if (type === 'klingmotion' || type === 'klingonly') data = serializeKlingMotionState();
+  else if (type === 'pipeline') data = serializePipelineState();
   else if (type === 'tiktok') data = getEmptyTikTokState();
   else data = serializeState();
   const record = {
@@ -30189,9 +33513,22 @@ const finalizeSaveActivation = (name) => {
     return;
   }
   const existing = saves.find((s) => s.name === trimmed);
+  const activeTypeBefore = String(getCurrentUiTypeForSave() || 'image').trim().toLowerCase() || 'image';
+  stopPolling();
+  setCurrentTask('');
+  klingCurrentTaskId = '';
+  if (klingCurrentTaskEl) klingCurrentTaskEl.textContent = '';
+  resetStages();
+  resetKlingStages();
+  aggregateResults = [];
+  renderResults([]);
+  renderKlingResults([]);
   setActiveSave(trimmed);
   if (existing) {
-    if (existing.type === 'batch') {
+    if (existing.type === 'comfy') {
+      applyComfyProjectState(existing.data || {});
+      activateComfySavedView(existing.data || {}, 'save-open-existing');
+    } else if (existing.type === 'batch') {
       applyBatchState(existing.data || {});
       setActiveView('builder');
       setCreateView('batch');
@@ -30199,6 +33536,14 @@ const finalizeSaveActivation = (name) => {
       applyVideoState(existing.data || {});
       setActiveView('builder');
       setCreateView('video');
+    } else if (existing.type === 'klingmotion' || existing.type === 'klingonly') {
+      applyKlingMotionState(existing.data || {});
+      setActiveView('builder');
+      setCreateView(existing.type === 'klingonly' ? 'klingonly' : 'klingmotion');
+    } else if (existing.type === 'pipeline') {
+      applyPipelineState(existing.data || {});
+      setActiveView('builder');
+      setCreateView('pipeline');
     } else if (existing.type === 'tiktok') {
       applyTikTokState(existing.data || {});
       setActiveView('builder');
@@ -30216,7 +33561,14 @@ const finalizeSaveActivation = (name) => {
     log(`Created save "${trimmed}"`);
   }
   renderSavesList();
-  setActiveView('create');
+  const targetType = String(existing?.type || activeTypeBefore || 'image').trim().toLowerCase();
+  if (targetType === 'comfy') {
+    const comfyData = existing?.data && typeof existing.data === 'object'
+      ? existing.data
+      : { subView: isComfyView() ? activeView : 'comfy' };
+    activateComfySavedView(comfyData, 'save-finalize');
+  }
+  else setActiveView('create');
   updateTaskVisibility();
 };
 
@@ -30245,14 +33597,14 @@ const shouldShowTikTokStickyStep = () =>
 
 const getActiveTikTokPipelineRunState = () => {
   if (tiktokAvatarCompressRunning || tiktokAvatarGenerateRunning) {
-    return { step: 7, label: 'Step 7 · Avatar processing' };
+    return { step: 6, label: 'Step 6 · Avatar processing' };
   }
-  if (tiktokExportRunning) return { step: 6, label: 'Step 6 · Timeline + export' };
+  if (tiktokExportRunning) return { step: 5, label: 'Step 5 · Timeline + export' };
   if (tiktokClipSearching || tiktokAutoWorkflowRunning || tiktokAutoAllRunning)
-    return { step: 5, label: 'Step 5 · Clip sourcing' };
-  if (tiktokAudioGenerating || tiktokAutoAlignRunning) return { step: 4, label: 'Step 4 · Audio alignment' };
-  if (tiktokStoryboardGenerating) return { step: 3, label: 'Step 3 · Storyboard' };
-  if (tiktokGenerating) return { step: 2, label: 'Step 2 · Script drafts' };
+    return { step: 4, label: 'Step 4 · Clip sourcing' };
+  if (tiktokAudioGenerating || tiktokAutoAlignRunning) return { step: 3, label: 'Step 3 · Audio alignment' };
+  if (tiktokStoryboardGenerating) return { step: 2, label: 'Step 2 · Storyboard' };
+  if (tiktokGenerating) return { step: 1, label: 'Step 1 · Script generation' };
   return null;
 };
 
@@ -30264,18 +33616,18 @@ const retryTikTokPipelineStep = async () => {
   }
   const step = tiktokLastRunningStep || 1;
   if (step === 2) {
-    focusTikTokStepAction({ actionSelector: '#tiktokGenerateBtn' }, false);
+    focusTikTokStepAction({ actionSelector: '#tiktokWizardNextBtn' }, false);
     await generateTikTokScripts();
     return;
   }
   if (step === 3) {
     focusTikTokStepAction({ actionSelector: '#tiktokStoryboardBtn' }, false);
-    await generateTikTokStoryboard();
+    await runShortFormStoryboardStage();
     return;
   }
   if (step === 4) {
     focusTikTokStepAction({ actionSelector: '#tiktokTtsBtn' }, false);
-    if (!tiktokAudio) await generateTikTokTtsAudio();
+    if (!tiktokAudio) await runShortFormAudioStage();
     else await runLocalTikTokAlignment();
     return;
   }
@@ -30286,12 +33638,12 @@ const retryTikTokPipelineStep = async () => {
   }
   if (step === 6) {
     focusTikTokStepAction({ actionSelector: '#tiktokExportBtn' }, false);
-    await exportTikTokTimeline();
+    await runShortFormTimelineExportStage();
     return;
   }
   if (step === 7) {
     focusTikTokStepAction({ actionSelector: '#tiktokAvatarGenerateBtn' }, false);
-    await startAvatarVideoGenerationWorkflow();
+    await runShortFormAvatarStage();
     return;
   }
   showToast('No pipeline step available to retry yet.', true, 'Pipeline');
@@ -30370,10 +33722,10 @@ const getTikTokStepStatuses = () => {
     },
     {
       complete: Array.isArray(tiktokScripts) && tiktokScripts.length > 0,
-      need: 'Generate scripts in Step 1/2.',
+      need: 'Generate scripts in Step 1.',
       done: `Generated ${tiktokScripts.length} script${tiktokScripts.length === 1 ? '' : 's'}.`,
-      actionSelector: '#tiktokGenerateBtn',
-      completeSelector: '#tiktokScriptList'
+      actionSelector: '#tiktokWizardNextBtn',
+      completeSelector: '#tiktokStep1ScriptList'
     },
     {
       complete: storyboardScenes.length > 0,
@@ -30541,18 +33893,79 @@ const scheduleTikTokStickyStepUpdate = () => {
   });
 };
 
+const placeResultsCardInMount = (mount = null) => {
+  if (!resultsCard || !mount) return;
+  if (resultsCard.parentElement !== mount) {
+    mount.appendChild(resultsCard);
+  }
+  mount.classList.remove('hidden');
+};
+
+const placeResultsCardForPipeline = () => {
+  placeResultsCardInMount(pipelineInlineResultsMount);
+};
+
+const placeResultsCardForKling = () => {
+  placeResultsCardInMount(klingInlineResultsMount);
+};
+
+const restoreResultsCardHome = () => {
+  if (!resultsCard || !resultsCardHomeAnchor) return;
+  const homeParent = resultsCardHomeAnchor.parentElement;
+  if (!homeParent) return;
+  if (resultsCard.parentElement !== homeParent || resultsCard.previousElementSibling !== resultsCardHomeAnchor) {
+    resultsCardHomeAnchor.insertAdjacentElement('afterend', resultsCard);
+  }
+  if (pipelineInlineResultsMount) pipelineInlineResultsMount.classList.add('hidden');
+};
+
 const updateTaskVisibility = () => {
   const visible = true; // allow builder views even without an active save
   const inBuilder = activeView === 'builder';
   const inCreate = activeView === 'create';
+  const inPipeline = currentCreateView === 'pipeline';
   // Always show chooser when on Create tab
   if (createChooser) createChooser.classList.toggle('hidden', !inCreate);
-  if (imageView) imageView.classList.toggle('hidden', !(visible && inBuilder && currentCreateView === 'image'));
+  if (imageView) {
+    imageView.classList.toggle('hidden', !(visible && inBuilder && (currentCreateView === 'image' || currentCreateView === 'pipeline')));
+  }
   if (videoView) videoView.classList.toggle('hidden', !(visible && inBuilder && currentCreateView === 'video'));
+  if (klingMotionView) {
+    klingMotionView.classList.toggle(
+      'hidden',
+      !(visible && inBuilder && (currentCreateView === 'klingmotion' || currentCreateView === 'klingonly' || currentCreateView === 'pipeline'))
+    );
+  }
+  if (pipelineView) {
+    pipelineView.classList.toggle('hidden', !(visible && inBuilder && currentCreateView === 'pipeline'));
+  }
   if (batchView) batchView.classList.toggle('hidden', !(visible && inBuilder && currentCreateView === 'batch'));
   if (tiktokView) tiktokView.classList.toggle('hidden', !(visible && inBuilder && currentCreateView === 'tiktok'));
+  const showStatusCard = visible && inBuilder && currentCreateView !== 'tiktok' && currentCreateView !== 'klingmotion' && currentCreateView !== 'klingonly';
+  const showResultsCard = visible && inBuilder && currentCreateView !== 'tiktok' && currentCreateView !== 'klingmotion' && currentCreateView !== 'klingonly';
+  if (statusCard) statusCard.classList.toggle('hidden', !showStatusCard);
+  if (resultsCard) resultsCard.classList.toggle('hidden', !showResultsCard);
+  if (visible && inBuilder && inPipeline) placeResultsCardForPipeline();
+  else restoreResultsCardHome();
   if (builderShared)
-    builderShared.classList.toggle('hidden', !(visible && inBuilder && (currentCreateView === 'image' || currentCreateView === 'batch')));
+    builderShared.classList.toggle('hidden', !(visible && inBuilder && (currentCreateView === 'image' || currentCreateView === 'batch' || currentCreateView === 'pipeline')));
+  if (pipelineImageStepActions) {
+    pipelineImageStepActions.classList.toggle('hidden', !(visible && inBuilder && inPipeline));
+  }
+  if (pipelineImagePushActions) {
+    const hasSelection = aggregateResults.some((item) => item?.mediaType !== 'video' && !!item?.selected && isHttpUrl(item?.url));
+    pipelineImagePushActions.classList.toggle('hidden', !(visible && inBuilder && inPipeline && hasSelection));
+  }
+  if (pipelineKlingStepActions) {
+    pipelineKlingStepActions.classList.toggle('hidden', !(visible && inBuilder && inPipeline));
+  }
+  if (pipelineSubmittedImagesWrap) {
+    const hasItems = !!pipelineSubmittedImagesList?.children?.length;
+    pipelineSubmittedImagesWrap.classList.toggle('hidden', !(visible && inBuilder && inPipeline && hasItems));
+  }
+  if (createTaskStickyBtn) {
+    createTaskStickyBtn.classList.toggle('hidden', inPipeline || !inBuilder);
+  }
   log(`Task visibility: ${visible && inBuilder ? 'shown' : 'hidden'} in view ${currentCreateView}`);
   scheduleTikTokStickyStepUpdate();
 };
@@ -30575,6 +33988,14 @@ const resetImageBuilder = () => {
   aspectRatioSelect.value = 'auto';
   resolutionSelect.value = '1K';
   formatSelect.value = 'png';
+  if (wanImageCountInput) wanImageCountInput.value = String(WAN_IMAGE_N_DEFAULT);
+  if (wanEnableSequentialInput) wanEnableSequentialInput.checked = false;
+  if (wanThinkingModeInput) wanThinkingModeInput.checked = false;
+  if (wanWatermarkInput) wanWatermarkInput.checked = false;
+  if (wanNsfwCheckerInput) wanNsfwCheckerInput.checked = false;
+  if (wanSeedInput) wanSeedInput.value = '0';
+  if (wanBboxListInput) wanBboxListInput.value = '';
+  updateWanImageModelUi();
   if (imageBatchSizeInput) imageBatchSizeInput.value = String(IMAGE_BATCH_SIZE_DEFAULT);
   promptInput.value = '';
   imageSources = [];
@@ -30607,6 +34028,34 @@ const resetVideoBuilder = () => {
   resetStages();
 };
 
+const resetKlingMotionBuilder = () => {
+  if (klingMotionModelInput) klingMotionModelInput.value = 'kling-3.0/motion-control';
+  if (klingMotionModeSelect) klingMotionModeSelect.value = '720p';
+  if (klingMotionCharacterOrientationSelect) klingMotionCharacterOrientationSelect.value = 'video';
+  if (klingMotionBackgroundSourceSelect) klingMotionBackgroundSourceSelect.value = 'input_video';
+  if (klingMotionCallbackUrlInput) klingMotionCallbackUrlInput.value = '';
+  if (klingMotionPromptInput) klingMotionPromptInput.value = '';
+  klingMotionImageSources = [];
+  klingMotionVideoSources = [];
+  renderKlingMotionImageSources();
+  renderKlingMotionVideoSources();
+  setCurrentTask('');
+  renderResults([]);
+  resetStages();
+};
+
+const resetPipelineBuilder = () => {
+  resetImageBuilder();
+  resetKlingMotionBuilder();
+  pipelineImageSources = [];
+  pipelineMotionVideoSources = [];
+  pipelineGeneratedImageUrls = [];
+  pipelineSelectedImageUrl = '';
+  renderPipelineSubmittedRequestImages([]);
+  setPipelineSelectionStatus();
+  resetStages();
+};
+
 const resetBatchBuilder = () => {
   if (batchDayInput) batchDayInput.value = '';
   if (batchCarouselCount) batchCarouselCount.value = 3;
@@ -30633,16 +34082,25 @@ const resetBatchBuilder = () => {
 };
 
 const resetTikTokBuilder = () => {
+  tiktokWizardStepIndex = 0;
+  tiktokWizardMaxVisibleStepIndex = 0;
   if (tiktokIdeaInput) tiktokIdeaInput.value = '';
   if (tiktokAudienceInput) tiktokAudienceInput.value = '';
   if (tiktokStyleInput) tiktokStyleInput.value = '';
   if (tiktokCountInput) tiktokCountInput.value = 3;
+  updateTikTokVariationStepperState();
   tiktokScripts = [];
   tiktokStoryboard = null;
+  tiktokStep2StoryboardOutputActivated = false;
   tiktokStoryboardScriptId = '';
   tiktokAlignment = null;
   tiktokAudio = null;
   tiktokAudioUrl = '';
+  tiktokStep3AudioOutputActivated = false;
+  tiktokStep3LoadingProgress = 0;
+  tiktokStep3LoadingDetailText = '';
+  tiktokStep3AlignLoadingProgress = 0;
+  tiktokStep3AlignLoadingDetailText = '';
   tiktokAudioBlob = null;
   tiktokAudioFilePath = '';
   tiktokClipResults = {};
@@ -31011,6 +34469,43 @@ const setTaskStagesVisible = (visible) => {
   stagesEl.classList.toggle('hidden', !visible);
 };
 
+const syncKlingStageProgress = () => {
+  // Kling card uses stage classes only; no progress bar.
+};
+
+const resetKlingStages = () => {
+  if (!klingStagesEl) return;
+  const stages = klingStagesEl.querySelectorAll('.stage');
+  stages.forEach((s) => s.classList.remove('active', 'done', 'error'));
+  syncKlingStageProgress();
+};
+
+const setKlingStageState = (stageKey, state) => {
+  if (!klingStagesEl) return;
+  const el = klingStagesEl.querySelector(`[data-stage="${stageKey}"]`);
+  if (!el) return;
+  el.classList.remove('active', 'done', 'error');
+  if (state === 'active') el.classList.add('active');
+  if (state === 'done') el.classList.add('done');
+  if (state === 'error') el.classList.add('error');
+  syncKlingStageProgress();
+};
+
+const markKlingStageDoneThrough = (stageKey) => {
+  const targetIndex = stageOrder.indexOf(stageKey);
+  stageOrder.forEach((key, idx) => {
+    if (idx <= targetIndex) setKlingStageState(key, 'done');
+  });
+  if (targetIndex + 1 < stageOrder.length) {
+    setKlingStageState(stageOrder[targetIndex + 1], 'active');
+  }
+};
+
+const setKlingTaskStagesVisible = (visible) => {
+  if (!klingStagesEl) return;
+  klingStagesEl.classList.toggle('hidden', !visible);
+};
+
 const setCancelButtonVisible = (visible) => {
   if (!cancelBtn) return;
   cancelBtn.classList.toggle('hidden', !visible);
@@ -31023,8 +34518,5800 @@ const setKeyStatus = (text) => {
 let activeView = 'auth';
 let viewLockUntil = 0;
 let viewLockTarget = '';
+let comfyStatusTimer = null;
+let comfyPodsRefreshTimer = null;
+let comfySegmentHealthTimer = null;
+let comfyPods = [];
+let comfyPodsSource = [];
+let comfyGpuTypes = [];
+let comfyGpuTypesLoaded = false;
+let comfyGpuTypesDataCenterId = '';
+const comfyGpuUnavailableByPlacement = new Set();
+const comfyGpuRecentPlacementFailures = new Map();
+let comfyPodsLoadInFlight = false;
+let currentRunpodApiKey = '';
+const comfyLogs = [];
+const COMFY_LOG_COLLAPSED_KEY = 'nb_comfy_log_collapsed_v1';
+const COMFY_ADVANCED_PANEL_COLLAPSED_KEY = 'nb_comfy_advanced_panel_collapsed_v1';
+const COMFY_PODS_SORT_KEY = 'nb_comfy_pods_sort_v1';
+const COMFY_SELECTED_WORKFLOW_ID_KEY = 'nb_comfy_selected_workflow_id_v1';
+const COMFY_WORKFLOW_TEMPLATE_KEY = 'nb_comfy_workflow_template_api_v1';
+const COMFY_WORKFLOW_TEMPLATE_NAME_KEY = 'nb_comfy_workflow_template_name_v1';
+const COMFY_PREFERRED_OUTPUT_NODE_ID_KEY = 'nb_comfy_preferred_output_node_id_v1';
+const COMFY_STAGE1_SEED_CONTROL_KEY = 'nb_comfy_stage1_seed_control_v1';
+const COMFY_STAGE1_SEED_KEY = 'nb_comfy_stage1_seed_v1';
+const COMFY_FULL_AUDIO_MODE_KEY = 'nb_comfy_full_audio_mode_v1';
+const COMFY_TEST_MODE_KEY = 'nb_comfy_test_mode_v1';
+const COMFY_TEST_SEGMENT_SEC_KEY = 'nb_comfy_test_segment_sec_v1';
+const COMFY_LEAD_SILENCE_SEC_KEY = 'nb_comfy_lead_silence_sec_v1';
+const COMFY_BYPASS_ASSET_CHECKER_KEY = 'nb_comfy_bypass_asset_checker_v1';
+const BOREAL_QWEN_WORKFLOW_URL = 'https://huggingface.co/kudzueye/boreal-qwen-image/resolve/main/boreal-qwen-workflow-v1.json';
+const COMFY_SELECTED_GPU_TYPE_ID_KEY = 'nb_comfy_selected_gpu_type_id_v1';
+const COMFY_VRAM_MODE_KEY = 'nb_comfy_vram_mode_v1';
+const COMFY_GPU_TYPE_CATALOG = [
+  { value: 'AMD Instinct MI300X OAM', label: 'MI300X', vramGb: 192 },
+  { value: 'NVIDIA A100 80GB PCIe', label: 'A100 PCIe', vramGb: 80 },
+  { value: 'NVIDIA A100-SXM4-80GB', label: 'A100 SXM', vramGb: 80 },
+  { value: 'NVIDIA A30', label: 'A30', vramGb: 24 },
+  { value: 'NVIDIA A40', label: 'A40', vramGb: 48 },
+  { value: 'NVIDIA B200', label: 'B200', vramGb: 180 },
+  { value: 'NVIDIA B300 SXM6 AC', label: 'B300', vramGb: 288 },
+  { value: 'NVIDIA GeForce RTX 3070', label: 'RTX 3070', vramGb: 8 },
+  { value: 'NVIDIA GeForce RTX 3080', label: 'RTX 3080', vramGb: 10 },
+  { value: 'NVIDIA GeForce RTX 3080 Ti', label: 'RTX 3080 Ti', vramGb: 12 },
+  { value: 'NVIDIA GeForce RTX 3090', label: 'RTX 3090', vramGb: 24 },
+  { value: 'NVIDIA GeForce RTX 3090 Ti', label: 'RTX 3090 Ti', vramGb: 24 },
+  { value: 'NVIDIA GeForce RTX 4070 Ti', label: 'RTX 4070 Ti', vramGb: 12 },
+  { value: 'NVIDIA GeForce RTX 4080', label: 'RTX 4080', vramGb: 16 },
+  { value: 'NVIDIA GeForce RTX 4080 SUPER', label: 'RTX 4080 SUPER', vramGb: 16 },
+  { value: 'NVIDIA GeForce RTX 4090', label: 'RTX 4090', vramGb: 24 },
+  { value: 'NVIDIA GeForce RTX 5080', label: 'RTX 5080', vramGb: 16 },
+  { value: 'NVIDIA GeForce RTX 5090', label: 'RTX 5090', vramGb: 32 },
+  { value: 'NVIDIA H100 80GB HBM3', label: 'H100 SXM', vramGb: 80 },
+  { value: 'NVIDIA H100 NVL', label: 'H100 NVL', vramGb: 94 },
+  { value: 'NVIDIA H100 PCIe', label: 'H100 PCIe', vramGb: 80 },
+  { value: 'NVIDIA H200', label: 'H200 SXM', vramGb: 141 },
+  { value: 'NVIDIA H200 NVL', label: 'H200 NVL', vramGb: 143 },
+  { value: 'NVIDIA L4', label: 'L4', vramGb: 24 },
+  { value: 'NVIDIA L40', label: 'L40', vramGb: 48 },
+  { value: 'NVIDIA L40S', label: 'L40S', vramGb: 48 },
+  { value: 'NVIDIA RTX 2000 Ada Generation', label: 'RTX 2000 Ada', vramGb: 16 },
+  { value: 'NVIDIA RTX 4000 Ada Generation', label: 'RTX 4000 Ada', vramGb: 20 },
+  { value: 'NVIDIA RTX 4000 SFF Ada Generation', label: 'RTX 4000 Ada SFF', vramGb: 20 },
+  { value: 'NVIDIA RTX 5000 Ada Generation', label: 'RTX 5000 Ada', vramGb: 32 },
+  { value: 'NVIDIA RTX 6000 Ada Generation', label: 'RTX 6000 Ada', vramGb: 48 },
+  { value: 'NVIDIA RTX A2000', label: 'RTX A2000', vramGb: 6 },
+  { value: 'NVIDIA RTX A4000', label: 'RTX A4000', vramGb: 16 },
+  { value: 'NVIDIA RTX A4500', label: 'RTX A4500', vramGb: 20 },
+  { value: 'NVIDIA RTX A5000', label: 'RTX A5000', vramGb: 24 },
+  { value: 'NVIDIA RTX A6000', label: 'RTX A6000', vramGb: 48 },
+  { value: 'NVIDIA RTX PRO 4500 Blackwell', label: 'RTX PRO 4500', vramGb: 32 },
+  { value: 'NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition', label: 'RTX PRO 6000 MaxQ', vramGb: 96 },
+  { value: 'NVIDIA RTX PRO 6000 Blackwell Server Edition', label: 'RTX PRO 6000 Server', vramGb: 96 },
+  { value: 'NVIDIA RTX PRO 6000 Blackwell Workstation Edition', label: 'RTX PRO 6000 WS', vramGb: 96 },
+  { value: 'Tesla V100-PCIE-16GB', label: 'Tesla V100 PCIe', vramGb: 16 },
+  { value: 'Tesla V100-SXM2-16GB', label: 'Tesla V100 SXM2', vramGb: 16 },
+  { value: 'Tesla V100-SXM2-32GB', label: 'Tesla V100 SXM2 32GB', vramGb: 32 }
+];
+const COMFY_TIMELINE_ORDER = ['idle', 'starting', 'migrating', 'launching comfyui', 'waiting for comfyui', 'ready', 'failed'];
+const COMFY_CHECK_ORDER = ['pod_state', 'ssh_endpoint', 'ssh_auth', 'workspace_paths', 'runtime_diagnostics', 'launch_handoff'];
+const COMFY_CHECK_LABELS = {
+  pod_state: 'Pod Selected',
+  ssh_endpoint: 'SSH-over-TCP Endpoint',
+  ssh_auth: 'SSH Authentication',
+  workspace_paths: 'Workspace Paths',
+  runtime_diagnostics: 'Runtime Diagnostics',
+  launch_handoff: 'Launch Command'
+};
+const COMFY_TIMELINE_HINTS = {
+  idle: 'Idle. Click Auto Connect ComfyUI to begin.',
+  starting: 'Starting pod and waiting for GPU allocation.',
+  migrating: 'Creating/redeploying a replacement pod while keeping your /workspace volume.',
+  'launching comfyui': 'Launching ComfyUI in /workspace/ComfyUI using your comfyui venv.',
+  'waiting for comfyui': 'ComfyUI process started. Waiting for RunPod proxy on port 8188.',
+  ready: 'ComfyUI is reachable. The iframe is now live.',
+  failed: 'Connection failed. Review diagnostics and runtime details below.'
+};
+let comfyTimelineMaxReached = 0;
+let comfyLastStatusSnapshot = null;
+let comfyConnectInFlight = false;
+let comfyLastErrorText = '';
+let comfyLastStatusDetail = '';
+let comfyLastMigrationSignature = '';
+let comfyRuntimeLogsPollTimer = null;
+let comfyRuntimeLogsPollInFlight = false;
+let comfyRuntimeLogsLastText = '';
+let comfyRuntimeLogsLastStderr = '';
+let comfyRuntimeTailLastDigest = '';
+let comfyTerminalIoText = '';
+let comfyTerminalIoCount = 0;
+let comfyTerminalLastUpdateAt = 0;
+let comfyFrameActiveUrl = '';
+let comfyFrameLoadNonce = 0;
+let comfyFrameLoadTimer = null;
+let comfyFrameLastLoadedSrc = '';
+let comfyQuickWorkflowTemplate = null;
+let comfyQuickWorkflowName = '';
+let comfyPreferredOutputNodeId = '';
+let comfyStage1SeedControl = 'random';
+let comfyStage1Seed = '';
+let comfyQuickAudioSource = { path: '', name: '' };
+let comfyQuickImageSource = { path: '', name: '' };
+let comfyInputImageAspectRatio = '';
+let comfyAudioSourceDurationSec = 0;
+let comfyAudioTrimStartSec = 0;
+let comfyAudioTrimEndSec = 0;
+let comfyAudioPreviewBoundedPlayback = false;
+let comfyQuickSegments = [];
+let comfyQuickBusy = false;
+let comfyImageBusy = false;
+let comfyImageLastResult = null;
+let comfyQuickFullAudioMode = false;
+let comfyQuickTestMode = false;
+let comfyQuickTestSegmentSec = 2;
+let comfyLeadSilenceSec = 1.5;
+let comfyBypassAssetChecker = false;
+let comfyCancelSegmentIndex = -1;
+let comfyQuickRunToken = 0;
+let comfySegmentLiveTimer = null;
+let comfyVramMode = 'normal';
+let comfyWorkflowProfileConfigured = false;
+let comfyWorkflowCatalog = [];
+let comfyWorkflowCatalogLoading = false;
+let comfyWorkflowSelectedId = '';
+let comfyWorkflowPinnedId = '';
+let comfyImageWorkflowSelectedId = '';
+let comfyWorkflowCatalogProxy = '';
+let comfyWorkflowAssetCheckSignature = '';
+let comfyImageWorkflowAssetReport = null;
+let comfyImageWorkflowAssetCheckInFlight = false;
+let comfyVideoWorkflowAssetReport = null;
+let comfyVideoWorkflowAssetCheckInFlight = false;
+let comfyImageAssetTerminalLines = [];
+let comfyImageAssetTerminalLastLevel = 'info';
+let comfyImageAssetTerminalUpdatedAt = 0;
+let comfyImageAssetProgressValue = 0;
+let comfyImageAssetProgressTimer = null;
+let comfyVideoAssetTerminalLines = [];
+let comfyVideoAssetTerminalLastLevel = 'info';
+let comfyVideoAssetTerminalUpdatedAt = 0;
+let comfyVideoAssetProgressValue = 0;
+let comfyVideoAssetProgressTimer = null;
+let comfyImageGenTerminalLines = [];
+let comfyImageGenTerminalLastLevel = 'info';
+let comfyImageGenTerminalUpdatedAt = 0;
+let comfyRuntimeHeroStatus = 'idle';
+let comfyRuntimeHeroError = false;
+let comfyRuntimeHeroDetail = '';
+let comfyOverlayPrevDocOverflow = '';
+let comfyOverlayPrevBodyOverflow = '';
+const comfySegmentProgressLast = new Map();
+const comfySegmentDetailsOpen = new Set();
+const comfySegmentPreviewState = new Map();
+const comfySegmentPreviewCacheInFlight = new Map();
+const COMFY_SEGMENT_TERMINAL_MAX_LINES = 140;
+let comfyProofLastProgressAt = 0;
+let comfyProofLastPromptId = '';
+let comfyProofLastCompletedAt = 0;
+let comfyProofLastCompletedPromptId = '';
+let comfyAutoConnectLastAt = 0;
+const COMFY_AUTO_CONNECT_COOLDOWN_MS = 12_000;
+const COMFY_IMAGE_PERSISTED_WORKFLOW_ID = 'persisted://image-current';
+
+const normalizeComfyTestSegmentSec = (value = 2) => Math.max(1, Math.min(7, Math.round(Number(value || 2) || 2)));
+const normalizeComfyLeadSilenceSec = (value = 1.5) => {
+  const num = Number(value);
+  if (!Number.isFinite(num)) return 1.5;
+  return Math.max(0, Math.min(4, Math.round(num * 10) / 10));
+};
+const normalizeComfyAudioTrimSec = (value = 0, max = 0) => {
+  const num = Number(value);
+  if (!Number.isFinite(num)) return 0;
+  const cap = Math.max(0, Number(max || 0) || 0);
+  const rounded = Math.round(num * 100) / 100;
+  return Math.max(0, Math.min(cap, rounded));
+};
+const normalizeComfyAssetCheckerBypass = (value = false) => !!value;
+const normalizeComfyLengthSec = (value = 7) => Math.max(1, Math.min(3600, Math.round(Number(value || 7) || 7)));
+const normalizeComfyVramMode = (value = 'normal') => {
+  const mode = String(value || '').trim().toLowerCase();
+  if (mode === 'high' || mode === 'highvram') return 'high';
+  if (mode === 'low' || mode === 'lowvram') return 'low';
+  return 'normal';
+};
+const normalizeComfyStage1SeedControl = (value = 'random') => {
+  const clean = String(value || '').trim().toLowerCase();
+  return clean === 'fixed' ? 'fixed' : 'random';
+};
+const normalizeComfyStage1Seed = (value = '') => {
+  const raw = String(value ?? '').trim();
+  if (!raw) return '';
+  if (!/^\d+$/.test(raw)) return '';
+  try {
+    const n = BigInt(raw);
+    if (n < 0n) return '';
+    const max = BigInt(Number.MAX_SAFE_INTEGER);
+    if (n > max) return String(max);
+    return n.toString();
+  } catch (_err) {
+    return '';
+  }
+};
+
+const createComfyRuntimeSeed = () => {
+  try {
+    const bytes = new Uint8Array(6);
+    window.crypto.getRandomValues(bytes);
+    let value = 0;
+    for (const byte of bytes) value = (value * 256) + byte;
+    return String(Math.max(1, Math.min(Number.MAX_SAFE_INTEGER, value)));
+  } catch (_err) {
+    return String(Math.max(1, Math.floor(Math.random() * Number.MAX_SAFE_INTEGER)));
+  }
+};
+
+const getComfyPreparationSignature = () =>
+  JSON.stringify({
+    audioPath: String(comfyQuickAudioSource?.path || '').trim(),
+    audioName: String(comfyQuickAudioSource?.name || '').trim(),
+    fullAudioMode: !!comfyQuickFullAudioMode,
+    testMode: !!comfyQuickTestMode,
+    testSegmentSec: normalizeComfyTestSegmentSec(comfyQuickTestSegmentSec),
+    leadSilenceSec: normalizeComfyLeadSilenceSec(comfyLeadSilenceSec)
+  });
+
+const getComfyGenerationSignature = () =>
+  JSON.stringify({
+    prep: getComfyPreparationSignature(),
+    imagePath: String(comfyQuickImageSource?.path || '').trim(),
+    imageName: String(comfyQuickImageSource?.name || '').trim(),
+    promptText: String(comfyPromptInput?.value || '').trim(),
+    workflowId: String(comfyWorkflowSelectedId || comfyWorkflowPinnedId || '').trim(),
+    outputNodeId: String(comfyOutputNodeInput?.value || comfyPreferredOutputNodeId || '').trim(),
+    stage1SeedControl: normalizeComfyStage1SeedControl(comfyStage1SeedControl),
+    stage1Seed: normalizeComfyStage1Seed(comfyStage1Seed)
+  });
+
+const clearComfySegmentArtifacts = (segment = {}, index = 0, { preserveTerminal = false } = {}) => {
+  const previewKey = getComfySegmentPreviewKey(segment, index);
+  comfySegmentPreviewState.delete(previewKey);
+  comfySegmentPreviewCacheInFlight.delete(previewKey);
+  comfySegmentProgressLast.delete(Number(segment?.index || 0) || 0);
+  return {
+    ...segment,
+    state: 'queued',
+    phase: 'ready',
+    workflowNodes: Array.isArray(segment?.workflowNodes)
+      ? segment.workflowNodes.map((node) => ({ ...node }))
+      : [],
+    handoff: { audio: 'idle', image: 'idle', prompt: 'idle', length: 'idle' },
+    health: {
+      status: 'queued',
+      lastEventAt: 0,
+      queueRemaining: 0,
+      currentNode: '',
+      currentNodeLabel: '',
+      workflowNodeHistory: [],
+      workflowNodeLabels: {},
+      progressPercent: 0,
+      progressValue: 0,
+      progressMax: 0,
+      rawStatus: '',
+      elapsedSec: 0,
+      promptId: ''
+    },
+    statusText: 'Ready to generate.',
+    error: '',
+    generationStartedAtMs: 0,
+    generationElapsedSec: 0,
+    terminalLogs: preserveTerminal ? Array.isArray(segment?.terminalLogs) ? segment.terminalLogs.slice() : [] : [],
+    submittedInputs: null,
+    result: null,
+    generationSignature: ''
+  };
+};
+
+const invalidateComfyGeneratedOutputs = ({ reason = '', preserveTerminal = false } = {}) => {
+  if (!Array.isArray(comfyQuickSegments) || !comfyQuickSegments.length) return false;
+  const changed = comfyQuickSegments.some((segment) => {
+    const state = String(segment?.state || '').trim().toLowerCase();
+    return state === 'done' || state === 'error' || state === 'running' || segment?.result;
+  });
+  comfyQuickSegments = comfyQuickSegments.map((segment, idx) => clearComfySegmentArtifacts(segment, idx, { preserveTerminal }));
+  renderComfyQuickSegments();
+  scheduleSave();
+  if (changed && reason) setComfyQuickStatus(reason);
+  return changed;
+};
+
+const clearComfyPreparedSegments = ({ reason = '' } = {}) => {
+  const hadSegments = Array.isArray(comfyQuickSegments) && comfyQuickSegments.length > 0;
+  comfyQuickSegments = [];
+  comfySegmentPreviewState.clear();
+  comfySegmentPreviewCacheInFlight.clear();
+  comfySegmentProgressLast.clear();
+  syncComfySegmentLiveTimer();
+  renderComfyQuickSegments();
+  scheduleSave();
+  if (hadSegments && reason) setComfyQuickStatus(reason);
+};
+
+const handleComfyGenerationInputsChanged = (reason = 'Inputs changed. Previous generated videos were cleared.') => {
+  invalidateComfyGeneratedOutputs({ reason, preserveTerminal: false });
+};
+
+const createDefaultComfyChecks = () => ({
+  pod_state: { status: 'idle', message: '' },
+  ssh_endpoint: { status: 'idle', message: '' },
+  ssh_auth: { status: 'idle', message: '' },
+  workspace_paths: { status: 'idle', message: '' },
+  runtime_diagnostics: { status: 'idle', message: '' },
+  launch_handoff: { status: 'idle', message: '' }
+});
+
+const normalizeComfyChecks = (value = null) => {
+  const raw = value && typeof value === 'object' ? value : {};
+  const next = createDefaultComfyChecks();
+  COMFY_CHECK_ORDER.forEach((id) => {
+    const entry = raw[id] && typeof raw[id] === 'object' ? raw[id] : {};
+    next[id] = {
+      status: String(entry?.status || 'idle').trim() || 'idle',
+      message: String(entry?.message || '').trim()
+    };
+  });
+  return next;
+};
+
+const applyComfyLogCollapsedState = (collapsed = false) => {
+  const isCollapsed = !!collapsed;
+  if (comfyLogBox) comfyLogBox.style.display = isCollapsed ? 'none' : 'block';
+  if (comfyLogToggleBtn) comfyLogToggleBtn.textContent = isCollapsed ? 'Expand' : 'Collapse';
+  try {
+    localStorage.setItem(COMFY_LOG_COLLAPSED_KEY, isCollapsed ? '1' : '0');
+  } catch (_err) {}
+};
+
+const formatComfyRuntimeStatusLabel = (status = 'idle') => {
+  const key = normalizeComfyTimelineStatus(status);
+  switch (key) {
+    case 'starting':
+      return 'Starting Pod';
+    case 'migrating':
+      return 'Migrating';
+    case 'launching comfyui':
+      return 'Launching ComfyUI';
+    case 'waiting for comfyui':
+      return 'Waiting for ComfyUI';
+    case 'ready':
+      return 'Ready';
+    case 'failed':
+      return 'Failed';
+    case 'idle':
+    default:
+      return 'Idle';
+  }
+};
+
+const applyComfyAdvancedPanelCollapsedState = (collapsed = true, { persist = true } = {}) => {
+  const isCollapsed = !!collapsed;
+  if (comfyLayout) comfyLayout.classList.toggle('is-side-open', !isCollapsed);
+  if (comfyAdvancedSide) {
+    if (comfyAdvancedSide.parentElement !== document.body) {
+      document.body.appendChild(comfyAdvancedSide);
+    }
+    comfyAdvancedSide.classList.toggle('is-open', !isCollapsed);
+    comfyAdvancedSide.classList.toggle('is-collapsed', isCollapsed);
+    comfyAdvancedSide.setAttribute('aria-hidden', isCollapsed ? 'true' : 'false');
+    if (!isCollapsed) {
+      comfyAdvancedSide.style.position = 'fixed';
+      comfyAdvancedSide.style.top = '10px';
+      comfyAdvancedSide.style.right = '10px';
+      comfyAdvancedSide.style.bottom = '10px';
+      comfyAdvancedSide.style.left = 'calc(var(--sidebar-offset) + 10px)';
+      comfyAdvancedSide.style.zIndex = '1800';
+    } else {
+      comfyAdvancedSide.style.position = '';
+      comfyAdvancedSide.style.top = '';
+      comfyAdvancedSide.style.right = '';
+      comfyAdvancedSide.style.bottom = '';
+      comfyAdvancedSide.style.left = '';
+      comfyAdvancedSide.style.zIndex = '';
+    }
+  }
+  if (comfyAdvancedPanel) comfyAdvancedPanel.classList.toggle('hidden', isCollapsed);
+  if (comfyRuntimeHero) comfyRuntimeHero.setAttribute('aria-expanded', isCollapsed ? 'false' : 'true');
+  if (!isCollapsed) {
+    if (comfyAdvancedPanel) comfyAdvancedPanel.scrollTop = 0;
+    if (comfyAdvancedSide) comfyAdvancedSide.scrollTop = 0;
+  } else {
+    if (document.documentElement) document.documentElement.style.overflow = '';
+    if (document.body) document.body.style.overflow = '';
+  }
+  if (persist) {
+    try {
+      localStorage.setItem(COMFY_ADVANCED_PANEL_COLLAPSED_KEY, isCollapsed ? '1' : '0');
+    } catch (_err) {}
+  }
+  ensureComfyRuntimeLogsPolling();
+};
+
+const updateComfyRuntimeHero = () => {
+  const statusKey = normalizeComfyTimelineStatus(comfyRuntimeHeroStatus, comfyLastStatusSnapshot || {});
+  const statusLabel = formatComfyRuntimeStatusLabel(statusKey);
+  const isOpen = !!comfyAdvancedSide?.classList.contains('is-open');
+  const isReady = statusKey === 'ready' && !comfyRuntimeHeroError;
+  const isFailed = comfyRuntimeHeroError || statusKey === 'failed';
+  const isProgress = !isReady && !isFailed && statusKey !== 'idle';
+
+  if (comfyRuntimeHero) {
+    comfyRuntimeHero.classList.remove('is-ready', 'is-failed', 'is-progress');
+    if (isReady) comfyRuntimeHero.classList.add('is-ready');
+    else if (isFailed) comfyRuntimeHero.classList.add('is-failed');
+    else if (isProgress) comfyRuntimeHero.classList.add('is-progress');
+  }
+
+  if (comfyRuntimeHeroTitle) comfyRuntimeHeroTitle.textContent = `ComfyUI runtime status: ${statusLabel}`;
+  if (comfyRuntimeHeroBadge) comfyRuntimeHeroBadge.textContent = statusLabel;
+  if (comfyRuntimeHeroDot) comfyRuntimeHeroDot.setAttribute('data-status', statusKey);
+
+  const baseHint = String(comfyRuntimeHeroDetail || COMFY_TIMELINE_HINTS[statusKey] || '').trim();
+  const actionHint = isOpen ? 'Click to collapse side panel.' : 'Click to open side panel.';
+  if (comfyRuntimeHeroHint) comfyRuntimeHeroHint.textContent = baseHint ? `${baseHint} ${actionHint}` : actionHint;
+};
+
+const pushComfyLog = (message = '', level = 'info') => {
+  const text = String(message || '').trim();
+  if (!text) return;
+  const ts = new Date().toLocaleTimeString();
+  comfyLogs.unshift({ ts, level: String(level || 'info').trim(), text });
+  if (comfyLogs.length > 60) comfyLogs.length = 60;
+  if (!comfyLogBox) return;
+  comfyLogBox.innerHTML = '';
+  comfyLogs.forEach((entry) => {
+    const row = document.createElement('div');
+    row.style.marginBottom = '4px';
+    row.style.color = entry.level === 'error' ? '#ffb3b3' : entry.level === 'warn' ? '#ffd38e' : '#b8c3df';
+    row.textContent = `[${entry.ts}] ${entry.text}`;
+    comfyLogBox.appendChild(row);
+  });
+};
+
+const stopComfyRuntimeLogsPolling = () => {
+  if (comfyRuntimeLogsPollTimer) {
+    clearInterval(comfyRuntimeLogsPollTimer);
+    comfyRuntimeLogsPollTimer = null;
+  }
+};
+
+const shouldStickToBottom = (el, threshold = 28) => {
+  if (!el) return true;
+  return (el.scrollHeight - (el.scrollTop + el.clientHeight)) <= threshold;
+};
+
+const renderComfyTerminalStream = () => {
+  if (!comfyTerminalStreamBox) return;
+  const stickBottom = shouldStickToBottom(comfyTerminalStreamBox);
+  const sections = [];
+  if (comfyRuntimeLogsLastText) {
+    sections.push(`=== ComfyUI Runtime Log (/workspace/ComfyUI/comfyui.log) ===\n${comfyRuntimeLogsLastText}`);
+  }
+  if (comfyRuntimeLogsLastStderr) {
+    sections.push(`=== SSH STDERR ===\n${comfyRuntimeLogsLastStderr}`);
+  }
+  if (comfyTerminalIoText) {
+    sections.push(`=== SSH Launch + Command Transcript ===\n${comfyTerminalIoText}`);
+  }
+  const text = sections.join('\n\n').trim() || 'Waiting for ComfyUI terminal output...';
+  comfyTerminalStreamBox.textContent = text;
+  if (stickBottom) comfyTerminalStreamBox.scrollTop = comfyTerminalStreamBox.scrollHeight;
+  if (comfyTerminalStreamMeta) {
+    const ts = comfyTerminalLastUpdateAt > 0 ? new Date(comfyTerminalLastUpdateAt).toLocaleTimeString() : 'waiting';
+    const size = text ? `${text.split('\n').length} lines` : '0 lines';
+    comfyTerminalStreamMeta.textContent = `Updated ${ts} • ${size} • ${comfyTerminalIoCount} SSH event${comfyTerminalIoCount === 1 ? '' : 's'}`;
+  }
+};
+
+const loadComfyRuntimeLogs = async ({ silent = false } = {}) => {
+  if (!window.electronAPI?.runpodComfyRuntimeLogs) return;
+  if (comfyRuntimeLogsPollInFlight) return;
+  const snapshot = comfyLastStatusSnapshot && typeof comfyLastStatusSnapshot === 'object' ? comfyLastStatusSnapshot : {};
+  const podId = String(snapshot?.podId || '').trim();
+  if (!podId) return;
+  comfyRuntimeLogsPollInFlight = true;
+  try {
+    const apiKey = getRunpodApiKey();
+    const sshKeyPath = String(localStorage.getItem(RUNPOD_SSH_KEY_PATH_KEY) || '~/.ssh/id_ed25519').trim() || '~/.ssh/id_ed25519';
+    const res = await window.electronAPI.runpodComfyRuntimeLogs({ apiKey, sshKeyPath, podId, lines: 320 });
+    if (!res?.success) {
+      if (comfyRuntimeLogsMeta) comfyRuntimeLogsMeta.textContent = String(res?.error || 'Log tail unavailable.').trim() || 'Log tail unavailable.';
+      if (comfyTerminalStreamMeta) comfyTerminalStreamMeta.textContent = String(res?.error || 'Log tail unavailable.').trim() || 'Log tail unavailable.';
+      if (!silent && res?.error) pushComfyLog(`Runtime logs: ${String(res.error).trim()}`, 'warn');
+      return;
+    }
+    const text = String(res?.text || '').trim();
+    const stderr = String(res?.stderr || '').trim();
+    if (comfyRuntimeLogsMeta) {
+      const mode = String(res?.mode || 'ssh').trim();
+      comfyRuntimeLogsMeta.textContent = `Updated ${new Date().toLocaleTimeString()} via ${mode}${stderr ? ' • stderr present' : ''}`;
+    }
+    comfyRuntimeLogsLastStderr = stderr;
+    if (comfyRuntimeLogsBox) {
+      const finalText = text || '__empty__ no log output';
+      if (finalText !== comfyRuntimeLogsLastText) {
+        const stickBottom = shouldStickToBottom(comfyRuntimeLogsBox);
+        comfyRuntimeLogsLastText = finalText;
+        comfyRuntimeLogsBox.textContent = stderr ? `${finalText}\n\n[stderr]\n${stderr}` : finalText;
+        if (stickBottom) comfyRuntimeLogsBox.scrollTop = comfyRuntimeLogsBox.scrollHeight;
+      }
+    }
+    if (!text) comfyRuntimeLogsLastText = '__empty__ no log output';
+    comfyTerminalLastUpdateAt = Date.now();
+    renderComfyTerminalStream();
+    mirrorComfyRuntimeTailToRunningSegment();
+  } finally {
+    comfyRuntimeLogsPollInFlight = false;
+  }
+};
+
+const ensureComfyRuntimeLogsPolling = () => {
+  const snapshot = comfyLastStatusSnapshot && typeof comfyLastStatusSnapshot === 'object' ? comfyLastStatusSnapshot : {};
+  const podStatus = String(snapshot?.podStatus || '').trim().toLowerCase();
+  const onComfyView = isComfyView(activeView);
+  const shouldPoll = onComfyView && !!String(snapshot?.podId || '').trim() && !/idle|failed/.test(podStatus);
+  if (!shouldPoll) {
+    stopComfyRuntimeLogsPolling();
+    return;
+  }
+  if (!comfyRuntimeLogsPollTimer) {
+    loadComfyRuntimeLogs({ silent: true }).catch(() => {});
+    comfyRuntimeLogsPollTimer = setInterval(() => {
+      loadComfyRuntimeLogs({ silent: true }).catch(() => {});
+    }, 4000);
+  }
+};
+
+const mirrorComfyRuntimeTailToRunningSegment = () => {
+  if (!Array.isArray(comfyQuickSegments) || !comfyQuickSegments.length) return;
+  const runningIdx = comfyQuickSegments.findIndex((segment) => String(segment?.state || '').trim().toLowerCase() === 'running');
+  if (runningIdx < 0) return;
+  const text = String(comfyRuntimeLogsLastText || '').trim();
+  if (!text || /^__empty__/.test(text)) return;
+  const tailLines = text.split(/\r?\n/).slice(-10).map((line) => String(line || '').trim()).filter(Boolean);
+  if (!tailLines.length) return;
+  const digest = tailLines.join('\n');
+  if (digest === comfyRuntimeTailLastDigest) return;
+  comfyRuntimeTailLastDigest = digest;
+  appendComfySegmentTerminalByIndex(runningIdx, `Comfy runtime tail:\n${tailLines.join('\n')}`);
+  renderComfyQuickSegments();
+};
+
+const renderComfyTerminalIo = (snapshot = {}) => {
+  const list = Array.isArray(snapshot?.remoteTerminalIo) ? snapshot.remoteTerminalIo : [];
+  comfyTerminalIoCount = list.length;
+  if (!list.length) {
+    comfyTerminalIoText = '';
+    if (comfyTerminalIoBox) comfyTerminalIoBox.innerHTML = '<div class="small">No remote terminal activity yet.</div>';
+    renderComfyTerminalStream();
+    return;
+  }
+  const formattedBlocks = [];
+  if (comfyTerminalIoBox) comfyTerminalIoBox.innerHTML = '';
+  list
+    .slice()
+    .reverse()
+    .forEach((entry) => {
+      const at = Number(entry?.at || 0) || 0;
+      const ts = at > 0 ? new Date(at).toLocaleTimeString() : '--:--:--';
+      const mode = String(entry?.mode || 'ssh').trim() || 'ssh';
+      const endpoint = String(entry?.endpoint || '').trim();
+      const result = String(entry?.result || '').trim();
+      const code = Number(entry?.code || 0) || 0;
+      const command = String(entry?.command || '').trim();
+      const stdout = String(entry?.stdout || '').trim();
+      const stderr = String(entry?.stderr || '').trim();
+      const header = `[${ts}] ${mode}${endpoint ? ` ${endpoint}` : ''} ${result || ''}${code ? ` (exit ${code})` : ''}`.trim();
+      const lines = [header];
+      if (command) lines.push(`$ ${command}`);
+      if (stdout) lines.push(`stdout: ${stdout}`);
+      if (stderr) lines.push(`stderr: ${stderr}`);
+      const block = lines.join('\n');
+      formattedBlocks.push(block);
+      if (comfyTerminalIoBox) {
+        const row = document.createElement('div');
+        row.style.marginBottom = '6px';
+        row.style.paddingBottom = '6px';
+        row.style.borderBottom = '1px solid color-mix(in srgb, var(--border) 72%, transparent)';
+        row.textContent = block;
+        comfyTerminalIoBox.appendChild(row);
+      }
+    });
+  comfyTerminalIoText = formattedBlocks.join('\n\n').trim();
+  comfyTerminalLastUpdateAt = Date.now();
+  renderComfyTerminalStream();
+};
+
+const getRunpodApiKey = () => {
+  const direct = String(runpodKeyInput?.value || '').trim();
+  if (direct) {
+    currentRunpodApiKey = direct;
+    return direct;
+  }
+  const lora = String(loraRunpodApiKeyInput?.value || '').trim();
+  if (lora) {
+    currentRunpodApiKey = lora;
+    if (runpodKeyInput) runpodKeyInput.value = lora;
+    return lora;
+  }
+  const wizard = String(loraWizardRunpodApiKeyInput?.value || '').trim();
+  if (wizard) {
+    currentRunpodApiKey = wizard;
+    if (runpodKeyInput) runpodKeyInput.value = wizard;
+    if (loraRunpodApiKeyInput) loraRunpodApiKeyInput.value = wizard;
+    return wizard;
+  }
+  const stored = String(localStorage.getItem(RUNPOD_API_KEY_KEY) || '').trim();
+  const latest = String(localStorage.getItem(RUNPOD_API_KEY_LATEST_KEY) || '').trim();
+  const winner = latest || stored;
+  if (winner) {
+    currentRunpodApiKey = winner;
+    if (runpodKeyInput) runpodKeyInput.value = winner;
+    if (loraRunpodApiKeyInput) loraRunpodApiKeyInput.value = winner;
+    return winner;
+  }
+  return String(currentRunpodApiKey || '').trim();
+};
+
+const setComfyStatus = (text = 'idle', isError = false) => {
+  const raw = String(text || 'idle').trim() || 'idle';
+  if (comfyStatusPill) comfyStatusPill.textContent = raw;
+  if (comfyStatusPill) comfyStatusPill.classList.toggle('error', !!isError);
+  comfyRuntimeHeroStatus = raw;
+  comfyRuntimeHeroError = !!isError;
+  updateComfyRuntimeHero();
+  renderComfyRunningProof();
+};
+
+const setComfyError = (message = '') => {
+  const text = String(message || '').trim();
+  if (!comfyErrorBox) return;
+  comfyErrorBox.textContent = text;
+  comfyErrorBox.classList.toggle('hidden', !text);
+  if (text) comfyRuntimeHeroError = true;
+  if (text && text !== comfyLastErrorText) {
+    pushComfyLog(text, 'error');
+  }
+  if (!text) comfyLastErrorText = '';
+  else comfyLastErrorText = text;
+  updateComfyRuntimeHero();
+  renderComfyRunningProof();
+};
+
+const setComfyRunpodConnection = ({ connected = false, label = '' } = {}) => {
+  const text = String(label || (connected ? 'RunPod connected' : 'RunPod disconnected')).trim();
+  if (comfyRunpodConnectionText) comfyRunpodConnectionText.textContent = text;
+  if (comfyRunpodConnectionDot) comfyRunpodConnectionDot.style.background = connected ? '#7ef29d' : '#ff7a7a';
+  if (comfyRunpodConnection) {
+    comfyRunpodConnection.style.borderColor = connected
+      ? 'color-mix(in srgb, #7ef29d 48%, var(--border))'
+      : 'color-mix(in srgb, #ff7a7a 48%, var(--border))';
+  }
+};
+
+const runComfyConnectFlow = async ({ source = 'manual' } = {}) => {
+  if (!window.electronAPI?.runpodComfyConnect) return;
+  if (comfyConnectInFlight) return;
+  try {
+    if (comfyConnectBtn) {
+      comfyConnectBtn.disabled = true;
+      comfyConnectBtn.textContent = 'Connecting...';
+    }
+    setComfyError('');
+    comfyLastStatusDetail = '';
+    comfyLastMigrationSignature = '';
+    comfyConnectInFlight = true;
+    comfyTimelineMaxReached = 0;
+    comfyFrameLastLoadedSrc = '';
+    setComfyStatus('starting');
+    setComfyFrameOverlay({
+      visible: true,
+      title: 'Preparing ComfyUI…',
+      text: 'Starting pod and launch checks are running.',
+      showActions: false
+    });
+    renderComfyChecks({ comfyChecks: createDefaultComfyChecks() });
+    const apiKey = getRunpodApiKey();
+    if (!apiKey) {
+      throw new Error('RunPod key missing. Add it in Access Keys.');
+    }
+    const sshKeyPath = String(localStorage.getItem(RUNPOD_SSH_KEY_PATH_KEY) || '~/.ssh/id_ed25519').trim() || '~/.ssh/id_ed25519';
+    pushComfyLog(
+      source === 'auto-view-open'
+        ? 'Auto-running Comfy connect flow on page open.'
+        : 'Comfy connect flow v4: pod preflight checks, direct SSH-over-TCP launch, then Comfy health wait.'
+    );
+    setComfyTimelineState('starting');
+    updateComfyRuntimeDetails({ ssh: { keyPath: sshKeyPath }, comfyPort: 8188 });
+    const selectedVramMode = normalizeComfyVramMode(comfyVramModeSelect?.value || comfyVramMode || 'normal');
+    comfyVramMode = selectedVramMode;
+    try {
+      localStorage.setItem(COMFY_VRAM_MODE_KEY, selectedVramMode);
+    } catch (_err) {}
+    pushComfyLog(`Comfy launch VRAM mode: ${selectedVramMode}.`);
+    const res = await window.electronAPI.runpodComfyConnect({
+      apiKey,
+      sshKeyPath,
+      comfyVramMode: selectedVramMode,
+      forceRelaunch: source !== 'auto-view-open'
+    });
+    if (!res?.success) {
+      if (res?.inProgress) {
+        pushComfyLog('Connect already in progress. Waiting for current run to finish...', 'warn');
+        applyComfyStatusSnapshot(res || {});
+        return;
+      }
+      applyComfyStatusSnapshot(res || {});
+      if (res?.error) pushComfyLog(`Auto-connect failed: ${String(res.error).trim()}`, 'error');
+      setComfyError(res?.error || 'Failed to connect to pod.');
+      return;
+    }
+    if (res?.recovered) {
+      pushComfyLog('Auto-recovery succeeded: switched to a running pod that was already serving ComfyUI.');
+    }
+    applyComfyStatusSnapshot({ ...res, podStatus: String(res?.status || 'ready').trim() || 'ready', ready: true });
+  } catch (err) {
+    comfyConnectInFlight = false;
+    setComfyStatus('failed', true);
+    setComfyTimelineState('failed', { hint: String(err?.message || 'Failed to connect to pod.').trim() });
+    setComfyError(err?.message || 'Failed to connect to pod.');
+  } finally {
+    if (comfyConnectBtn) {
+      comfyConnectBtn.disabled = false;
+      comfyConnectBtn.textContent = 'Auto Connect ComfyUI';
+    }
+  }
+};
+
+const formatComfyAgo = (ts = 0) => {
+  const n = Number(ts || 0) || 0;
+  if (!n) return 'never';
+  const sec = Math.max(0, Math.round((Date.now() - n) / 1000));
+  if (sec < 2) return 'just now';
+  if (sec < 60) return `${sec}s ago`;
+  const min = Math.round(sec / 60);
+  if (min < 60) return `${min}m ago`;
+  const hr = Math.round(min / 60);
+  return `${hr}h ago`;
+};
+
+const renderComfyRunningProof = () => {
+  if (!comfyTruthChecks || !comfyTruthBadge || !comfyTruthMeta) return;
+  const snapshot = comfyLastStatusSnapshot && typeof comfyLastStatusSnapshot === 'object' ? comfyLastStatusSnapshot : {};
+  const runpodStatus = String(snapshot?.runpodStatus || '').trim().toLowerCase();
+  const podStatus = String(snapshot?.podStatus || '').trim().toLowerCase();
+  const ready = !!snapshot?.ready;
+  const healthStatus = Number(snapshot?.healthStatus || 0) || 0;
+  const podRunning = /run|active|ready/.test(runpodStatus) || /ready|waiting|launch|start/.test(podStatus);
+  const proxyHealthy = healthStatus === 200 || ready || podStatus === 'ready';
+  const heartbeatRecent = comfyProofLastProgressAt > 0 && Date.now() - comfyProofLastProgressAt < 45_000;
+  const promptSeen = !!(comfyProofLastPromptId || comfyProofLastCompletedPromptId);
+
+  const checks = [
+    { label: 'Pod running', ok: podRunning, warn: !podRunning },
+    { label: 'Proxy HTTP 200', ok: proxyHealthy, warn: !proxyHealthy },
+    { label: `Comfy heartbeat (${formatComfyAgo(comfyProofLastProgressAt)})`, ok: heartbeatRecent, warn: !heartbeatRecent },
+    { label: `Prompt activity (${comfyProofLastPromptId || comfyProofLastCompletedPromptId || 'none'})`, ok: promptSeen, warn: !promptSeen }
+  ];
+
+  comfyTruthChecks.innerHTML = '';
+  checks.forEach((item) => {
+    const row = document.createElement('div');
+    row.className = `comfy-truth__check ${item.ok ? 'ok' : item.warn ? 'warn' : ''}`.trim();
+    row.innerHTML = `<span class="comfy-truth__dot"></span><span>${item.label}</span>`;
+    comfyTruthChecks.appendChild(row);
+  });
+
+  const strongOk = podRunning && proxyHealthy && (heartbeatRecent || ready);
+  comfyTruthBadge.textContent = strongOk ? 'verified running' : ready ? 'reachable' : 'not verified';
+  comfyTruthBadge.classList.remove('ok', 'warn');
+  if (strongOk) comfyTruthBadge.classList.add('ok');
+  else comfyTruthBadge.classList.add('warn');
+
+  const detail = [];
+  detail.push(`Proxy: ${String(snapshot?.comfyUrl || snapshot?.proxyUrl || 'n/a').trim() || 'n/a'}`);
+  if (comfyProofLastPromptId) detail.push(`Last prompt: ${comfyProofLastPromptId}`);
+  if (comfyProofLastCompletedPromptId) detail.push(`Last completed: ${comfyProofLastCompletedPromptId} (${formatComfyAgo(comfyProofLastCompletedAt)})`);
+  detail.push(`Health: ${healthStatus || 'n/a'}`);
+  comfyTruthMeta.textContent = detail.join(' • ');
+};
+
+const formatComfySeconds = (value = 0) => {
+  const n = Number(value || 0);
+  if (!Number.isFinite(n) || n <= 0) return '0.00s';
+  return `${n.toFixed(2)}s`;
+};
+
+const formatComfyElapsedClock = (value = 0) => {
+  const total = Math.max(0, Math.floor(Number(value || 0) || 0));
+  const hh = Math.floor(total / 3600);
+  const mm = Math.floor((total % 3600) / 60);
+  const ss = total % 60;
+  if (hh > 0) return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
+  return `${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
+};
+
+const getComfySegmentElapsedSec = (segment = null, nowMs = Date.now()) => {
+  const entry = segment && typeof segment === 'object' ? segment : {};
+  const startedAtMs = Number(entry?.generationStartedAtMs || 0) || 0;
+  const frozenElapsedSec = Math.max(0, Number(entry?.generationElapsedSec || 0) || 0);
+  const state = String(entry?.state || '').trim().toLowerCase();
+  if ((state === 'running' || state === 'stopping') && startedAtMs > 0) {
+    return Math.max(frozenElapsedSec, Math.max(0, (nowMs - startedAtMs) / 1000));
+  }
+  return frozenElapsedSec;
+};
+
+const syncComfySegmentLiveTimer = () => {
+  const hasActive = Array.isArray(comfyQuickSegments) && comfyQuickSegments.some((seg) => {
+    const state = String(seg?.state || '').trim().toLowerCase();
+    return state === 'running' || state === 'stopping';
+  });
+  if (hasActive && !comfySegmentLiveTimer) {
+    comfySegmentLiveTimer = setInterval(() => {
+      if (!isComfyView()) return;
+      renderComfyQuickSegments();
+    }, 1000);
+  } else if (!hasActive && comfySegmentLiveTimer) {
+    clearInterval(comfySegmentLiveTimer);
+    comfySegmentLiveTimer = null;
+  }
+};
+
+const formatComfyHealthAge = (ts = 0) => {
+  const n = Number(ts || 0) || 0;
+  if (!n) return 'n/a';
+  const sec = Math.max(0, Math.round((Date.now() - n) / 1000));
+  if (sec < 2) return 'just now';
+  if (sec < 60) return `${sec}s`;
+  const min = Math.round(sec / 60);
+  return `${min}m`;
+};
+
+const deriveComfySegmentHealth = (segment = null) => {
+  const entry = segment && typeof segment === 'object' ? segment : {};
+  const health = entry?.health && typeof entry.health === 'object' ? entry.health : {};
+  const state = String(entry?.state || '').trim().toLowerCase();
+  const phase = String(entry?.phase || '').trim().toLowerCase();
+  const now = Date.now();
+  const lastEventAt = Number(health?.lastEventAt || 0) || 0;
+  const stale = state === 'running' && lastEventAt > 0 && now - lastEventAt > 30_000;
+  let status = String(health?.status || '').trim().toLowerCase();
+  if (!status) {
+    if (state === 'error') status = 'failed';
+    else if (state === 'done') status = 'healthy';
+    else if (state === 'canceled' || state === 'stopping') status = 'stale';
+    else if (stale) status = 'stale';
+    else if (/execut/.test(phase)) status = 'executing';
+    else if (/poll|history/.test(phase)) status = 'polling';
+    else if (/upload|patch|request|submit|prompt/.test(phase)) status = 'handoff';
+    else if (state === 'running') status = 'polling';
+    else status = 'queued';
+  }
+  const queueRemaining = Number(health?.queueRemaining || 0) || 0;
+  const currentNode = String(health?.currentNode || '').trim();
+  const currentNodeLabel = String(health?.currentNodeLabel || '').trim();
+  const progressPercent = Math.max(0, Math.min(100, Number(health?.progressPercent || 0) || 0));
+  const progressValue = Number(health?.progressValue || 0) || 0;
+  const progressMax = Number(health?.progressMax || 0) || 0;
+  const promptId = String(health?.promptId || '').trim() || String(entry?.result?.promptId || '').trim();
+  const elapsedSec = Number(health?.elapsedSec || 0) || 0;
+  const statusText = stale ? 'stale' : status;
+  const detail = [
+    promptId ? `prompt ${promptId}` : '',
+    currentNodeLabel ? `node ${currentNodeLabel}` : currentNode ? `node ${currentNode}` : '',
+    progressMax > 0 ? `progress ${progressPercent}% (${progressValue}/${progressMax})` : '',
+    queueRemaining > 0 ? `queue ${queueRemaining}` : '',
+    elapsedSec > 0 ? `${elapsedSec}s` : '',
+    `heartbeat ${formatComfyHealthAge(lastEventAt)}`
+  ].filter(Boolean).join(' • ');
+  return { status: statusText, detail };
+};
+
+const formatComfyMemoryGb = (value = 0, digits = 1) => {
+  const n = Number(value || 0);
+  if (!Number.isFinite(n) || n <= 0) return 'n/a';
+  return `${n.toFixed(digits)} GB`;
+};
+
+const deriveComfySegmentMemoryStats = (segment = null) => {
+  const health = segment?.health && typeof segment.health === 'object' ? segment.health : {};
+  const runtime = health?.runtimeStats && typeof health.runtimeStats === 'object' ? health.runtimeStats : {};
+  const gpuUsedGb = Number(runtime?.gpuUsedGb || 0) || 0;
+  const gpuTotalGb = Number(runtime?.gpuTotalGb || 0) || 0;
+  const gpuPct = Number(runtime?.gpuPct || 0) || 0;
+  const ramUsedGb = Number(runtime?.ramUsedGb || 0) || 0;
+  const ramTotalGb = Number(runtime?.ramTotalGb || 0) || 0;
+  const ramPct = Number(runtime?.ramPct || 0) || 0;
+  const procRssGb = Number(runtime?.processRssGb || 0) || 0;
+  const hasAny = gpuUsedGb > 0 || gpuTotalGb > 0 || ramUsedGb > 0 || ramTotalGb > 0 || procRssGb > 0;
+  return {
+    hasAny,
+    gpuUsedGb,
+    gpuTotalGb,
+    gpuPct: Math.max(0, Math.min(100, gpuPct)),
+    ramUsedGb,
+    ramTotalGb,
+    ramPct: Math.max(0, Math.min(100, ramPct)),
+    procRssGb
+  };
+};
+
+const getComfySegmentWorkflowNodes = (segment = null) => {
+  const entry = segment && typeof segment === 'object' ? segment : {};
+  const direct = Array.isArray(entry?.workflowNodes) ? entry.workflowNodes : [];
+  if (direct.length) {
+    return direct
+      .map((node, index) => ({
+        nodeId: String(node?.nodeId || node?.id || '').trim(),
+        order: Number(node?.order || index) || index,
+        title: String(node?.title || '').trim(),
+        classType: String(node?.classType || '').trim(),
+        label: String(node?.label || '').trim(),
+        rawNodeCount: Number(node?.rawNodeCount || 0) || 0
+      }))
+      .filter((node) => node.nodeId);
+  }
+  const resultNodes = Array.isArray(entry?.result?.workflowNodes) ? entry.result.workflowNodes : [];
+  return resultNodes
+    .map((node, index) => ({
+      nodeId: String(node?.nodeId || node?.id || '').trim(),
+      order: Number(node?.order || index) || index,
+      title: String(node?.title || '').trim(),
+      classType: String(node?.classType || '').trim(),
+      label: String(node?.label || '').trim(),
+      rawNodeCount: Number(node?.rawNodeCount || 0) || 0
+    }))
+    .filter((node) => node.nodeId);
+};
+
+const deriveComfySegmentWorkflowTimeline = (segment = null) => {
+  const entry = segment && typeof segment === 'object' ? segment : {};
+  const nodes = getComfySegmentWorkflowNodes(entry);
+  if (!nodes.length) {
+    return { nodes: [], total: 0, completedCount: 0, percent: 0 };
+  }
+  const health = entry?.health && typeof entry.health === 'object' ? entry.health : {};
+  const result = entry?.result && typeof entry.result === 'object' ? entry.result : {};
+  const state = String(entry?.state || '').trim().toLowerCase();
+  const workflowNodeIds = new Set(nodes.map((node) => String(node?.nodeId || '').trim()).filter(Boolean));
+  const toMainTimelineNodeId = (nodeId = '') => {
+    const clean = String(nodeId || '').trim();
+    if (!clean) return '';
+    if (workflowNodeIds.has(clean)) return clean;
+    const prefix = clean.includes(':') ? clean.split(':')[0].trim() : clean;
+    return workflowNodeIds.has(prefix) ? prefix : clean;
+  };
+  const currentNode = String(health?.currentNode || '').trim();
+  const currentNodeLabel = String(health?.currentNodeLabel || '').trim();
+  const progressPercent = Math.max(0, Math.min(100, Number(health?.progressPercent || 0) || 0));
+  const progressValue = Number(health?.progressValue || 0) || 0;
+  const progressMax = Number(health?.progressMax || 0) || 0;
+  const history = Array.isArray(health?.workflowNodeHistory)
+    ? health.workflowNodeHistory.map((nodeId) => String(nodeId || '').trim()).filter(Boolean)
+    : [];
+  const labelMap = health?.workflowNodeLabels && typeof health.workflowNodeLabels === 'object'
+    ? health.workflowNodeLabels
+    : {};
+  const visited = new Set(history);
+  const patchedIds = new Set();
+  const patchedNodeIds = result?.patchedNodeIds && typeof result.patchedNodeIds === 'object' ? result.patchedNodeIds : {};
+  Object.values(patchedNodeIds).forEach((nodeId) => {
+    const clean = toMainTimelineNodeId(nodeId);
+    if (clean) patchedIds.add(clean);
+  });
+  const patchedLengthTargets = Array.isArray(result?.patchedLengthTargets) ? result.patchedLengthTargets : [];
+  patchedLengthTargets.forEach((target) => {
+    const clean = toMainTimelineNodeId(target?.nodeId);
+    if (clean) patchedIds.add(clean);
+  });
+  const outputIds = new Set(
+    [
+      toMainTimelineNodeId(result?.outputSelection?.preferredOutputNodeId || ''),
+      toMainTimelineNodeId(result?.outputSelection?.stage2NodeId || '')
+    ].filter(Boolean)
+  );
+
+  const timelineNodes = nodes.map((node, index) => {
+    const nodeId = String(node?.nodeId || '').trim();
+    const fallbackLabel = [String(node?.title || '').trim(), String(node?.classType || '').trim()].filter(Boolean).join(' • ') || nodeId;
+    const label = String(labelMap?.[nodeId] || node?.label || '').trim() || fallbackLabel;
+    let nodeState = 'queued';
+    let nodePercent = 0;
+    if (state === 'done') {
+      nodeState = 'done';
+      nodePercent = 100;
+    } else if (state === 'error' && currentNode && currentNode === nodeId) {
+      nodeState = 'error';
+      nodePercent = progressMax > 0 ? progressPercent : 100;
+    } else if (currentNode && currentNode === nodeId) {
+      nodeState = 'active';
+      nodePercent = progressMax > 0 ? progressPercent : 14;
+    } else if (visited.has(nodeId)) {
+      nodeState = 'done';
+      nodePercent = 100;
+    }
+    const rawTitle = String(node?.title || '').trim();
+    const rawClass = String(node?.classType || '').trim();
+    const titleNorm = rawTitle.toLowerCase();
+    const classNorm = rawClass.toLowerCase().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
+    const hasCustomTitle = !!rawTitle && titleNorm !== classNorm;
+    const isImportant = patchedIds.has(nodeId) || outputIds.has(nodeId);
+    return {
+      ...node,
+      label,
+      shortLabel: String(node?.title || '').trim() || String(node?.classType || '').trim() || `Node ${index + 1}`,
+      titleNorm,
+      classNorm,
+      hasCustomTitle,
+      nodeState,
+      nodePercent,
+      nodeProgressText:
+        currentNode === nodeId && progressMax > 0
+          ? `${progressValue}/${progressMax}`
+          : nodeState === 'done'
+          ? 'done'
+          : nodeState === 'error'
+          ? 'failed'
+          : 'waiting',
+      isImportant
+    };
+  });
+  const nodeById = new Map(timelineNodes.map((node) => [String(node?.nodeId || '').trim(), node]));
+  const observedIds = history.slice();
+  if (currentNode && !observedIds.includes(currentNode)) observedIds.push(currentNode);
+  const keepIds = new Set();
+  const seenMilestones = new Set();
+  let lastGenericSig = '';
+  observedIds.forEach((nodeId) => {
+    const node = nodeById.get(String(nodeId || '').trim());
+    if (!node) return;
+    const milestoneSig = node.hasCustomTitle
+      ? `title:${node.titleNorm || node.shortLabel.toLowerCase()}`
+      : `class:${node.classNorm || String(node?.classType || '').trim().toLowerCase()}`;
+    const shouldKeep =
+      node.isImportant ||
+      node.hasCustomTitle ||
+      node.nodeState === 'active' ||
+      milestoneSig !== lastGenericSig;
+    lastGenericSig = milestoneSig;
+    if (!shouldKeep) return;
+    if (seenMilestones.has(milestoneSig) && !node.isImportant && node.nodeState !== 'active') return;
+    seenMilestones.add(milestoneSig);
+    keepIds.add(node.nodeId);
+  });
+  timelineNodes.forEach((node) => {
+    if (node.isImportant) keepIds.add(node.nodeId);
+  });
+  const observedOrderMax = observedIds.reduce((max, nodeId) => {
+    const node = nodeById.get(String(nodeId || '').trim());
+    return node ? Math.max(max, Number(node?.order || 0) || 0) : max;
+  }, -1);
+  const futurePreview = timelineNodes.filter((node) =>
+    !keepIds.has(node.nodeId) &&
+    (node.hasCustomTitle || node.isImportant) &&
+    (observedOrderMax < 0 || (Number(node?.order || 0) || 0) > observedOrderMax)
+  );
+  const maxFuturePreview = observedIds.length > 0 ? 6 : 8;
+  futurePreview.slice(0, maxFuturePreview).forEach((node) => keepIds.add(node.nodeId));
+  let visibleNodes = timelineNodes.filter((node) => keepIds.has(node.nodeId));
+  if (!visibleNodes.length) {
+    visibleNodes = timelineNodes.filter((node) => node.isImportant || node.hasCustomTitle).slice(0, 10);
+  }
+  if (!visibleNodes.length) {
+    visibleNodes = timelineNodes.slice(0, 8);
+  }
+  const completedCount = visibleNodes.filter((node) => node.nodeState === 'done').length;
+  const total = visibleNodes.length;
+  const progressUnits = visibleNodes.reduce((sum, node) => sum + Math.max(0, Math.min(100, Number(node?.nodePercent || 0) || 0)), 0);
+  const percent = total ? Math.max(0, Math.min(100, Math.round(progressUnits / total))) : 0;
+  return { nodes: visibleNodes, total, completedCount, percent, activeNode: currentNodeLabel || currentNode || '' };
+};
+
+const setComfyQuickStatus = (message = '', isError = false) => {
+  if (!comfyQuickStatus) return;
+  const text = String(message || '').trim() || 'Waiting for inputs.';
+  comfyQuickStatus.textContent = text;
+  comfyQuickStatus.style.color = isError ? '#ffb7b7' : '';
+};
+
+const toComfyAspectRatioString = (width = 0, height = 0) => {
+  const w = Number(width || 0);
+  const h = Number(height || 0);
+  if (!Number.isFinite(w) || !Number.isFinite(h) || w <= 0 || h <= 0) return '';
+  const roundedW = Math.max(1, Math.round(w));
+  const roundedH = Math.max(1, Math.round(h));
+  return `${roundedW} / ${roundedH}`;
+};
+
+const getComfyShellAspectRatio = (segment = null) => {
+  const segRatio = String(segment?.imageAspectRatio || segment?.result?.submittedInputs?.imageAspectRatio || '').trim();
+  if (/^\d+(\.\d+)?\s*\/\s*\d+(\.\d+)?$/.test(segRatio)) return segRatio.replace(/\s+/g, ' ');
+  const globalRatio = String(comfyInputImageAspectRatio || '').trim();
+  if (/^\d+(\.\d+)?\s*\/\s*\d+(\.\d+)?$/.test(globalRatio)) return globalRatio.replace(/\s+/g, ' ');
+  return '16 / 9';
+};
+
+const getComfyShellMaxWidth = (ratioText = '') => {
+  const raw = String(ratioText || '').trim();
+  const match = raw.match(/^(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/);
+  if (!match) return '520px';
+  const w = Number(match[1] || 0);
+  const h = Number(match[2] || 0);
+  if (!Number.isFinite(w) || !Number.isFinite(h) || w <= 0 || h <= 0) return '520px';
+  const ratio = w / h;
+  if (ratio < 0.85) return '280px';
+  if (ratio < 1.15) return '360px';
+  return '520px';
+};
+
+const appendComfySegmentTerminalByIndex = (listIndex = -1, message = '') => {
+  const idx = Number(listIndex);
+  const text = String(message || '').trim();
+  if (!Number.isFinite(idx) || idx < 0 || idx >= comfyQuickSegments.length || !text) return;
+  const existing = comfyQuickSegments[idx] || {};
+  const prevLines = Array.isArray(existing?.terminalLogs) ? existing.terminalLogs : [];
+  const ts = new Date().toLocaleTimeString();
+  const line = `[${ts}] ${text}`;
+  const nextLines = [...prevLines, line];
+  while (nextLines.length > COMFY_SEGMENT_TERMINAL_MAX_LINES) nextLines.shift();
+  comfyQuickSegments[idx] = {
+    ...existing,
+    terminalLogs: nextLines
+  };
+};
+
+const getComfySegmentPreviewKey = (segment = null, segIdx = 0) =>
+  String(segment?.id || segment?.index || `seg-${segIdx + 1}`).trim() || `seg-${segIdx + 1}`;
+
+const isComfyVideoFile = (file = null) => /\.(mp4|mov|webm|mkv|avi)$/i.test(String(file?.filename || file?.url || ''));
+
+const getComfySegmentDisplayFile = (segment = null) => {
+  const result = segment?.result && typeof segment.result === 'object' ? segment.result : {};
+  const primary = result?.primaryFile && typeof result.primaryFile === 'object' ? result.primaryFile : null;
+  if (primary && isComfyVideoFile(primary)) return primary;
+  const files = Array.isArray(result?.files) ? result.files : [];
+  const videos = files.filter(isComfyVideoFile);
+  return videos[videos.length - 1] || null;
+};
+
+const getComfySegmentAnyOutputFile = (segment = null) => {
+  const result = segment?.result && typeof segment.result === 'object' ? segment.result : {};
+  const displayFile = getComfySegmentDisplayFile(segment);
+  if (displayFile) return displayFile;
+  const primary = result?.primaryFile && typeof result.primaryFile === 'object' ? result.primaryFile : null;
+  if (primary) return primary;
+  const files = Array.isArray(result?.files) ? result.files : [];
+  return files[files.length - 1] || null;
+};
+
+const ensureComfySegmentLocalPreview = async (segment = null, segIdx = 0) => {
+  const displayFile = getComfySegmentDisplayFile(segment);
+  const remoteUrl = String(displayFile?.url || '').trim();
+  if (!remoteUrl || !window.electronAPI?.cacheRemoteFile) return;
+  const previewKey = getComfySegmentPreviewKey(segment, segIdx);
+  if (comfySegmentPreviewCacheInFlight.get(previewKey)) return;
+  const existingLocalPath = String(displayFile?.localPath || '').trim();
+  const existingLocalUrl = String(displayFile?.localUrl || '').trim();
+  if (existingLocalPath || existingLocalUrl) return;
+  comfySegmentPreviewCacheInFlight.set(previewKey, true);
+  try {
+    const cached = await window.electronAPI.cacheRemoteFile({
+      url: remoteUrl,
+      sceneId: `comfy-seg-${Number(segment?.index || segIdx + 1) || segIdx + 1}`,
+      kind: 'video'
+    });
+    if (!cached?.success || !cached?.path) return;
+    const currentIdx = comfyQuickSegments.findIndex((entry, idx) => getComfySegmentPreviewKey(entry, idx) === previewKey);
+    if (currentIdx < 0) return;
+    const current = comfyQuickSegments[currentIdx];
+    const currentDisplayFile = getComfySegmentDisplayFile(current);
+    const currentRemoteUrl = String(currentDisplayFile?.url || '').trim();
+    if (!currentRemoteUrl || currentRemoteUrl !== remoteUrl) return;
+    const currentResult = current?.result && typeof current.result === 'object' ? current.result : {};
+    const currentPrimary = currentResult?.primaryFile && typeof currentResult.primaryFile === 'object' ? currentResult.primaryFile : {};
+    const cachePatch = {
+      localPath: String(cached.path || '').trim(),
+      localUrl: toFileUrlSafe(String(cached.path || '').trim())
+    };
+    const nextFiles = Array.isArray(currentResult?.files)
+      ? currentResult.files.map((file) => {
+          const same =
+            String(file?.filename || '') === String(currentDisplayFile?.filename || '') &&
+            String(file?.subfolder || '') === String(currentDisplayFile?.subfolder || '') &&
+            String(file?.type || '') === String(currentDisplayFile?.type || '');
+          return same ? { ...file, ...cachePatch } : file;
+        })
+      : [];
+    comfyQuickSegments[currentIdx] = {
+      ...current,
+      result: {
+        ...currentResult,
+        files: nextFiles,
+        primaryFile: {
+          ...currentPrimary,
+          ...(String(currentPrimary?.url || '').trim() === remoteUrl ? cachePatch : {})
+        }
+      }
+    };
+    renderComfyQuickSegments();
+    scheduleSave();
+  } catch (_err) {
+  } finally {
+    comfySegmentPreviewCacheInFlight.delete(previewKey);
+  }
+};
+
+const setComfyQuickProgressState = ({ visible = false, percent = 0, text = '', error = false } = {}) => {
+  if (!comfyQuickProgress || !comfyQuickProgressFill || !comfyQuickProgressText) return;
+  comfyQuickProgress.classList.toggle('hidden', !visible);
+  const bounded = Math.max(0, Math.min(100, Number(percent || 0) || 0));
+  comfyQuickProgressFill.style.width = `${bounded}%`;
+  comfyQuickProgressFill.style.background = error
+    ? 'linear-gradient(90deg, #ff8b8b, #ff5f7a)'
+    : 'linear-gradient(90deg, color-mix(in srgb, var(--accent-2) 85%, transparent), color-mix(in srgb, var(--accent) 85%, transparent))';
+  comfyQuickProgressText.textContent = String(text || '').trim() || (visible ? 'Working...' : '');
+};
+
+const setComfyQuickBusy = (busy = false) => {
+  comfyQuickBusy = !!busy;
+  if (comfyPrepareBtn) comfyPrepareBtn.disabled = comfyQuickBusy;
+  if (comfyRunAllBtn) comfyRunAllBtn.disabled = comfyQuickBusy || !comfyQuickSegments.length;
+  if (comfySegmentsList) renderComfyQuickSegments();
+};
+
+const getElectronFilePath = (file = null) => {
+  const raw = String(file?.path || '').trim();
+  return raw;
+};
+
+const setComfyWorkflowMeta = (text = '') => {
+  void text;
+};
+
+const setComfyWorkflowSelectMeta = (text = '') => {
+  if (!comfyWorkflowSelectMeta) return;
+  comfyWorkflowSelectMeta.textContent = String(text || 'Only API-format workflows are listed.').trim() || 'Only API-format workflows are listed.';
+};
+
+const setComfyWorkflowSourceMeta = (text = '') => {
+  if (!comfyWorkflowSourceMeta) return;
+  const detail = String(text || '').trim() || 'Source: connect ComfyUI to load API templates.';
+  comfyWorkflowSourceMeta.textContent = detail.startsWith('Source:') ? detail : `Source: ${detail}`;
+};
+
+const setComfyWorkflowEditorMeta = (text = '') => {
+  if (!comfyWorkflowEditorMeta) return;
+  comfyWorkflowEditorMeta.textContent =
+    String(text || '').trim() ||
+    "Visual editor: edit a normal Comfy workflow, then save the open editor graph as the app's API workflow.";
+};
+
+const setComfyWorkflowLoadingState = (loading = false) => {
+  const active = !!loading;
+  if (comfyWorkflowStatusDot) comfyWorkflowStatusDot.classList.toggle('is-loading', active);
+  if (comfyWorkflowRefreshBtn) {
+    comfyWorkflowRefreshBtn.classList.toggle('is-loading', active);
+    comfyWorkflowRefreshBtn.textContent = active ? 'Refreshing...' : 'Refresh';
+  }
+};
+
+const formatComfyWorkflowSource = ({ proxyUrl = '', catalogEndpoint = '', workflows = [], scannedCandidates = 0, totalCandidates = 0 } = {}) => {
+  const proxy = String(proxyUrl || '').trim();
+  const endpoint = String(catalogEndpoint || '').trim() || '/api/workflow_templates';
+  let hostLabel = proxy;
+  try {
+    hostLabel = proxy ? new URL(proxy).host : '';
+  } catch (_err) {
+    hostLabel = proxy;
+  }
+  const listed = Array.isArray(workflows) ? workflows.length : 0;
+  const scanned = Math.max(0, Number(scannedCandidates || 0) || 0);
+  const total = Math.max(0, Number(totalCandidates || 0) || 0);
+  const scopeLabel = total > scanned && scanned > 0 ? ` • scanned ${scanned}/${total}` : scanned > 0 ? ` • scanned ${scanned}` : '';
+  const listLabel = `${listed} listed${scopeLabel}`;
+  return hostLabel
+    ? `Source: ${hostLabel}${endpoint} • ${listLabel}`
+    : `Source: ${endpoint} • ${listLabel}`;
+};
+
+const updateComfyWorkflowDebugMeta = (_reason = '') => {};
+
+const renderComfyWorkflowSelector = () => {
+  if (!comfyWorkflowSelect) return;
+  const selectedFromStorage = String(localStorage.getItem(COMFY_SELECTED_WORKFLOW_ID_KEY) || '').trim();
+  const selectedFromState = String(comfyWorkflowPinnedId || comfyWorkflowSelectedId || selectedFromStorage).trim();
+  const list = Array.isArray(comfyWorkflowCatalog) ? comfyWorkflowCatalog : [];
+  comfyWorkflowSelect.innerHTML = '';
+  if (!list.length) {
+    const empty = document.createElement('option');
+    empty.value = '';
+    empty.textContent = 'No API workflows found';
+    comfyWorkflowSelect.appendChild(empty);
+    comfyWorkflowSelect.disabled = true;
+    updateComfyWorkflowDebugMeta('render-empty');
+    return;
+  }
+  const placeholder = document.createElement('option');
+  placeholder.value = '';
+  placeholder.textContent = 'Select API workflow...';
+  comfyWorkflowSelect.appendChild(placeholder);
+  list.forEach((workflow) => {
+    const id = String(workflow?.id || '').trim();
+    if (!id) return;
+    const option = document.createElement('option');
+    option.value = id;
+    const category = String(workflow?.category || '').trim();
+    const name = String(workflow?.name || id).trim();
+    option.textContent = category ? `${category} / ${name}` : name;
+    comfyWorkflowSelect.appendChild(option);
+  });
+  if (selectedFromState && !list.find((entry) => String(entry?.id || '').trim() === selectedFromState)) {
+    const sticky = document.createElement('option');
+    sticky.value = selectedFromState;
+    sticky.textContent =
+      selectedFromState === 'persisted://current'
+        ? 'saved / Current editor-saved API workflow'
+        : `Selected (not in latest list): ${selectedFromState}`;
+    comfyWorkflowSelect.appendChild(sticky);
+  }
+  comfyWorkflowSelect.disabled = false;
+  const hasSelected = !!Array.from(comfyWorkflowSelect.options).find((opt) => String(opt?.value || '').trim() === selectedFromState);
+  if (hasSelected) {
+    comfyWorkflowSelect.value = selectedFromState;
+    comfyWorkflowSelectedId = selectedFromState;
+    comfyWorkflowPinnedId = selectedFromState;
+    try {
+      localStorage.setItem(COMFY_SELECTED_WORKFLOW_ID_KEY, selectedFromState);
+    } catch (_err) {}
+  } else {
+    comfyWorkflowSelect.value = '';
+  }
+  updateComfyWorkflowDebugMeta('render');
+};
+
+const isComfyView = (view = activeView) => {
+  const name = String(view || '').trim();
+  return name === 'comfy' || name === 'comfy-video' || name === 'comfy-image';
+};
+
+const setComfyAudioMeta = (text = '') => {
+  if (comfyAudioFileMeta) comfyAudioFileMeta.textContent = String(text || 'No audio selected.').trim() || 'No audio selected.';
+};
+
+const updateComfyTestModeUi = () => {
+  const cleanSec = normalizeComfyTestSegmentSec(comfyQuickTestSegmentSec);
+  comfyQuickTestSegmentSec = cleanSec;
+  if (comfyTestSegmentSecInput) comfyTestSegmentSecInput.value = String(cleanSec);
+  if (comfyTestSegmentSecValue) comfyTestSegmentSecValue.textContent = `${cleanSec}s`;
+  const leadSilence = normalizeComfyLeadSilenceSec(comfyLeadSilenceSec);
+  comfyLeadSilenceSec = leadSilence;
+  if (comfyLeadSilenceSecInput) comfyLeadSilenceSecInput.value = leadSilence.toFixed(1);
+  if (comfyLeadSilenceSecValue) comfyLeadSilenceSecValue.textContent = `${leadSilence.toFixed(1)}s`;
+  if (comfyTestModeToggle) comfyTestModeToggle.disabled = comfyQuickFullAudioMode;
+  if (comfyTestSegmentControls) comfyTestSegmentControls.classList.toggle('hidden', comfyQuickFullAudioMode || !comfyQuickTestMode);
+};
+
+const syncComfyAssetBypassUi = () => {
+  const enabled = normalizeComfyAssetCheckerBypass(comfyBypassAssetChecker);
+  comfyBypassAssetChecker = enabled;
+  if (comfyVideoAssetBypassToggle) comfyVideoAssetBypassToggle.checked = enabled;
+  if (comfyImageAssetBypassToggle) comfyImageAssetBypassToggle.checked = enabled;
+};
+
+const setComfyAssetCheckerBypass = (enabled = false, { announce = false } = {}) => {
+  comfyBypassAssetChecker = normalizeComfyAssetCheckerBypass(enabled);
+  try {
+    localStorage.setItem(COMFY_BYPASS_ASSET_CHECKER_KEY, comfyBypassAssetChecker ? '1' : '0');
+  } catch (_err) {}
+  syncComfyAssetBypassUi();
+  if (announce) {
+    const message = comfyBypassAssetChecker
+      ? 'Comfy asset checker bypass enabled. Automatic workflow verification is now skipped.'
+      : 'Comfy asset checker bypass disabled. Automatic workflow verification is enabled again.';
+    setComfyQuickStatus(message);
+    setComfyImageStatus(message);
+  }
+};
+
+const refreshComfyAudioMetaWithDuration = () => {
+  const base = comfyQuickAudioSource?.path
+    ? `Selected ${String(comfyQuickAudioSource?.name || comfyQuickAudioSource.path || '').trim()}`
+    : 'No audio selected.';
+  if (!comfyQuickAudioSource?.path || !comfyAudioPreview) {
+    setComfyAudioMeta(base);
+    return;
+  }
+  const duration = Number(comfyAudioPreview.duration || 0);
+  if (Number.isFinite(duration) && duration > 0) {
+    comfyAudioSourceDurationSec = duration;
+    const start = normalizeComfyAudioTrimSec(comfyAudioTrimStartSec, duration);
+    const end = normalizeComfyAudioTrimSec(comfyAudioTrimEndSec || duration, duration);
+    const safeEnd = end > start ? end : duration;
+    setComfyAudioMeta(`${base} • ${formatComfySeconds(duration)} duration • using ${formatComfySeconds(start)} to ${formatComfySeconds(safeEnd)}`);
+  } else {
+    setComfyAudioMeta(base);
+  }
+};
+
+const updateComfyAudioTrimUi = ({ syncPreview = false } = {}) => {
+  const duration = Math.max(0, Number(comfyAudioSourceDurationSec || comfyAudioPreview?.duration || 0) || 0);
+  if (!duration || !comfyQuickAudioSource?.path) {
+    comfyAudioSourceDurationSec = duration;
+    comfyAudioTrimStartSec = 0;
+    comfyAudioTrimEndSec = 0;
+    if (comfyAudioTrimEditor) comfyAudioTrimEditor.classList.add('hidden');
+    if (comfyAudioTrimMeta) comfyAudioTrimMeta.textContent = 'Select the start and end points to use for Step 1.';
+    if (comfyAudioTrimStartValue) comfyAudioTrimStartValue.textContent = '0.00s';
+    if (comfyAudioTrimEndValue) comfyAudioTrimEndValue.textContent = '0.00s';
+    if (comfyAudioTrimSelection) {
+      comfyAudioTrimSelection.style.left = '0%';
+      comfyAudioTrimSelection.style.width = '100%';
+    }
+    if (comfyAudioTrimPlayhead) comfyAudioTrimPlayhead.style.left = '0%';
+    return;
+  }
+  comfyAudioSourceDurationSec = duration;
+  let start = normalizeComfyAudioTrimSec(comfyAudioTrimStartSec, duration);
+  let end = normalizeComfyAudioTrimSec(comfyAudioTrimEndSec || duration, duration);
+  if (end <= start + 0.05) {
+    if (syncPreview && comfyAudioPreview) {
+      const current = normalizeComfyAudioTrimSec(comfyAudioPreview.currentTime || 0, duration);
+      if (current > start + 0.05) end = current;
+      else start = Math.max(0, Math.min(current, duration - 0.05));
+    }
+    if (end <= start + 0.05) end = Math.min(duration, start + 0.05);
+    if (end <= start + 0.05) start = Math.max(0, end - 0.05);
+  }
+  comfyAudioTrimStartSec = start;
+  comfyAudioTrimEndSec = end;
+  if (comfyAudioTrimEditor) comfyAudioTrimEditor.classList.remove('hidden');
+  if (comfyAudioTrimStartInput) {
+    comfyAudioTrimStartInput.max = duration.toFixed(2);
+    comfyAudioTrimStartInput.value = start.toFixed(2);
+  }
+  if (comfyAudioTrimEndInput) {
+    comfyAudioTrimEndInput.max = duration.toFixed(2);
+    comfyAudioTrimEndInput.value = end.toFixed(2);
+  }
+  if (comfyAudioTrimStartValue) comfyAudioTrimStartValue.textContent = formatComfySeconds(start);
+  if (comfyAudioTrimEndValue) comfyAudioTrimEndValue.textContent = formatComfySeconds(end);
+  if (comfyAudioTrimMeta) {
+    const selected = Math.max(0, end - start);
+    comfyAudioTrimMeta.textContent = `Using ${formatComfySeconds(start)} to ${formatComfySeconds(end)} of ${formatComfySeconds(duration)} • selected ${formatComfySeconds(selected)}.`;
+  }
+  const startPct = duration > 0 ? (start / duration) * 100 : 0;
+  const endPct = duration > 0 ? (end / duration) * 100 : 100;
+  const playheadTime = normalizeComfyAudioTrimSec(comfyAudioPreview?.currentTime || 0, duration);
+  const playheadPct = duration > 0 ? (playheadTime / duration) * 100 : 0;
+  if (comfyAudioTrimSelection) {
+    comfyAudioTrimSelection.style.left = `${Math.max(0, Math.min(100, startPct))}%`;
+    comfyAudioTrimSelection.style.width = `${Math.max(0, Math.min(100, endPct - startPct))}%`;
+  }
+  if (comfyAudioTrimPlayhead) comfyAudioTrimPlayhead.style.left = `${Math.max(0, Math.min(100, playheadPct))}%`;
+  refreshComfyAudioMetaWithDuration();
+};
+
+const getComfyAudioTrimBounds = () => {
+  const duration = Math.max(0, Number(comfyAudioSourceDurationSec || comfyAudioPreview?.duration || 0) || 0);
+  const start = normalizeComfyAudioTrimSec(comfyAudioTrimStartSec, duration);
+  const end = normalizeComfyAudioTrimSec(comfyAudioTrimEndSec || duration, duration);
+  return {
+    duration,
+    start,
+    end: end > start ? end : duration
+  };
+};
+
+const seekComfyAudioPreview = (timeSec = 0, { clampToTrim = false } = {}) => {
+  if (!comfyAudioPreview) return;
+  const { duration, start, end } = getComfyAudioTrimBounds();
+  if (!duration) return;
+  let target = normalizeComfyAudioTrimSec(timeSec, duration);
+  if (clampToTrim) target = Math.max(start, Math.min(end, target));
+  try {
+    comfyAudioPreview.currentTime = target;
+  } catch (_err) {}
+  updateComfyAudioTrimUi();
+};
+
+const syncComfyAudioPreviewToTrimStart = ({ force = false } = {}) => {
+  if (!comfyAudioPreview) return;
+  const { duration, start, end } = getComfyAudioTrimBounds();
+  if (!duration) return;
+  const current = normalizeComfyAudioTrimSec(comfyAudioPreview.currentTime || 0, duration);
+  const shouldSnap = force || current < start - 0.02 || current > end + 0.02 || current <= 0.02;
+  if (!shouldSnap) return;
+  seekComfyAudioPreview(start, { clampToTrim: true });
+};
+
+const setComfyImageMeta = (text = '') => {
+  if (comfyImageFileMeta) comfyImageFileMeta.textContent = String(text || 'No image selected.').trim() || 'No image selected.';
+};
+
+const applyComfyProjectState = (state = {}) => {
+  const next = state && typeof state === 'object' ? state : {};
+  const workflowSelectedId = String(next.workflowSelectedId || '').trim();
+  const workflowPinnedId = String(next.workflowPinnedId || '').trim();
+  comfyWorkflowSelectedId = workflowSelectedId;
+  comfyWorkflowPinnedId = workflowPinnedId || workflowSelectedId;
+  comfyWorkflowCatalogProxy = String(next.workflowCatalogProxy || comfyWorkflowCatalogProxy || '').trim();
+  comfyQuickFullAudioMode = !!(next.fullAudioMode ?? comfyQuickFullAudioMode ?? (localStorage.getItem(COMFY_FULL_AUDIO_MODE_KEY) === '1'));
+  comfyQuickTestMode = comfyQuickFullAudioMode ? false : !!next.testMode;
+  comfyQuickTestSegmentSec = normalizeComfyTestSegmentSec(
+    next.testSegmentSec || comfyQuickTestSegmentSec || localStorage.getItem(COMFY_TEST_SEGMENT_SEC_KEY) || 2
+  );
+  comfyLeadSilenceSec = normalizeComfyLeadSilenceSec(
+    next.leadSilenceSec ?? comfyLeadSilenceSec ?? localStorage.getItem(COMFY_LEAD_SILENCE_SEC_KEY) ?? 1.5
+  );
+  comfyBypassAssetChecker = normalizeComfyAssetCheckerBypass(
+    next.bypassAssetChecker ?? comfyBypassAssetChecker ?? (localStorage.getItem(COMFY_BYPASS_ASSET_CHECKER_KEY) === '1')
+  );
+  comfyVramMode = normalizeComfyVramMode(next.comfyVramMode || comfyVramMode || localStorage.getItem(COMFY_VRAM_MODE_KEY) || 'normal');
+  if (comfyFullAudioToggle) comfyFullAudioToggle.checked = comfyQuickFullAudioMode;
+  if (comfyTestModeToggle) comfyTestModeToggle.checked = comfyQuickTestMode;
+  if (comfyVramModeSelect) comfyVramModeSelect.value = comfyVramMode;
+  try {
+    localStorage.setItem(COMFY_FULL_AUDIO_MODE_KEY, comfyQuickFullAudioMode ? '1' : '0');
+    localStorage.setItem(COMFY_TEST_MODE_KEY, comfyQuickTestMode ? '1' : '0');
+    localStorage.setItem(COMFY_TEST_SEGMENT_SEC_KEY, String(comfyQuickTestSegmentSec));
+    localStorage.setItem(COMFY_LEAD_SILENCE_SEC_KEY, String(comfyLeadSilenceSec));
+    localStorage.setItem(COMFY_BYPASS_ASSET_CHECKER_KEY, comfyBypassAssetChecker ? '1' : '0');
+    localStorage.setItem(COMFY_VRAM_MODE_KEY, comfyVramMode);
+  } catch (_err) {}
+  updateComfyTestModeUi();
+  syncComfyAssetBypassUi();
+  comfyPreferredOutputNodeId = String(next.preferredOutputNodeId || comfyPreferredOutputNodeId || localStorage.getItem(COMFY_PREFERRED_OUTPUT_NODE_ID_KEY) || '').trim();
+  comfyStage1SeedControl = normalizeComfyStage1SeedControl(
+    next.stage1SeedControl || comfyStage1SeedControl || localStorage.getItem(COMFY_STAGE1_SEED_CONTROL_KEY) || 'random'
+  );
+  comfyStage1Seed = normalizeComfyStage1Seed(
+    next.stage1Seed || comfyStage1Seed || localStorage.getItem(COMFY_STAGE1_SEED_KEY) || ''
+  );
+  comfyInputImageAspectRatio = String(next.inputImageAspectRatio || comfyInputImageAspectRatio || '').trim();
+  if (comfyOutputNodeInput) comfyOutputNodeInput.value = comfyPreferredOutputNodeId;
+  if (comfyStage1SeedControlSelect) comfyStage1SeedControlSelect.value = comfyStage1SeedControl;
+  if (comfyStage1SeedInput) comfyStage1SeedInput.value = comfyStage1Seed;
+  try {
+    if (comfyPreferredOutputNodeId) localStorage.setItem(COMFY_PREFERRED_OUTPUT_NODE_ID_KEY, comfyPreferredOutputNodeId);
+    localStorage.setItem(COMFY_STAGE1_SEED_CONTROL_KEY, comfyStage1SeedControl);
+    if (comfyStage1Seed) localStorage.setItem(COMFY_STAGE1_SEED_KEY, comfyStage1Seed);
+    else localStorage.removeItem(COMFY_STAGE1_SEED_KEY);
+  } catch (_err) {}
+  try {
+    if (comfyWorkflowSelectedId) localStorage.setItem(COMFY_SELECTED_WORKFLOW_ID_KEY, comfyWorkflowSelectedId);
+  } catch (_err) {}
+
+  const audioSource = next.audioSource && typeof next.audioSource === 'object' ? next.audioSource : {};
+  const imageSource = next.imageSource && typeof next.imageSource === 'object' ? next.imageSource : {};
+  const audioTrim = next.audioTrim && typeof next.audioTrim === 'object' ? next.audioTrim : {};
+  comfyQuickAudioSource = {
+    path: String(audioSource.path || '').trim(),
+    name: String(audioSource.name || '').trim()
+  };
+  comfyQuickImageSource = {
+    path: String(imageSource.path || '').trim(),
+    name: String(imageSource.name || '').trim()
+  };
+  comfyAudioSourceDurationSec = Math.max(0, Number(audioTrim.sourceDurationSec || 0) || 0);
+  comfyAudioTrimStartSec = Math.max(0, Number(audioTrim.startSec || 0) || 0);
+  comfyAudioTrimEndSec = Math.max(0, Number(audioTrim.endSec || 0) || 0);
+  if (comfyPromptInput) comfyPromptInput.value = String(next.promptText || '').trim();
+  comfyImageWorkflowSelectedId = String(next.imageWorkflowSelectedId || comfyImageWorkflowSelectedId || '').trim();
+  if (comfyImageWorkflowSelect) comfyImageWorkflowSelect.value = comfyImageWorkflowSelectedId;
+  if (comfyImagePromptInput) comfyImagePromptInput.value = String(next.imagePromptText || '').trim();
+  if (comfyImageSeedInput) comfyImageSeedInput.value = String(next.imageSeed || '').trim();
+  comfyImageLastResult = next.imageLastResult && typeof next.imageLastResult === 'object'
+    ? {
+        ...next.imageLastResult,
+        primaryFile: next.imageLastResult?.primaryFile && typeof next.imageLastResult.primaryFile === 'object'
+          ? { ...next.imageLastResult.primaryFile }
+          : null
+      }
+    : null;
+
+  const restoredSegments = Array.isArray(next.segments) ? next.segments : [];
+  comfyQuickSegments = restoredSegments.map((segment, idx) => ({
+    id: String(segment?.id || `seg-${idx + 1}`).trim(),
+    index: Number(segment?.index || idx + 1) || idx + 1,
+    preparationSignature: String(segment?.preparationSignature || '').trim(),
+    generationSignature: String(segment?.generationSignature || '').trim(),
+    path: String(segment?.path || '').trim(),
+    startSec: Number(segment?.startSec || 0) || 0,
+    endSec: Number(segment?.endSec || 0) || 0,
+    rawDurationSec: Number(segment?.rawDurationSec || 0) || 0,
+    leadingSilenceSec: normalizeComfyLeadSilenceSec(segment?.leadingSilenceSec || 0),
+    videoLengthSec: normalizeComfyLengthSec(segment?.videoLengthSec || 7),
+    state: String(segment?.state || 'queued').trim() || 'queued',
+    phase: String(segment?.phase || '').trim(),
+    imageAspectRatio: String(segment?.imageAspectRatio || '').trim(),
+    workflowNodes: Array.isArray(segment?.workflowNodes)
+      ? segment.workflowNodes.map((node) => ({ ...node }))
+      : [],
+    handoff: segment?.handoff && typeof segment.handoff === 'object' ? { ...segment.handoff } : {},
+    health: segment?.health && typeof segment.health === 'object' ? { ...segment.health } : {},
+    statusText: String(segment?.statusText || '').trim(),
+    error: String(segment?.error || '').trim(),
+    generationStartedAtMs: Number(segment?.generationStartedAtMs || 0) || 0,
+    generationElapsedSec: Math.max(0, Number(segment?.generationElapsedSec || 0) || 0),
+    terminalLogs: Array.isArray(segment?.terminalLogs)
+      ? segment.terminalLogs.map((line) => String(line || '').trim()).filter(Boolean).slice(-COMFY_SEGMENT_TERMINAL_MAX_LINES)
+      : [],
+    submittedInputs: segment?.submittedInputs && typeof segment.submittedInputs === 'object'
+      ? { ...segment.submittedInputs }
+      : null,
+    result: segment?.result && typeof segment.result === 'object'
+      ? {
+          ...segment.result,
+          files: Array.isArray(segment.result?.files)
+            ? segment.result.files.map((file) => (file && typeof file === 'object' ? { ...file } : file)).filter(Boolean)
+            : [],
+          primaryFile: segment.result?.primaryFile && typeof segment.result.primaryFile === 'object'
+            ? { ...segment.result.primaryFile }
+            : null
+        }
+      : null
+  }));
+  comfySegmentDetailsOpen.clear();
+  comfySegmentPreviewState.clear();
+  comfySegmentPreviewCacheInFlight.clear();
+
+  setComfyAudioMeta(
+    comfyQuickAudioSource.path
+      ? `Restored: ${comfyQuickAudioSource.name || comfyQuickAudioSource.path}`
+      : 'No audio selected.'
+  );
+  setComfyImageMeta(
+    comfyQuickImageSource.path
+      ? `Restored: ${comfyQuickImageSource.name || comfyQuickImageSource.path}`
+      : 'No image selected.'
+  );
+  if (comfyAudioPreview) {
+    if (comfyQuickAudioSource.path) {
+      comfyAudioPreview.src = toFileUrlSafe(comfyQuickAudioSource.path);
+      comfyAudioPreview.classList.remove('hidden');
+    } else {
+      comfyAudioPreview.removeAttribute('src');
+      comfyAudioPreview.load();
+      comfyAudioPreview.classList.add('hidden');
+      updateComfyAudioTrimUi();
+    }
+  }
+  if (comfyImagePreview) {
+    if (comfyQuickImageSource.path) {
+      comfyImagePreview.src = toFileUrlSafe(comfyQuickImageSource.path);
+      comfyImagePreview.classList.remove('hidden');
+    } else {
+      comfyImagePreview.removeAttribute('src');
+      comfyImagePreview.classList.add('hidden');
+      comfyInputImageAspectRatio = '';
+    }
+  }
+
+  renderComfyWorkflowSelector();
+  renderComfyImageWorkflowSelector();
+  renderComfyQuickSegments();
+  renderComfyImageResult();
+  updateComfyAudioTrimUi();
+  if (comfyQuickSegments.length) {
+    setComfyQuickStatus(`Project restored: ${comfyQuickSegments.length} prepared segment(s).`);
+  } else {
+    setComfyQuickStatus('Project restored. Waiting for inputs.');
+  }
+  if (comfyImageLastResult?.primaryFile?.url) {
+    setComfyImageStatus(String(next.imageStatusText || 'Project restored with saved Comfy image output.').trim() || 'Project restored with saved Comfy image output.');
+  } else if (next.imageStatusText) {
+    setComfyImageStatus(String(next.imageStatusText || '').trim());
+  }
+};
+
+const toFileUrlSafe = (filePath = '') => {
+  const raw = String(filePath || '').trim();
+  if (!raw) return '';
+  if (/^https?:\/\//i.test(raw) || /^file:\/\//i.test(raw)) return raw;
+  const normalized = raw.replace(/\\/g, '/');
+  return `file://${encodeURI(normalized)}`;
+};
+
+const renderComfyQuickSegments = () => {
+  if (!comfySegmentsList) return;
+  const prevUiState = new Map();
+  try {
+    const prevNodes = Array.from(comfySegmentsList.querySelectorAll('[data-comfy-seg-key]'));
+    prevNodes.forEach((node) => {
+      const key = String(node?.getAttribute('data-comfy-seg-key') || '').trim();
+      if (!key) return;
+      const state = {};
+      const audioEl = node.querySelector('audio');
+      if (audioEl) {
+        state.audioSrc = String(audioEl.currentSrc || audioEl.getAttribute('src') || '').trim();
+        state.audioTime = Number(audioEl.currentTime || 0) || 0;
+        state.audioPaused = !!audioEl.paused;
+      }
+      const videoEl = node.querySelector('video');
+      if (videoEl) {
+        state.videoSrc = String(videoEl.currentSrc || videoEl.getAttribute('src') || '').trim();
+        state.videoTime = Number(videoEl.currentTime || 0) || 0;
+        state.videoPaused = !!videoEl.paused;
+      }
+      const terminalEl = node.querySelector('.comfy-segment-terminal__body');
+      if (terminalEl) {
+        const scrollTop = Number(terminalEl.scrollTop || 0) || 0;
+        const scrollHeight = Number(terminalEl.scrollHeight || 0) || 0;
+        const clientHeight = Number(terminalEl.clientHeight || 0) || 0;
+        state.terminalScrollTop = scrollTop;
+        state.terminalStickBottom = Math.max(0, scrollHeight - (scrollTop + clientHeight)) <= 6;
+      }
+      prevUiState.set(key, state);
+    });
+  } catch (_err) {}
+  if (!Array.isArray(comfyQuickSegments) || !comfyQuickSegments.length) {
+    comfySegmentsList.innerHTML = '<div class="small">No segments yet. Add audio in Step 1, then click Segment Audio.</div>';
+    if (comfyRunAllBtn) comfyRunAllBtn.disabled = true;
+    return;
+  }
+  comfySegmentsList.innerHTML = '';
+  comfyQuickSegments.forEach((segment, segIdx) => {
+    const previewKey = getComfySegmentPreviewKey(segment, segIdx);
+    const savedUi = prevUiState.get(previewKey) || null;
+    const wrap = document.createElement('div');
+    wrap.className = 'comfy-quick__segment';
+    wrap.setAttribute('data-comfy-seg-key', previewKey);
+
+    const top = document.createElement('div');
+    top.className = 'comfy-quick__segment-top';
+    const title = document.createElement('div');
+    title.className = 'comfy-quick__segment-title';
+    title.textContent = `Segment ${segment.index} • ${formatComfySeconds(segment.startSec)} → ${formatComfySeconds(segment.endSec)} • video ${segment.videoLengthSec}s`;
+    const badge = document.createElement('span');
+    badge.className = 'comfy-quick__badge';
+    const state = String(segment.state || 'queued').trim().toLowerCase();
+    if (state === 'done') {
+      badge.classList.add('success');
+      badge.textContent = 'done';
+    } else if (state === 'error') {
+      badge.classList.add('error');
+      badge.textContent = 'error';
+    } else if (state === 'canceled') {
+      badge.textContent = 'canceled';
+    } else if (state === 'stopping') {
+      badge.textContent = 'stopping';
+    } else if (state === 'running') {
+      badge.textContent = 'running';
+    } else {
+      badge.textContent = 'queued';
+    }
+    top.appendChild(title);
+    top.appendChild(badge);
+    wrap.appendChild(top);
+
+    const detail = document.createElement('div');
+    detail.className = 'small';
+    const isFullAudioSegment = !!comfyQuickFullAudioMode && Number(segment?.index || 0) === 1 && Number(segment?.startSec || 0) === 0;
+    const baseDetail = isFullAudioSegment
+      ? `full audio input ${formatComfySeconds(segment.rawDurationSec)} • length target ${segment.videoLengthSec}s`
+      : `speech cut ${formatComfySeconds(segment.rawDurationSec)} • padded to ${segment.videoLengthSec}s`;
+    const extra = String(segment.statusText || '').trim();
+    detail.textContent = extra ? `${baseDetail} • ${extra}` : baseDetail;
+    wrap.appendChild(detail);
+    const genElapsedSec = getComfySegmentElapsedSec(segment);
+    if (genElapsedSec > 0 || state === 'running' || state === 'stopping') {
+      const elapsedRow = document.createElement('div');
+      elapsedRow.className = 'small';
+      elapsedRow.textContent =
+        state === 'running' || state === 'stopping'
+          ? `Generation time: ${formatComfyElapsedClock(genElapsedSec)} (live)`
+          : `Last generation time: ${formatComfyElapsedClock(genElapsedSec)}`;
+      wrap.appendChild(elapsedRow);
+    }
+
+    const healthView = deriveComfySegmentHealth(segment);
+    const healthRow = document.createElement('div');
+    healthRow.className = 'comfy-seg-health';
+    const healthPill = document.createElement('span');
+    healthPill.className = `comfy-seg-health__pill state-${String(healthView.status || 'queued').trim().toLowerCase()}`;
+    healthPill.textContent = String(healthView.status || 'queued').trim().toUpperCase();
+    const healthText = document.createElement('span');
+    healthText.textContent = healthView.detail || 'No health telemetry yet.';
+    healthRow.appendChild(healthPill);
+    healthRow.appendChild(healthText);
+    wrap.appendChild(healthRow);
+
+    const memStats = deriveComfySegmentMemoryStats(segment);
+    if (memStats.hasAny || state === 'running' || state === 'stopping') {
+      const memRow = document.createElement('div');
+      memRow.className = 'comfy-seg-metrics';
+      const addMetric = ({ icon = '', label = '', value = '', tone = '' } = {}) => {
+        const item = document.createElement('div');
+        item.className = `comfy-seg-metrics__item${tone ? ` tone-${tone}` : ''}`;
+        item.innerHTML =
+          `<span class="comfy-seg-metrics__icon">${icon}</span>` +
+          `<span class="comfy-seg-metrics__label">${label}</span>` +
+          `<span class="comfy-seg-metrics__value">${value}</span>`;
+        memRow.appendChild(item);
+      };
+      addMetric({
+        icon: 'GPU',
+        label: 'VRAM',
+        value: memStats.gpuTotalGb > 0 || memStats.gpuUsedGb > 0
+          ? `${formatComfyMemoryGb(memStats.gpuUsedGb)} / ${formatComfyMemoryGb(memStats.gpuTotalGb)}${memStats.gpuPct > 0 ? ` (${Math.round(memStats.gpuPct)}%)` : ''}`
+          : 'n/a',
+        tone: 'gpu'
+      });
+      addMetric({
+        icon: 'RAM',
+        label: 'System',
+        value: memStats.ramTotalGb > 0 || memStats.ramUsedGb > 0
+          ? `${formatComfyMemoryGb(memStats.ramUsedGb)} / ${formatComfyMemoryGb(memStats.ramTotalGb)}${memStats.ramPct > 0 ? ` (${Math.round(memStats.ramPct)}%)` : ''}`
+          : 'n/a',
+        tone: 'ram'
+      });
+      addMetric({
+        icon: 'APP',
+        label: 'Process',
+        value: memStats.procRssGb > 0 ? formatComfyMemoryGb(memStats.procRssGb) : 'n/a',
+        tone: 'proc'
+      });
+      wrap.appendChild(memRow);
+    }
+
+    const workflowTimeline = deriveComfySegmentWorkflowTimeline(segment);
+    if (workflowTimeline.total > 0) {
+      const workflowSection = document.createElement('section');
+      workflowSection.className = 'comfy-segment-workflow';
+      const workflowHead = document.createElement('div');
+      workflowHead.className = 'comfy-segment-workflow__head';
+      const workflowHeadCopy = document.createElement('div');
+      const workflowEyebrow = document.createElement('div');
+      workflowEyebrow.className = 'comfy-segment-workflow__eyebrow';
+      workflowEyebrow.textContent = 'Workflow Timeline';
+      const workflowMeta = document.createElement('div');
+      workflowMeta.className = 'comfy-segment-workflow__meta';
+      workflowMeta.textContent =
+        `${workflowTimeline.completedCount}/${workflowTimeline.total} main nodes complete • ${workflowTimeline.percent}%` +
+        `${workflowTimeline.activeNode ? ` • active ${workflowTimeline.activeNode}` : ''}`;
+      workflowHeadCopy.appendChild(workflowEyebrow);
+      workflowHeadCopy.appendChild(workflowMeta);
+      workflowHead.appendChild(workflowHeadCopy);
+      const workflowSummary = document.createElement('span');
+      workflowSummary.className = 'comfy-segment-workflow__summary';
+      workflowSummary.textContent =
+        state === 'done'
+          ? 'Workflow Finished'
+          : state === 'error'
+          ? 'Workflow Error'
+          : 'Live Node Trace';
+      workflowHead.appendChild(workflowSummary);
+      workflowSection.appendChild(workflowHead);
+
+      const workflowRail = document.createElement('div');
+      workflowRail.className = 'comfy-segment-workflow__rail';
+      workflowTimeline.nodes.forEach((node, nodeIdx) => {
+        const nodePercent = Math.max(0, Math.min(100, Number(node?.nodePercent || 0) || 0));
+        const nodeCard = document.createElement('article');
+        nodeCard.className = 'comfy-segment-workflow__node';
+        nodeCard.setAttribute('data-state', String(node?.nodeState || 'queued').trim());
+        if (node?.isImportant) nodeCard.setAttribute('data-important', 'true');
+
+        const nodeTop = document.createElement('div');
+        nodeTop.className = 'comfy-segment-workflow__node-top';
+        const nodeCopy = document.createElement('div');
+        const nodeTitle = document.createElement('div');
+        nodeTitle.className = 'comfy-segment-workflow__node-title';
+        nodeTitle.textContent = String(node?.shortLabel || `Node ${nodeIdx + 1}`).trim();
+        const nodeType = document.createElement('div');
+        nodeType.className = 'comfy-segment-workflow__node-type';
+        const rawNodeCount = Number(node?.rawNodeCount || 0) || 0;
+        nodeType.textContent = [
+          String(node?.classType || node?.label || `Node ${nodeIdx + 1}`).trim(),
+          rawNodeCount > 1 ? `${rawNodeCount} internal nodes` : ''
+        ].filter(Boolean).join(' • ');
+        nodeCopy.appendChild(nodeTitle);
+        nodeCopy.appendChild(nodeType);
+        const nodeBadge = document.createElement('span');
+        nodeBadge.className = 'comfy-segment-workflow__node-badge';
+        nodeBadge.textContent = `${nodePercent}%`;
+        nodeTop.appendChild(nodeCopy);
+        nodeTop.appendChild(nodeBadge);
+
+        const nodeProgress = document.createElement('div');
+        nodeProgress.className = 'comfy-segment-workflow__node-progress';
+        const nodeProgressFill = document.createElement('div');
+        nodeProgressFill.className = 'comfy-segment-workflow__node-progress-fill';
+        nodeProgressFill.style.width = `${nodePercent}%`;
+        nodeProgress.appendChild(nodeProgressFill);
+
+        const nodeFoot = document.createElement('div');
+        nodeFoot.className = 'comfy-segment-workflow__node-foot';
+        nodeFoot.textContent =
+          `${node?.isImportant ? 'patched input' : `step ${nodeIdx + 1}`} • ${String(node?.nodeProgressText || 'waiting').trim()}`;
+
+        nodeCard.appendChild(nodeTop);
+        nodeCard.appendChild(nodeProgress);
+        nodeCard.appendChild(nodeFoot);
+        workflowRail.appendChild(nodeCard);
+      });
+      workflowSection.appendChild(workflowRail);
+      wrap.appendChild(workflowSection);
+    }
+
+    if (state === 'running' || state === 'stopping') {
+      const hp = segment?.health && typeof segment.health === 'object' ? segment.health : {};
+      const pct = Math.max(0, Math.min(100, Number(hp?.progressPercent || 0) || 0));
+      const progressTrack = document.createElement('div');
+      progressTrack.className = 'comfy-quick__progress-track';
+      const progressFill = document.createElement('div');
+      progressFill.className = 'comfy-quick__progress-fill';
+      progressFill.style.width = `${pct || 6}%`;
+      progressTrack.appendChild(progressFill);
+      wrap.appendChild(progressTrack);
+      const nodeMeta = document.createElement('div');
+      nodeMeta.className = 'small';
+      const nodeLabel =
+        String(hp?.currentNodeLabel || hp?.currentNode || '').trim() ||
+        'Comfy has not emitted executing/progress events yet';
+      const progMeta =
+        Number(hp?.progressMax || 0) > 0
+          ? `${Number(hp?.progressValue || 0) || 0}/${Number(hp?.progressMax || 0) || 0}`
+          : 'n/a';
+      nodeMeta.textContent = state === 'stopping'
+        ? 'Stop requested. Waiting for ComfyUI interrupt...'
+        : `Node: ${nodeLabel} • ${pct}% • sampler progress ${progMeta}`;
+      wrap.appendChild(nodeMeta);
+    }
+
+    const handoff = segment?.handoff && typeof segment.handoff === 'object' ? segment.handoff : {};
+    const stageState = (key) => {
+      const raw = String(handoff?.[key] || '').trim().toLowerCase();
+      if (raw === 'sending' || raw === 'received' || raw === 'failed') return raw;
+      return 'idle';
+    };
+    const flow = document.createElement('div');
+    flow.className = 'comfy-io-flow';
+    [
+      { key: 'audio', label: 'Audio' },
+      { key: 'image', label: 'Image' },
+      { key: 'prompt', label: 'Prompt' },
+      { key: 'length', label: 'Length' }
+    ].forEach((item) => {
+      const chip = document.createElement('div');
+      const st = stageState(item.key);
+      chip.className = 'comfy-io-flow__item';
+      chip.setAttribute('data-state', st);
+      const statusLabel = st === 'received' ? 'received' : st === 'sending' ? 'sending' : st === 'failed' ? 'failed' : 'idle';
+      chip.innerHTML = `<span class="comfy-io-flow__dot"></span><span>${item.label}</span><span class="comfy-io-flow__state">${statusLabel}</span>`;
+      flow.appendChild(chip);
+    });
+    wrap.appendChild(flow);
+
+    const workflowSelectedId = String(comfyWorkflowSelectedId || comfyWorkflowPinnedId || '').trim();
+    const workflowActive = !!workflowSelectedId && !!comfyWorkflowProfileConfigured;
+    const proxyReady = !!(comfyLastStatusSnapshot?.ready || Number(comfyLastStatusSnapshot?.healthStatus || 0) === 200);
+    const sendReady = workflowActive && proxyReady;
+    const apiRow = document.createElement('div');
+    apiRow.className = 'comfy-segment-api';
+    const apiPill = document.createElement('span');
+    apiPill.className = `comfy-segment-api__pill ${workflowActive ? 'ok' : 'warn'}`;
+    apiPill.textContent = workflowActive ? `Workflow API Active (${workflowSelectedId})` : 'Workflow API Missing';
+    const proxyPill = document.createElement('span');
+    proxyPill.className = `comfy-segment-api__pill ${proxyReady ? 'ok' : 'warn'}`;
+    proxyPill.textContent = proxyReady ? 'Comfy Endpoint Reachable' : 'Endpoint Not Ready';
+    const sendPill = document.createElement('span');
+    sendPill.className = `comfy-segment-api__pill ${sendReady ? 'ok' : 'warn'}`;
+    sendPill.textContent = sendReady ? 'Can Send Inputs' : 'Cannot Send Yet';
+    apiRow.appendChild(apiPill);
+    apiRow.appendChild(proxyPill);
+    apiRow.appendChild(sendPill);
+    wrap.appendChild(apiRow);
+
+    const submittedInputsForUi = segment?.result?.submittedInputs && typeof segment.result.submittedInputs === 'object'
+      ? segment.result.submittedInputs
+      : segment?.submittedInputs && typeof segment.submittedInputs === 'object'
+      ? segment.submittedInputs
+      : {};
+    const promptPreview = String(submittedInputsForUi?.promptText || comfyPromptInput?.value || '').trim();
+    const previewText = promptPreview.length > 220 ? `${promptPreview.slice(0, 220)}…` : promptPreview || '—';
+    const stage1SeedControl = normalizeComfyStage1SeedControl(
+      submittedInputsForUi?.stage1SeedControl || comfyStage1SeedControlSelect?.value || comfyStage1SeedControl
+    );
+    const stage1SeedValue = normalizeComfyStage1Seed(
+      submittedInputsForUi?.stage1Seed || comfyStage1SeedInput?.value || comfyStage1Seed
+    );
+    const leadSilenceLen = normalizeComfyLeadSilenceSec(
+      submittedInputsForUi?.leadingSilenceSec ?? segment?.leadingSilenceSec ?? comfyLeadSilenceSec
+    );
+    const rawAudioLen = Math.max(0, Number(segment?.rawDurationSec || submittedInputsForUi?.rawAudioDurationSec || 0) || 0);
+    const audioLen = Number(submittedInputsForUi?.audioInputDurationSec || segment.videoLengthSec) || segment.videoLengthSec;
+    const stage1Len = Number(submittedInputsForUi?.stage1LengthInSeconds || segment.videoLengthSec) || segment.videoLengthSec;
+    const trimLen = Number(submittedInputsForUi?.trimAudioVideoLength || segment.videoLengthSec) || segment.videoLengthSec;
+    const equal = stage1Len === trimLen && trimLen === audioLen;
+    const inputsGrid = document.createElement('div');
+    inputsGrid.className = 'comfy-segment-inputs';
+    const addInputCard = (label = '', value = '', { thumbSrc = '', cardClass = '', meta = '', mediaEl = null } = {}) => {
+      const card = document.createElement('div');
+      card.className = `comfy-segment-inputs__card${cardClass ? ` ${cardClass}` : ''}`;
+      const lab = document.createElement('div');
+      lab.className = 'comfy-segment-inputs__label';
+      lab.textContent = String(label || '').trim();
+      const body = document.createElement('div');
+      body.className = 'comfy-segment-inputs__body';
+      const textWrap = document.createElement('div');
+      textWrap.className = 'comfy-segment-inputs__text';
+      const val = document.createElement('div');
+      val.className = 'comfy-segment-inputs__value';
+      val.textContent = String(value || '—').trim() || '—';
+      textWrap.appendChild(val);
+      if (meta) {
+        const metaEl = document.createElement('div');
+        metaEl.className = 'comfy-segment-inputs__meta';
+        metaEl.textContent = String(meta || '').trim();
+        textWrap.appendChild(metaEl);
+      }
+      body.appendChild(textWrap);
+      if (thumbSrc) {
+        const img = document.createElement('img');
+        img.className = 'comfy-segment-inputs__thumb';
+        img.src = thumbSrc;
+        img.alt = 'Segment first frame input';
+        body.appendChild(img);
+      }
+      if (mediaEl) body.appendChild(mediaEl);
+      card.appendChild(lab);
+      card.appendChild(body);
+      inputsGrid.appendChild(card);
+    };
+    const audioName = segment?.path ? String(segment.path).split('/').pop() : 'n/a';
+    const imageName = String(submittedInputsForUi?.imageFileName || comfyQuickImageSource?.name || 'n/a').trim() || 'n/a';
+    const imagePreviewSrc = comfyQuickImageSource?.path ? toFileUrlSafe(comfyQuickImageSource.path) : '';
+    const segmentAudioPreview = document.createElement('audio');
+    segmentAudioPreview.controls = true;
+    segmentAudioPreview.preload = 'metadata';
+    if (segment?.path) {
+      segmentAudioPreview.src = toFileUrlSafe(String(segment.path || '').trim());
+    }
+    addInputCard('Audio Input', audioName, {
+      meta: rawAudioLen > 0
+        ? `Raw ${rawAudioLen}s + ${leadSilenceLen.toFixed(1)}s lead = ${audioLen}s`
+        : `Duration ${audioLen}s • lead ${leadSilenceLen.toFixed(1)}s`,
+      cardClass: 'comfy-segment-inputs__card--audio',
+      mediaEl: segmentAudioPreview
+    });
+    addInputCard('First Frame Image', imageName, { thumbSrc: imagePreviewSrc, cardClass: 'comfy-segment-inputs__card--image' });
+    addInputCard('Positive Prompt', previewText, { cardClass: 'comfy-segment-inputs__card--prompt' });
+    addInputCard('Stage 1 Seed Control', stage1SeedControl.toUpperCase(), {
+      meta: 'control_after_generate',
+      cardClass: 'comfy-segment-inputs__card--seed'
+    });
+    addInputCard('Stage 1 Seed', stage1SeedValue || 'AUTO', {
+      meta: stage1SeedValue ? 'seed' : 'seed (not set)',
+      cardClass: 'comfy-segment-inputs__card--seed'
+    });
+    const lengthCard = document.createElement('div');
+    lengthCard.className = 'comfy-segment-inputs__card comfy-segment-inputs__card--length';
+    const lengthLabel = document.createElement('div');
+    lengthLabel.className = 'comfy-segment-inputs__label';
+    lengthLabel.textContent = 'Length Contract';
+    const lengthPanel = document.createElement('div');
+    lengthPanel.className = 'comfy-length-panel';
+    const lengthRows = document.createElement('div');
+    lengthRows.className = 'comfy-length-panel__rows';
+    [
+      ['Audio', `${audioLen}s`],
+      ['Stage 1', `${stage1Len}s`],
+      ['Trim', `${trimLen}s`]
+    ].forEach(([name, value]) => {
+      const row = document.createElement('div');
+      row.className = 'comfy-length-panel__row';
+      const key = document.createElement('span');
+      key.className = 'comfy-length-panel__key';
+      key.textContent = name;
+      const val = document.createElement('span');
+      val.className = 'comfy-length-panel__pill';
+      val.textContent = value;
+      row.appendChild(key);
+      row.appendChild(val);
+      lengthRows.appendChild(row);
+    });
+    const lengthStatus = document.createElement('div');
+    lengthStatus.className = `comfy-length-panel__status${equal ? ' is-match' : ' is-mismatch'}`;
+    const statusLabel = document.createElement('span');
+    statusLabel.className = 'comfy-length-panel__status-label';
+    statusLabel.textContent = 'Sync';
+    const statusValue = document.createElement('span');
+    statusValue.className = 'comfy-length-panel__status-pill';
+    statusValue.textContent = equal ? 'MATCH' : 'MISMATCH';
+    lengthStatus.appendChild(statusLabel);
+    lengthStatus.appendChild(statusValue);
+    lengthPanel.appendChild(lengthRows);
+    lengthPanel.appendChild(lengthStatus);
+    lengthCard.appendChild(lengthLabel);
+    lengthCard.appendChild(lengthPanel);
+    inputsGrid.appendChild(lengthCard);
+    wrap.appendChild(inputsGrid);
+
+    const liveActionRow = document.createElement('div');
+    liveActionRow.className = 'comfy-segment-actions';
+    const liveOpenBtn = document.createElement('button');
+    liveOpenBtn.type = 'button';
+    liveOpenBtn.className = 'secondary';
+    liveOpenBtn.textContent = 'View In ComfyUI';
+    liveOpenBtn.addEventListener('click', async () => {
+      try {
+        await openComfyUiExternally({ refreshStatus: true });
+      } catch (err) {
+        setComfyQuickStatus(err?.message || 'Could not open ComfyUI.', true);
+      }
+    });
+    liveActionRow.appendChild(liveOpenBtn);
+
+    const detailsKey = String(segment?.id || segment?.index || segIdx).trim() || String(segIdx);
+    const detailsOpen = comfySegmentDetailsOpen.has(detailsKey);
+    const detailsBtn = document.createElement('button');
+    detailsBtn.type = 'button';
+    detailsBtn.className = 'secondary';
+    detailsBtn.textContent = detailsOpen ? 'Hide Segment Details' : 'Segment Details';
+    detailsBtn.addEventListener('click', () => {
+      if (comfySegmentDetailsOpen.has(detailsKey)) comfySegmentDetailsOpen.delete(detailsKey);
+      else comfySegmentDetailsOpen.add(detailsKey);
+      renderComfyQuickSegments();
+    });
+    liveActionRow.appendChild(detailsBtn);
+
+    const retryBtn = document.createElement('button');
+    retryBtn.type = 'button';
+    retryBtn.className = 'secondary';
+    retryBtn.textContent = 'Retry Segment';
+    retryBtn.disabled = comfyQuickBusy || state === 'running' || state === 'stopping';
+    retryBtn.addEventListener('click', async () => {
+      try {
+        await retryComfySegmentAtIndex(segIdx);
+      } catch (err) {
+        setComfyQuickStatus(err?.message || 'Could not retry segment.', true);
+      }
+    });
+    liveActionRow.appendChild(retryBtn);
+
+    const stopSegBtn = document.createElement('button');
+    stopSegBtn.type = 'button';
+    stopSegBtn.className = 'secondary';
+    stopSegBtn.textContent = 'Stop Segment';
+    stopSegBtn.disabled = state !== 'running' && state !== 'stopping';
+    stopSegBtn.addEventListener('click', async () => {
+      try {
+        await stopComfySegmentAtIndex(segIdx);
+      } catch (err) {
+        setComfyQuickStatus(err?.message || 'Could not stop segment.', true);
+      }
+    });
+    liveActionRow.appendChild(stopSegBtn);
+
+    const resetBtn = document.createElement('button');
+    resetBtn.type = 'button';
+    resetBtn.className = 'secondary';
+    resetBtn.textContent = 'Reset Segment';
+    resetBtn.disabled = comfyQuickBusy || state === 'running' || state === 'stopping';
+    resetBtn.addEventListener('click', () => {
+      try {
+        resetComfySegmentAtIndex(segIdx);
+        setComfyQuickStatus(`Segment ${segment.index} reset to queued.`);
+      } catch (err) {
+        setComfyQuickStatus(err?.message || 'Could not reset segment.', true);
+      }
+    });
+    liveActionRow.appendChild(resetBtn);
+
+    const detailsPanel = document.createElement('div');
+    detailsPanel.className = 'comfy-segment-details';
+    if (!detailsOpen) detailsPanel.classList.add('hidden');
+    const detailsGrid = document.createElement('div');
+    detailsGrid.className = 'comfy-segment-details__grid';
+    const addDetailItem = (label = '', value = '', mono = false) => {
+      const cell = document.createElement('div');
+      cell.className = 'comfy-segment-details__item';
+      const lab = document.createElement('div');
+      lab.className = 'comfy-segment-details__label';
+      lab.textContent = String(label || '').trim();
+      const val = document.createElement('div');
+      val.className = `comfy-segment-details__value${mono ? ' mono' : ''}`;
+      val.textContent = String(value || '—').trim() || '—';
+      cell.appendChild(lab);
+      cell.appendChild(val);
+      detailsGrid.appendChild(cell);
+    };
+    const hp = segment?.health && typeof segment.health === 'object' ? segment.health : {};
+    const result = segment?.result && typeof segment.result === 'object' ? segment.result : {};
+    const submitted = result?.submittedInputs && typeof result.submittedInputs === 'object' ? result.submittedInputs : {};
+    const outputSelectionDetail = result?.outputSelection && typeof result.outputSelection === 'object' ? result.outputSelection : {};
+    const outputFilesDetail = Array.isArray(result?.files)
+      ? result.files
+          .map((file) => {
+            const filename = String(file?.filename || '').trim();
+            if (!filename) return '';
+            const subfolder = String(file?.subfolder || '').trim();
+            const type = String(file?.type || 'output').trim() || 'output';
+            return `${type}${subfolder ? `/${subfolder}` : ''}/${filename}`;
+          })
+          .filter(Boolean)
+          .join('\n')
+      : '';
+    const promptId = String(hp?.promptId || result?.promptId || '').trim();
+    const nodeLabel = String(hp?.currentNodeLabel || hp?.currentNode || '').trim() || 'n/a';
+    const queueRemaining = Number(hp?.queueRemaining || 0) || 0;
+    const elapsedSec = Number(hp?.elapsedSec || 0) || 0;
+    const progressPercent = Math.max(0, Math.min(100, Number(hp?.progressPercent || 0) || 0));
+    const progressValue = Number(hp?.progressValue || 0) || 0;
+    const progressMax = Number(hp?.progressMax || 0) || 0;
+    const leadSilenceLenDetail = normalizeComfyLeadSilenceSec(
+      submitted?.leadingSilenceSec ?? segment?.leadingSilenceSec ?? comfyLeadSilenceSec
+    );
+    const rawAudioLenDetail = Math.max(0, Number(segment?.rawDurationSec || submitted?.rawAudioDurationSec || 0) || 0);
+    const audioInputLenDetail = Number(submitted?.audioInputDurationSec || segment.videoLengthSec) || segment.videoLengthSec;
+    const stage1LenDetail = Number(submitted?.stage1LengthInSeconds || segment.videoLengthSec) || segment.videoLengthSec;
+    const trimLenDetail = Number(submitted?.trimAudioVideoLength || segment.videoLengthSec) || segment.videoLengthSec;
+    const lengthEqualDetail = audioInputLenDetail === stage1LenDetail && stage1LenDetail === trimLenDetail;
+    addDetailItem('Prompt ID', promptId || 'not assigned yet', true);
+    addDetailItem('Workflow', String(result?.workflowName || 'n/a').trim());
+    addDetailItem('State / Phase', `${String(segment?.state || 'queued').toUpperCase()} • ${String(segment?.phase || 'ready').trim() || 'ready'}`);
+    addDetailItem('Health', `${String(hp?.status || 'queued').trim() || 'queued'} • queue ${queueRemaining} • ${elapsedSec > 0 ? `${elapsedSec}s` : '0s'}`);
+    addDetailItem('Current Node', nodeLabel);
+    addDetailItem('Node Progress', progressMax > 0 ? `${progressPercent}% (${progressValue}/${progressMax})` : `${progressPercent}% (n/a)`);
+    addDetailItem('Audio Input', String(submitted?.audioFileName || (segment?.path ? String(segment.path).split('/').pop() : 'n/a')).trim());
+    addDetailItem('Image Input', String(submitted?.imageFileName || comfyQuickImageSource?.name || 'n/a').trim());
+    addDetailItem('Prompt Text', String(submitted?.promptText || comfyPromptInput?.value || 'n/a').trim());
+    addDetailItem('Stage 1 Seed Control', normalizeComfyStage1SeedControl(submitted?.stage1SeedControl || comfyStage1SeedControl).toUpperCase());
+    addDetailItem('Stage 1 Seed', normalizeComfyStage1Seed(submitted?.stage1Seed || comfyStage1Seed) || 'AUTO');
+    addDetailItem('Lead Silence', `${leadSilenceLenDetail.toFixed(1)}s${rawAudioLenDetail > 0 ? ` • raw audio ${rawAudioLenDetail}s` : ''}`);
+    addDetailItem(
+      'Length Contract',
+      `audio=${audioInputLenDetail}s • stage1=${stage1LenDetail}s • trim=${trimLenDetail}s • ${lengthEqualDetail ? 'MATCH' : 'MISMATCH'}`
+    );
+    addDetailItem(
+      'Output Selection',
+      `reason=${String(outputSelectionDetail?.reason || 'n/a').trim() || 'n/a'} • selected=${String(outputSelectionDetail?.selectedFilename || result?.primaryFile?.filename || 'n/a').trim() || 'n/a'} • outputs=${Number(outputSelectionDetail?.allOutputCount || 0) || 0}`
+        + `${outputSelectionDetail?.usedPartialOutputFallback ? ' • used partial-output fallback' : ''}`
+    );
+    const displayFileForUi = getComfySegmentAnyOutputFile(segment);
+    addDetailItem('Output URL', String(displayFileForUi?.url || result?.primaryFile?.url || 'n/a').trim() || 'n/a', true);
+    if (outputFilesDetail) addDetailItem('All Comfy Outputs', outputFilesDetail, true);
+    if (segment?.error) addDetailItem('Last Error', String(segment.error || '').trim());
+    detailsPanel.appendChild(detailsGrid);
+    wrap.appendChild(detailsPanel);
+
+    const primaryDisplayFile = getComfySegmentDisplayFile(segment);
+    const primaryRemoteVideoUrl = String(primaryDisplayFile?.url || '').trim();
+    const primaryLocalVideoUrl =
+      String(primaryDisplayFile?.localUrl || '').trim() ||
+      toFileUrlSafe(String(primaryDisplayFile?.localPath || '').trim());
+    const primaryVideoUrl = primaryLocalVideoUrl || primaryRemoteVideoUrl;
+    const hasPrimaryVideo = !!primaryVideoUrl && isComfyVideoFile(primaryDisplayFile);
+    const shouldRenderVideoShell = state === 'running' || state === 'stopping' || state === 'done' || hasPrimaryVideo;
+    const previewState = String(comfySegmentPreviewState.get(previewKey) || '').trim().toLowerCase();
+    const videoShell = document.createElement('div');
+    videoShell.className = 'comfy-quick__video-shell';
+    const shellAspect = getComfyShellAspectRatio(segment);
+    videoShell.style.setProperty('--comfy-shell-aspect', shellAspect);
+    videoShell.style.maxWidth = getComfyShellMaxWidth(shellAspect);
+    const videoOverlay = document.createElement('div');
+    videoOverlay.className = 'comfy-quick__video-overlay';
+    const overlaySpinner = document.createElement('div');
+    overlaySpinner.className = 'comfy-quick__video-spinner';
+    const overlayTitle = document.createElement('div');
+    overlayTitle.className = 'comfy-quick__video-title';
+    const overlaySub = document.createElement('div');
+    overlaySub.className = 'comfy-quick__video-sub';
+    const overlayBar = document.createElement('div');
+    overlayBar.className = 'comfy-quick__video-bar';
+    overlayBar.innerHTML = '<div class="comfy-quick__video-bar-fill"></div>';
+    videoOverlay.appendChild(overlaySpinner);
+    videoOverlay.appendChild(overlayTitle);
+    videoOverlay.appendChild(overlaySub);
+    videoOverlay.appendChild(overlayBar);
+
+    if (state === 'running') {
+      videoShell.classList.add('is-generating');
+      overlayTitle.textContent = `Generating Segment ${segment.index}`;
+      overlaySub.textContent = String(segment?.statusText || 'ComfyUI is processing this segment.').trim();
+    } else if (state === 'stopping') {
+      videoShell.classList.add('is-loading');
+      overlayTitle.textContent = `Stopping Segment ${segment.index}`;
+      overlaySub.textContent = String(segment?.statusText || 'Interrupt requested.').trim();
+    } else if (state === 'error' && !hasPrimaryVideo) {
+      videoShell.classList.add('is-error');
+      overlayTitle.textContent = 'No Video Output';
+      overlaySub.textContent = String(segment?.error || 'Generation failed before output video was returned.').trim();
+      overlayBar.classList.add('hidden');
+    } else if (!hasPrimaryVideo) {
+      videoShell.classList.add('is-loading');
+      overlayTitle.textContent = state === 'done' ? 'No Video Output Returned' : 'Video Pending';
+      overlaySub.textContent =
+        state === 'done'
+          ? 'Comfy finished, but the history did not contain a video file. Check All Comfy Outputs or add a final video save node to the workflow.'
+          : 'Waiting for ComfyUI to return the output clip.';
+      overlayBar.classList.add('hidden');
+    } else if (previewState === 'error') {
+      videoShell.classList.add('is-error');
+      overlayTitle.textContent = 'Preview Unavailable';
+      overlaySub.textContent = 'Video exists but preview failed. Use Retry Preview or Save Output.';
+      overlayBar.classList.add('hidden');
+    } else {
+      videoOverlay.classList.add('hidden');
+    }
+
+    if (hasPrimaryVideo) {
+      const video = document.createElement('video');
+      video.controls = true;
+      video.preload = 'metadata';
+      video.src = primaryVideoUrl;
+      if (savedUi && savedUi.videoSrc && savedUi.videoSrc === video.src) {
+        const resumeAt = Number(savedUi.videoTime || 0) || 0;
+        video.addEventListener('loadedmetadata', () => {
+          if (resumeAt > 0) {
+            try {
+              video.currentTime = Math.min(resumeAt, Math.max(0, Number(video.duration || 0) || resumeAt));
+            } catch (_err) {}
+          }
+          if (!savedUi.videoPaused) video.play().catch(() => {});
+        }, { once: true });
+      }
+      video.addEventListener('loadedmetadata', () => {
+        comfySegmentPreviewState.set(previewKey, 'ready');
+        videoShell.classList.remove('is-loading');
+        if (state !== 'running') videoOverlay.classList.add('hidden');
+      });
+      video.addEventListener('canplay', () => {
+        comfySegmentPreviewState.set(previewKey, 'ready');
+        videoShell.classList.remove('is-loading');
+        if (state !== 'running') videoOverlay.classList.add('hidden');
+      });
+      video.addEventListener('error', () => {
+        comfySegmentPreviewState.set(previewKey, 'error');
+        videoShell.classList.remove('is-loading');
+        videoShell.classList.add('is-error');
+        videoOverlay.classList.remove('hidden');
+        overlayTitle.textContent = 'Preview Unavailable';
+        overlaySub.textContent = 'Video was generated, but this embedded preview failed to load. Use Save Output.';
+        overlayBar.classList.add('hidden');
+      });
+      videoShell.appendChild(video);
+      if (!primaryLocalVideoUrl && primaryRemoteVideoUrl) {
+        ensureComfySegmentLocalPreview(segment, segIdx).catch(() => {});
+      }
+    }
+
+    if (!videoOverlay.classList.contains('hidden')) {
+      videoShell.appendChild(videoOverlay);
+    }
+    if (shouldRenderVideoShell) {
+      wrap.appendChild(videoShell);
+    }
+
+    if (hasPrimaryVideo) {
+      const saveBtn = document.createElement('button');
+      saveBtn.type = 'button';
+      saveBtn.className = 'secondary';
+      saveBtn.textContent = 'Save Output';
+      saveBtn.addEventListener('click', async () => {
+        const outputFile = getComfySegmentAnyOutputFile(segment);
+        const url = String(outputFile?.url || '').trim();
+        if (!url) return;
+        const filename = String(outputFile?.filename || `segment-${segment.index}.mp4`).trim() || `segment-${segment.index}.mp4`;
+        try {
+          if (window.electronAPI?.saveRemoteFile) {
+            const res = await window.electronAPI.saveRemoteFile({ url, suggestedName: filename });
+            if (!res?.success && !res?.canceled) {
+              setComfyQuickStatus(res?.error || 'Could not save output.', true);
+              return;
+            }
+          } else {
+            window.open(url, '_blank', 'noopener,noreferrer');
+          }
+          setComfyQuickStatus(`Saved output for segment ${segment.index}.`);
+        } catch (err) {
+          setComfyQuickStatus(err?.message || 'Could not save output.', true);
+        }
+      });
+      liveActionRow.appendChild(saveBtn);
+
+      if (previewState === 'error') {
+        const retryPreviewBtn = document.createElement('button');
+        retryPreviewBtn.type = 'button';
+        retryPreviewBtn.className = 'secondary';
+        retryPreviewBtn.textContent = 'Retry Preview';
+        retryPreviewBtn.addEventListener('click', () => {
+          comfySegmentPreviewState.delete(previewKey);
+          renderComfyQuickSegments();
+        });
+        liveActionRow.appendChild(retryPreviewBtn);
+      }
+    }
+
+    const termLines = Array.isArray(segment?.terminalLogs) ? segment.terminalLogs : [];
+    const shouldRenderTerminal =
+      state === 'running' || state === 'stopping' || state === 'error' || state === 'canceled';
+    if (shouldRenderTerminal) {
+      const terminalPanel = document.createElement('div');
+      terminalPanel.className = 'comfy-segment-terminal';
+      if (state === 'error') terminalPanel.classList.add('is-error');
+      if (state === 'canceled') terminalPanel.classList.add('is-canceled');
+      const terminalHead = document.createElement('div');
+      terminalHead.className = 'comfy-segment-terminal__head';
+      const terminalMeta = document.createElement('span');
+      terminalMeta.textContent = `${termLines.length} line${termLines.length === 1 ? '' : 's'}`;
+      const terminalActions = document.createElement('div');
+      terminalActions.style.display = 'flex';
+      terminalActions.style.alignItems = 'center';
+      terminalActions.style.gap = '6px';
+      const copyTermBtn = document.createElement('button');
+      copyTermBtn.type = 'button';
+      copyTermBtn.className = 'secondary';
+      copyTermBtn.textContent = 'Copy';
+      copyTermBtn.addEventListener('click', async () => {
+        const text = termLines.length ? termLines.join('\n') : 'No segment terminal output yet.';
+        const copied = await copyTextToClipboardSafe(text);
+        if (copied) setComfyQuickStatus(`Copied segment ${segment.index} terminal logs.`);
+        else setComfyQuickStatus(`Could not copy segment ${segment.index} terminal logs.`, true);
+      });
+      terminalActions.appendChild(terminalMeta);
+      terminalActions.appendChild(copyTermBtn);
+      terminalHead.innerHTML = `<span>${
+        state === 'error'
+          ? 'Segment Failure Log'
+          : state === 'canceled'
+          ? 'Segment Cancellation Log'
+          : 'Segment Terminal'
+      }</span>`;
+      terminalHead.appendChild(terminalActions);
+      const terminalBody = document.createElement('pre');
+      terminalBody.className = 'comfy-segment-terminal__body';
+      terminalBody.textContent = termLines.length
+        ? termLines.join('\n')
+        : 'No segment terminal output yet. Generate this segment to stream ComfyUI events here.';
+      if (savedUi && Number.isFinite(savedUi.terminalScrollTop)) {
+        requestAnimationFrame(() => {
+          if (!terminalBody.isConnected) return;
+          if (savedUi.terminalStickBottom) terminalBody.scrollTop = terminalBody.scrollHeight;
+          else terminalBody.scrollTop = savedUi.terminalScrollTop;
+        });
+      }
+      terminalPanel.appendChild(terminalHead);
+      terminalPanel.appendChild(terminalBody);
+      wrap.appendChild(terminalPanel);
+    }
+
+    const patchedLengthTargets = Array.isArray(segment?.result?.patchedLengthTargets) ? segment.result.patchedLengthTargets : [];
+    if (patchedLengthTargets.length) {
+      const lengthMeta = document.createElement('div');
+      lengthMeta.className = 'small';
+      lengthMeta.style.color = '#8ad9c6';
+      const brief = patchedLengthTargets
+        .slice(0, 3)
+        .map((target) => `${target?.title || target?.classType || target?.nodeId || 'node'}:${target?.key || 'value'}=${segment.videoLengthSec}`)
+        .join(' • ');
+      lengthMeta.textContent = `Length sync: ${brief}${patchedLengthTargets.length > 3 ? ` • +${patchedLengthTargets.length - 3} more` : ''}`;
+      wrap.appendChild(lengthMeta);
+    }
+    const outputSelection = segment?.result?.outputSelection && typeof segment.result.outputSelection === 'object' ? segment.result.outputSelection : null;
+    if (outputSelection) {
+      const outMeta = document.createElement('div');
+      outMeta.className = 'small';
+      outMeta.style.color = '#9fd4ff';
+      const preferredNode = String(outputSelection.preferredOutputNodeId || '').trim();
+      const stage2Node = String(outputSelection.stage2NodeId || '').trim();
+      outMeta.textContent =
+        `Output select: ${String(outputSelection.reason || 'unknown').trim()} • selected: ${String(outputSelection.selectedFilename || 'n/a').trim() || 'n/a'} • outputs: ${Number(outputSelection.allOutputCount || 0) || 0}` +
+        `${outputSelection.usedPartialOutputFallback ? ' • partial-output fallback' : ''}` +
+        `${preferredNode ? ` • preferred node ${preferredNode}` : ''}` +
+        `${stage2Node ? ` • stage2 node ${stage2Node}` : ''}`;
+      wrap.appendChild(outMeta);
+    }
+
+    if (state === 'error') {
+      const hp = segment?.health && typeof segment.health === 'object' ? segment.health : {};
+      const failurePanel = document.createElement('div');
+      failurePanel.className = 'comfy-segment-failure';
+      const reason = String(segment?.error || segment?.statusText || 'Generation failed.').trim() || 'Generation failed.';
+      const reasonTitle = document.createElement('div');
+      reasonTitle.className = 'comfy-segment-failure__title';
+      reasonTitle.textContent = 'Generation Failed';
+      const reasonBody = document.createElement('div');
+      reasonBody.className = 'comfy-segment-failure__body';
+      reasonBody.textContent = reason;
+      failurePanel.appendChild(reasonTitle);
+      failurePanel.appendChild(reasonBody);
+      const facts = [];
+      const lastNode = String(hp?.currentNodeLabel || hp?.currentNode || '').trim();
+      const promptId = String(hp?.promptId || segment?.result?.promptId || '').trim();
+      const rawStatus = String(hp?.rawStatus || '').trim();
+      if (lastNode) facts.push(`Last node: ${lastNode}`);
+      if (rawStatus) facts.push(`Status: ${rawStatus}`);
+      if (promptId) facts.push(`Prompt ID: ${promptId}`);
+      if (facts.length) {
+        const factsEl = document.createElement('div');
+        factsEl.className = 'comfy-segment-failure__facts';
+        factsEl.textContent = facts.join('  •  ');
+        failurePanel.appendChild(factsEl);
+      }
+      wrap.appendChild(failurePanel);
+    }
+
+    wrap.appendChild(liveActionRow);
+    comfySegmentsList.appendChild(wrap);
+  });
+  if (comfyRunAllBtn) comfyRunAllBtn.disabled = comfyQuickBusy || !comfyQuickSegments.length;
+  syncComfySegmentLiveTimer();
+};
+
+const syncComfyWorkflowProfile = async ({ force = false, silent = false } = {}) => {
+  if (!force && comfyWorkflowProfileConfigured) {
+    return { success: true, configured: true };
+  }
+  if (window.electronAPI?.runpodComfySetWorkflowTemplate) {
+    try {
+      const raw = String(localStorage.getItem(COMFY_WORKFLOW_TEMPLATE_KEY) || '').trim();
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          const keys = Object.keys(parsed);
+          const first = keys.length ? parsed[keys[0]] : null;
+          if (first && typeof first === 'object' && first.class_type) {
+            const legacyName = String(localStorage.getItem(COMFY_WORKFLOW_TEMPLATE_NAME_KEY) || 'saved_workflow.json').trim() || 'saved_workflow.json';
+            const push = await window.electronAPI.runpodComfySetWorkflowTemplate({
+              workflowTemplate: parsed,
+              workflowName: legacyName
+            });
+            if (push?.success) {
+              comfyQuickWorkflowTemplate = parsed;
+              comfyQuickWorkflowName = legacyName;
+            }
+          }
+        }
+      }
+    } catch (_err) {}
+  }
+
+  if (!window.electronAPI?.runpodComfyWorkflowStatus) {
+    comfyWorkflowProfileConfigured = false;
+    setComfyWorkflowMeta('Workflow profile bridge unavailable.');
+    return { success: false, configured: false, error: 'Workflow profile bridge unavailable.' };
+  }
+  try {
+    const status = await window.electronAPI.runpodComfyWorkflowStatus({});
+    if (!status?.success) {
+      comfyWorkflowProfileConfigured = false;
+      setComfyWorkflowMeta('Workflow profile check failed.');
+      if (!silent) throw new Error(String(status?.error || 'Could not read workflow profile status.').trim() || 'Could not read workflow profile status.');
+      return { success: false, configured: false, error: String(status?.error || '').trim() };
+    }
+    comfyWorkflowProfileConfigured = !!status?.configured;
+    if (comfyWorkflowProfileConfigured) {
+      const sourceLabel = String(status?.workflowSource || '').trim() || 'persisted';
+      const nameLabel = String(status?.workflowName || '').trim() || 'workflow_api.json';
+      setComfyWorkflowMeta(`Workflow profile: ${nameLabel} (${sourceLabel}).`);
+    } else {
+      setComfyWorkflowMeta('No workflow profile configured. Using API mode requires a saved API workflow template.');
+    }
+    return {
+      success: true,
+      configured: comfyWorkflowProfileConfigured,
+      workflowName: String(status?.workflowName || '').trim(),
+      workflowPath: String(status?.workflowPath || '').trim(),
+      workflowSource: String(status?.workflowSource || '').trim()
+    };
+  } catch (err) {
+    comfyWorkflowProfileConfigured = false;
+    if (!silent) throw err;
+    return {
+      success: false,
+      configured: false,
+      error: String(err?.message || 'Could not check workflow profile.').trim() || 'Could not check workflow profile.'
+    };
+  }
+};
+
+const summarizeComfyAssetCheck = (res = null) => {
+  if (!res || typeof res !== 'object') return 'Workflow asset check unavailable.';
+  const downloadedModels = Array.isArray(res.downloadedModels) ? res.downloadedModels.length : 0;
+  const installedNodes = Array.isArray(res.installedNodes) ? res.installedNodes.length : 0;
+  const unresolvedModels = Array.isArray(res.unresolvedModels) ? res.unresolvedModels.length : 0;
+  const unresolvedNodes = Array.isArray(res.unresolvedNodes) ? res.unresolvedNodes.length : 0;
+  const checkedModels = Array.isArray(res.checkedModels) ? res.checkedModels.length : 0;
+  const parts = [`${checkedModels} model ref${checkedModels === 1 ? '' : 's'} checked`];
+  if (downloadedModels) parts.push(`${downloadedModels} downloaded`);
+  if (installedNodes) parts.push(`${installedNodes} node pack${installedNodes === 1 ? '' : 's'} installed`);
+  if (unresolvedModels) parts.push(`${unresolvedModels} unresolved model${unresolvedModels === 1 ? '' : 's'}`);
+  if (unresolvedNodes) parts.push(`${unresolvedNodes} unresolved node${unresolvedNodes === 1 ? '' : 's'}`);
+  return `Workflow assets: ${parts.join(' • ')}.`;
+};
+
+const summarizeComfyAssetNames = (items = [], limit = 6) => {
+  const names = (Array.isArray(items) ? items : [])
+    .map((entry) => (typeof entry === 'string' ? entry : String(entry?.name || entry?.nodeType || '').trim()))
+    .filter(Boolean);
+  if (!names.length) return '';
+  if (names.length <= limit) return names.join(', ');
+  return `${names.slice(0, limit).join(', ')} +${names.length - limit} more`;
+};
+
+const normalizeComfyAssetBridgeError = (err = null) => {
+  const message = String(err?.message || err || '').trim();
+  if (/No handler registered for ['"]runpod-comfy-ensure-workflow-assets['"]/i.test(message)) {
+    return 'Workflow asset check is not available in the currently running app build. Restart the app so the new Comfy asset-check bridge loads.';
+  }
+  return message || 'Workflow asset check failed.';
+};
+
+const stopComfyImageAssetProgressTicker = () => {
+  if (comfyImageAssetProgressTimer) {
+    clearInterval(comfyImageAssetProgressTimer);
+    comfyImageAssetProgressTimer = null;
+  }
+};
+
+const setComfyImageAssetProgress = ({ visible = false, percent = 0, label = '' } = {}) => {
+  const pct = Math.max(0, Math.min(100, Number(percent || 0) || 0));
+  comfyImageAssetProgressValue = pct;
+  if (comfyImageAssetProgressWrap) comfyImageAssetProgressWrap.classList.toggle('hidden', !visible);
+  if (comfyImageAssetProgressFill) comfyImageAssetProgressFill.style.width = `${pct}%`;
+  if (comfyImageAssetProgressPct) comfyImageAssetProgressPct.textContent = `${Math.round(pct)}%`;
+  if (comfyImageAssetProgressLabel) {
+    comfyImageAssetProgressLabel.textContent = String(label || '').trim() || 'Processing asset job…';
+  }
+};
+
+const startComfyImageAssetProgressTicker = ({
+  startPercent = 0,
+  maxPercent = 88,
+  label = 'Downloading assets in the background...'
+} = {}) => {
+  stopComfyImageAssetProgressTicker();
+  setComfyImageAssetProgress({ visible: true, percent: startPercent, label });
+  comfyImageAssetProgressTimer = setInterval(() => {
+    const current = Math.max(0, Math.min(100, Number(comfyImageAssetProgressValue || 0) || 0));
+    if (current >= maxPercent) return;
+    const delta = current < 30 ? 5 : current < 55 ? 3 : current < 75 ? 2 : 1;
+    setComfyImageAssetProgress({ visible: true, percent: Math.min(maxPercent, current + delta), label });
+  }, 1200);
+};
+
+const stopComfyVideoAssetProgressTicker = () => {
+  if (comfyVideoAssetProgressTimer) {
+    clearInterval(comfyVideoAssetProgressTimer);
+    comfyVideoAssetProgressTimer = null;
+  }
+};
+
+const setComfyVideoAssetProgress = ({ visible = false, percent = 0, label = '' } = {}) => {
+  const pct = Math.max(0, Math.min(100, Number(percent || 0) || 0));
+  comfyVideoAssetProgressValue = pct;
+  if (comfyVideoAssetProgressWrap) comfyVideoAssetProgressWrap.classList.toggle('hidden', !visible);
+  if (comfyVideoAssetProgressFill) comfyVideoAssetProgressFill.style.width = `${pct}%`;
+  if (comfyVideoAssetProgressPct) comfyVideoAssetProgressPct.textContent = `${Math.round(pct)}%`;
+  if (comfyVideoAssetProgressLabel) {
+    comfyVideoAssetProgressLabel.textContent = String(label || '').trim() || 'Processing asset job…';
+  }
+};
+
+const startComfyVideoAssetProgressTicker = ({
+  startPercent = 0,
+  maxPercent = 88,
+  label = 'Downloading assets in the background...'
+} = {}) => {
+  stopComfyVideoAssetProgressTicker();
+  setComfyVideoAssetProgress({ visible: true, percent: startPercent, label });
+  comfyVideoAssetProgressTimer = setInterval(() => {
+    const current = Math.max(0, Math.min(100, Number(comfyVideoAssetProgressValue || 0) || 0));
+    if (current >= maxPercent) return;
+    const delta = current < 30 ? 5 : current < 55 ? 3 : current < 75 ? 2 : 1;
+    setComfyVideoAssetProgress({ visible: true, percent: Math.min(maxPercent, current + delta), label });
+  }, 1200);
+};
+
+const renderComfyImageAssetSummary = (report = null) => {
+  if (!comfyImageAssetSummary) return;
+  const data = report && typeof report === 'object' ? report : null;
+  const cards = data
+    ? [
+        { label: 'Checked', value: Array.isArray(data.checkedModels) ? data.checkedModels.length : 0, tone: 'neutral' },
+        { label: 'Downloaded', value: Array.isArray(data.downloadedModels) ? data.downloadedModels.length : 0, tone: 'ok' },
+        { label: 'Nodes Installed', value: Array.isArray(data.installedNodes) ? data.installedNodes.length : 0, tone: 'ok' },
+        { label: 'Missing', value: Array.isArray(data.unresolvedModels) ? data.unresolvedModels.length : 0, tone: 'warn' },
+        { label: 'Node Gaps', value: Array.isArray(data.unresolvedNodes) ? data.unresolvedNodes.length : 0, tone: 'warn' },
+        { label: 'Failures', value: (Array.isArray(data.downloadErrors) ? data.downloadErrors.length : 0) + (Array.isArray(data.nodeInstallErrors) ? data.nodeInstallErrors.length : 0), tone: 'error' }
+      ]
+    : [];
+  comfyImageAssetSummary.classList.toggle('hidden', !cards.length);
+  comfyImageAssetSummary.innerHTML = '';
+  cards.forEach((card) => {
+    const el = document.createElement('div');
+    el.className = 'status-card';
+    const toneColor =
+      card.tone === 'ok' ? '#7cf3c0' :
+      card.tone === 'warn' ? '#ffcf75' :
+      card.tone === 'error' ? '#ff9d9d' :
+      '#9fb4d9';
+    el.style.borderColor = `color-mix(in srgb, ${toneColor} 28%, var(--border))`;
+    el.innerHTML = `<span class="small" style="color:${toneColor}; font-weight:700;">${card.label}</span><strong>${card.value}</strong>`;
+    comfyImageAssetSummary.appendChild(el);
+  });
+};
+
+const renderComfyVideoAssetSummary = (report = null) => {
+  if (!comfyVideoAssetSummary) return;
+  const data = report && typeof report === 'object' ? report : null;
+  const cards = data
+    ? [
+        { label: 'Checked', value: Array.isArray(data.checkedModels) ? data.checkedModels.length : 0, tone: 'neutral' },
+        { label: 'Downloaded', value: Array.isArray(data.downloadedModels) ? data.downloadedModels.length : 0, tone: 'ok' },
+        { label: 'Nodes Installed', value: Array.isArray(data.installedNodes) ? data.installedNodes.length : 0, tone: 'ok' },
+        { label: 'Missing', value: Array.isArray(data.unresolvedModels) ? data.unresolvedModels.length : 0, tone: 'warn' },
+        { label: 'Node Gaps', value: Array.isArray(data.unresolvedNodes) ? data.unresolvedNodes.length : 0, tone: 'warn' },
+        { label: 'Failures', value: (Array.isArray(data.downloadErrors) ? data.downloadErrors.length : 0) + (Array.isArray(data.nodeInstallErrors) ? data.nodeInstallErrors.length : 0), tone: 'error' }
+      ]
+    : [];
+  comfyVideoAssetSummary.classList.toggle('hidden', !cards.length);
+  comfyVideoAssetSummary.innerHTML = '';
+  cards.forEach((card) => {
+    const el = document.createElement('div');
+    el.className = 'status-card';
+    const toneColor =
+      card.tone === 'ok' ? '#7cf3c0' :
+      card.tone === 'warn' ? '#ffcf75' :
+      card.tone === 'error' ? '#ff9d9d' :
+      '#9fb4d9';
+    el.style.borderColor = `color-mix(in srgb, ${toneColor} 28%, var(--border))`;
+    el.innerHTML = `<span class="small" style="color:${toneColor}; font-weight:700;">${card.label}</span><strong>${card.value}</strong>`;
+    comfyVideoAssetSummary.appendChild(el);
+  });
+};
+
+const renderComfyImageAssetTerminal = () => {
+  if (!comfyImageAssetTerminal || !comfyImageAssetTerminalBox) return;
+  const hasLines = comfyImageAssetTerminalLines.length > 0;
+  comfyImageAssetTerminal.classList.toggle('hidden', !hasLines);
+  const text = hasLines ? comfyImageAssetTerminalLines.join('\n') : 'No asset activity yet.';
+  const stickBottom = shouldStickToBottom(comfyImageAssetTerminalBox);
+  comfyImageAssetTerminalBox.textContent = text;
+  if (stickBottom) comfyImageAssetTerminalBox.scrollTop = comfyImageAssetTerminalBox.scrollHeight;
+  if (comfyImageAssetTerminalMeta) {
+    const ts = comfyImageAssetTerminalUpdatedAt ? new Date(comfyImageAssetTerminalUpdatedAt).toLocaleTimeString() : 'waiting';
+    comfyImageAssetTerminalMeta.textContent = hasLines
+      ? `Updated ${ts} • ${comfyImageAssetTerminalLines.length} line${comfyImageAssetTerminalLines.length === 1 ? '' : 's'} • ${comfyImageAssetTerminalLastLevel}`
+      : 'No asset activity yet.';
+  }
+};
+
+const clearComfyImageAssetTerminal = () => {
+  comfyImageAssetTerminalLines = [];
+  comfyImageAssetTerminalLastLevel = 'info';
+  comfyImageAssetTerminalUpdatedAt = 0;
+  renderComfyImageAssetTerminal();
+};
+
+const renderComfyImageGenTerminal = () => {
+  if (!comfyImageGenTerminal || !comfyImageGenTerminalBox) return;
+  const hasLines = comfyImageGenTerminalLines.length > 0;
+  comfyImageGenTerminal.classList.toggle('hidden', !hasLines);
+  const text = hasLines ? comfyImageGenTerminalLines.join('\n') : 'No image generation activity yet.';
+  const stickBottom = shouldStickToBottom(comfyImageGenTerminalBox);
+  comfyImageGenTerminalBox.textContent = text;
+  if (stickBottom) comfyImageGenTerminalBox.scrollTop = comfyImageGenTerminalBox.scrollHeight;
+  if (comfyImageGenTerminalMeta) {
+    const ts = comfyImageGenTerminalUpdatedAt ? new Date(comfyImageGenTerminalUpdatedAt).toLocaleTimeString() : 'waiting';
+    comfyImageGenTerminalMeta.textContent = hasLines
+      ? `Updated ${ts} • ${comfyImageGenTerminalLines.length} line${comfyImageGenTerminalLines.length === 1 ? '' : 's'} • ${comfyImageGenTerminalLastLevel}`
+      : 'No image generation activity yet.';
+  }
+};
+
+const clearComfyImageGenTerminal = () => {
+  comfyImageGenTerminalLines = [];
+  comfyImageGenTerminalLastLevel = 'info';
+  comfyImageGenTerminalUpdatedAt = 0;
+  renderComfyImageGenTerminal();
+};
+
+const renderComfyVideoAssetTerminal = () => {
+  if (!comfyVideoAssetTerminal || !comfyVideoAssetTerminalBox) return;
+  const hasLines = comfyVideoAssetTerminalLines.length > 0;
+  comfyVideoAssetTerminal.classList.toggle('hidden', !hasLines);
+  const text = hasLines ? comfyVideoAssetTerminalLines.join('\n') : 'No asset activity yet.';
+  const stickBottom = shouldStickToBottom(comfyVideoAssetTerminalBox);
+  comfyVideoAssetTerminalBox.textContent = text;
+  if (stickBottom) comfyVideoAssetTerminalBox.scrollTop = comfyVideoAssetTerminalBox.scrollHeight;
+  if (comfyVideoAssetTerminalMeta) {
+    const ts = comfyVideoAssetTerminalUpdatedAt ? new Date(comfyVideoAssetTerminalUpdatedAt).toLocaleTimeString() : 'waiting';
+    comfyVideoAssetTerminalMeta.textContent = hasLines
+      ? `Updated ${ts} • ${comfyVideoAssetTerminalLines.length} line${comfyVideoAssetTerminalLines.length === 1 ? '' : 's'} • ${comfyVideoAssetTerminalLastLevel}`
+      : 'No asset activity yet.';
+  }
+};
+
+const clearComfyVideoAssetTerminal = () => {
+  comfyVideoAssetTerminalLines = [];
+  comfyVideoAssetTerminalLastLevel = 'info';
+  comfyVideoAssetTerminalUpdatedAt = 0;
+  renderComfyVideoAssetTerminal();
+};
+
+const appendComfyVideoAssetTerminal = (message = '', level = 'info') => {
+  const text = String(message || '').trim();
+  if (!text) return;
+  const ts = new Date().toLocaleTimeString();
+  const prefix = level === 'error' ? '[ERROR]' : level === 'warn' ? '[WARN]' : level === 'success' ? '[OK]' : '[INFO]';
+  comfyVideoAssetTerminalLines.push(`[${ts}] ${prefix} ${text}`);
+  if (comfyVideoAssetTerminalLines.length > 240) comfyVideoAssetTerminalLines = comfyVideoAssetTerminalLines.slice(-240);
+  comfyVideoAssetTerminalLastLevel = String(level || 'info').trim() || 'info';
+  comfyVideoAssetTerminalUpdatedAt = Date.now();
+  renderComfyVideoAssetTerminal();
+};
+
+const appendComfyImageGenTerminal = (message = '', level = 'info') => {
+  const text = String(message || '').trim();
+  if (!text) return;
+  const ts = new Date().toLocaleTimeString();
+  const prefix = level === 'error' ? '[ERROR]' : level === 'warn' ? '[WARN]' : level === 'success' ? '[OK]' : '[INFO]';
+  comfyImageGenTerminalLines.push(`[${ts}] ${prefix} ${text}`);
+  if (comfyImageGenTerminalLines.length > COMFY_SEGMENT_TERMINAL_MAX_LINES) {
+    comfyImageGenTerminalLines = comfyImageGenTerminalLines.slice(-COMFY_SEGMENT_TERMINAL_MAX_LINES);
+  }
+  comfyImageGenTerminalLastLevel = String(level || 'info').trim() || 'info';
+  comfyImageGenTerminalUpdatedAt = Date.now();
+  renderComfyImageGenTerminal();
+};
+
+const appendComfyImageAssetTerminal = (message = '', level = 'info') => {
+  const text = String(message || '').trim();
+  if (!text) return;
+  const ts = new Date().toLocaleTimeString();
+  const prefix = level === 'error' ? '[ERROR]' : level === 'warn' ? '[WARN]' : level === 'success' ? '[OK]' : '[INFO]';
+  comfyImageAssetTerminalLines.push(`[${ts}] ${prefix} ${text}`);
+  if (comfyImageAssetTerminalLines.length > 240) comfyImageAssetTerminalLines = comfyImageAssetTerminalLines.slice(-240);
+  comfyImageAssetTerminalLastLevel = String(level || 'info').trim() || 'info';
+  comfyImageAssetTerminalUpdatedAt = Date.now();
+  renderComfyImageAssetTerminal();
+};
+
+const logComfyVideoAssetReport = (res = null, { autoDownload = false } = {}) => {
+  if (!res || typeof res !== 'object') return;
+  const checkedModels = Array.isArray(res.checkedModels) ? res.checkedModels : [];
+  const downloadedModels = Array.isArray(res.downloadedModels) ? res.downloadedModels : [];
+  const installedNodes = Array.isArray(res.installedNodes) ? res.installedNodes : [];
+  const unresolvedModels = Array.isArray(res.unresolvedModels) ? res.unresolvedModels : [];
+  const unresolvedNodes = Array.isArray(res.unresolvedNodes) ? res.unresolvedNodes : [];
+  const downloadErrors = Array.isArray(res.downloadErrors) ? res.downloadErrors : [];
+  const nodeErrors = Array.isArray(res.nodeInstallErrors) ? res.nodeInstallErrors : [];
+  appendComfyVideoAssetTerminal(
+    `${autoDownload ? 'Download run finished' : 'Asset check finished'} • ${checkedModels.length} model ref${checkedModels.length === 1 ? '' : 's'} checked • ${downloadedModels.length} downloaded • ${installedNodes.length} node pack${installedNodes.length === 1 ? '' : 's'} installed.`,
+    unresolvedModels.length || unresolvedNodes.length || downloadErrors.length || nodeErrors.length ? 'warn' : 'success'
+  );
+  checkedModels.forEach((entry) => {
+    const name = String(entry?.name || 'model').trim();
+    const foundPath = String(entry?.foundPath || '').trim();
+    appendComfyVideoAssetTerminal(`Checked model: ${name}${foundPath ? ` • found at ${foundPath}` : ' • missing locally'}`, foundPath ? 'info' : 'warn');
+  });
+  downloadedModels.forEach((entry) => {
+    appendComfyVideoAssetTerminal(
+      `Downloaded model: ${String(entry?.name || 'model').trim()}${String(entry?.path || '').trim() ? ` • ${String(entry.path).trim()}` : ''}`,
+      'success'
+    );
+  });
+  installedNodes.forEach((entry) => {
+    appendComfyVideoAssetTerminal(
+      `Installed custom node: ${String(entry?.nodeType || 'node').trim()}${String(entry?.repo || '').trim() ? ` • ${String(entry.repo).trim()}` : ''}`,
+      'success'
+    );
+  });
+  unresolvedModels.forEach((entry) => {
+    appendComfyVideoAssetTerminal(`Missing model: ${String(entry?.name || 'model').trim()} • no installed file resolved`, 'warn');
+  });
+  unresolvedNodes.forEach((entry) => {
+    appendComfyVideoAssetTerminal(`Missing node: ${String(entry || 'node').trim()}`, 'warn');
+  });
+  downloadErrors.forEach((entry) => {
+    appendComfyVideoAssetTerminal(
+      `Model download failed: ${String(entry?.name || 'model').trim()} • ${String(entry?.error || 'unknown error').trim()}`,
+      'error'
+    );
+  });
+  nodeErrors.forEach((entry) => {
+    appendComfyVideoAssetTerminal(
+      `Node install failed: ${String(entry?.nodeType || 'node').trim()} • ${String(entry?.error || 'unknown error').trim()}`,
+      'error'
+    );
+  });
+  if (res.restartRequired) {
+    appendComfyVideoAssetTerminal('ComfyUI restart required so newly installed nodes can load.', 'warn');
+  }
+};
+
+const logComfyImageAssetReport = (res = null, { autoDownload = false } = {}) => {
+  if (!res || typeof res !== 'object') return;
+  const checkedModels = Array.isArray(res.checkedModels) ? res.checkedModels : [];
+  const downloadedModels = Array.isArray(res.downloadedModels) ? res.downloadedModels : [];
+  const installedNodes = Array.isArray(res.installedNodes) ? res.installedNodes : [];
+  const unresolvedModels = Array.isArray(res.unresolvedModels) ? res.unresolvedModels : [];
+  const unresolvedNodes = Array.isArray(res.unresolvedNodes) ? res.unresolvedNodes : [];
+  const downloadErrors = Array.isArray(res.downloadErrors) ? res.downloadErrors : [];
+  const nodeErrors = Array.isArray(res.nodeInstallErrors) ? res.nodeInstallErrors : [];
+  appendComfyImageAssetTerminal(
+    `${autoDownload ? 'Download run finished' : 'Asset check finished'} • ${checkedModels.length} model ref${checkedModels.length === 1 ? '' : 's'} checked • ${downloadedModels.length} downloaded • ${installedNodes.length} node pack${installedNodes.length === 1 ? '' : 's'} installed.`,
+    unresolvedModels.length || unresolvedNodes.length || downloadErrors.length || nodeErrors.length ? 'warn' : 'success'
+  );
+  checkedModels.forEach((entry) => {
+    const name = String(entry?.name || 'model').trim();
+    const foundPath = String(entry?.foundPath || '').trim();
+    appendComfyImageAssetTerminal(`Checked model: ${name}${foundPath ? ` • found at ${foundPath}` : ' • missing locally'}`, foundPath ? 'info' : 'warn');
+  });
+  downloadedModels.forEach((entry) => {
+    appendComfyImageAssetTerminal(
+      `Downloaded model: ${String(entry?.name || 'model').trim()}${String(entry?.path || '').trim() ? ` • ${String(entry.path).trim()}` : ''}`,
+      'success'
+    );
+  });
+  installedNodes.forEach((entry) => {
+    appendComfyImageAssetTerminal(
+      `Installed custom node: ${String(entry?.nodeType || 'node').trim()}${String(entry?.repo || '').trim() ? ` • ${String(entry.repo).trim()}` : ''}`,
+      'success'
+    );
+  });
+  unresolvedModels.forEach((entry) => {
+    appendComfyImageAssetTerminal(`Missing model: ${String(entry?.name || 'model').trim()} • no installed file resolved`, 'warn');
+  });
+  unresolvedNodes.forEach((entry) => {
+    appendComfyImageAssetTerminal(`Missing node: ${String(entry || 'node').trim()}`, 'warn');
+  });
+  downloadErrors.forEach((entry) => {
+    appendComfyImageAssetTerminal(
+      `Model download failed: ${String(entry?.name || 'model').trim()} • ${String(entry?.error || 'unknown error').trim()}`,
+      'error'
+    );
+  });
+  nodeErrors.forEach((entry) => {
+    appendComfyImageAssetTerminal(
+      `Node install failed: ${String(entry?.nodeType || 'node').trim()} • ${String(entry?.error || 'unknown error').trim()}`,
+      'error'
+    );
+  });
+  if (res.restartRequired) {
+    appendComfyImageAssetTerminal('ComfyUI restart required so newly installed nodes can load.', 'warn');
+  }
+};
+
+const setComfyImageWorkflowAssetUi = ({
+  summary = 'Select an image API workflow to check required assets.',
+  detail = 'Models, LoRAs, nodes, and related workflow requirements will be checked against persistent Comfy storage.',
+  missing = false,
+  canDownload = false
+} = {}) => {
+  syncComfyAssetBypassUi();
+  if (comfyImageWorkflowAssetStatus) {
+    comfyImageWorkflowAssetStatus.textContent = String(summary || '').trim() || 'Image workflow asset status unavailable.';
+    comfyImageWorkflowAssetStatus.style.color = missing ? '#ffb26b' : 'var(--text-strong)';
+  }
+  if (comfyImageWorkflowAssetDetail) {
+    comfyImageWorkflowAssetDetail.textContent = String(detail || '').trim() || ' ';
+  }
+  if (comfyImageWorkflowDownloadAssetsBtn) {
+    comfyImageWorkflowDownloadAssetsBtn.classList.toggle('hidden', !canDownload);
+    comfyImageWorkflowDownloadAssetsBtn.disabled = comfyImageWorkflowAssetCheckInFlight;
+  }
+  if (!missing && !canDownload && !comfyImageWorkflowAssetReport) {
+    renderComfyImageAssetSummary(null);
+    stopComfyImageAssetProgressTicker();
+    setComfyImageAssetProgress({ visible: false, percent: 0, label: '' });
+  }
+};
+
+const setComfyVideoWorkflowAssetUi = ({
+  summary = 'Select a video API workflow to check required assets.',
+  detail = 'Models, LoRAs, nodes, and related workflow requirements will be checked against persistent Comfy storage.',
+  missing = false,
+  canDownload = false
+} = {}) => {
+  syncComfyAssetBypassUi();
+  if (comfyVideoWorkflowAssetStatus) {
+    comfyVideoWorkflowAssetStatus.textContent = String(summary || '').trim() || 'Video workflow asset status unavailable.';
+    comfyVideoWorkflowAssetStatus.style.color = missing ? '#ffb26b' : 'var(--text-strong)';
+  }
+  if (comfyVideoWorkflowAssetDetail) {
+    comfyVideoWorkflowAssetDetail.textContent = String(detail || '').trim() || ' ';
+  }
+  if (comfyVideoWorkflowDownloadAssetsBtn) {
+    comfyVideoWorkflowDownloadAssetsBtn.classList.toggle('hidden', !canDownload);
+    comfyVideoWorkflowDownloadAssetsBtn.disabled = comfyVideoWorkflowAssetCheckInFlight;
+  }
+  if (!missing && !canDownload && !comfyVideoWorkflowAssetReport) {
+    renderComfyVideoAssetSummary(null);
+    stopComfyVideoAssetProgressTicker();
+    setComfyVideoAssetProgress({ visible: false, percent: 0, label: '' });
+  }
+};
+
+const checkSelectedComfyVideoWorkflowAssets = async ({ autoDownload = false, silent = false } = {}) => {
+  const workflowId = String(comfyWorkflowSelectedId || comfyWorkflowPinnedId || '').trim();
+  if (!workflowId) {
+    comfyVideoWorkflowAssetReport = null;
+    setComfyVideoWorkflowAssetUi({});
+    clearComfyVideoAssetTerminal();
+    return { success: false, skipped: true };
+  }
+  if (!window.electronAPI?.runpodComfyEnsureWorkflowAssets) {
+    throw new Error('Workflow asset check bridge is unavailable. Restart the app and try again.');
+  }
+  const proxyUrl = await resolveComfyProxyUrlForWorkflowUi();
+  if (!proxyUrl) throw new Error('Comfy proxy URL is unavailable. Connect ComfyUI first.');
+  const apiKey = getRunpodApiKey();
+  const sshKeyPath = String(localStorage.getItem(RUNPOD_SSH_KEY_PATH_KEY) || '~/.ssh/id_ed25519').trim() || '~/.ssh/id_ed25519';
+  comfyVideoWorkflowAssetCheckInFlight = true;
+  if (autoDownload) clearComfyVideoAssetTerminal();
+  appendComfyVideoAssetTerminal(
+    autoDownload
+      ? `Starting asset download for video workflow ${workflowId}.`
+      : `Checking asset readiness for video workflow ${workflowId}.`,
+    'info'
+  );
+  appendComfyVideoAssetTerminal(`Using Comfy proxy: ${proxyUrl}`, 'info');
+  if (autoDownload) {
+    startComfyVideoAssetProgressTicker({ startPercent: 6, maxPercent: 78, label: 'Resolving missing models and nodes from the workflow...' });
+  } else {
+    startComfyVideoAssetProgressTicker({ startPercent: 8, maxPercent: 56, label: 'Checking models, LoRAs, nodes, and required files...' });
+  }
+  setComfyVideoWorkflowAssetUi({
+    summary: autoDownload ? 'Downloading missing video workflow assets...' : 'Checking video workflow assets...',
+    detail: autoDownload
+      ? 'Installing missing models and custom nodes into persistent Comfy storage.'
+      : 'Inspecting required models, LoRAs, nodes, and related workflow assets.',
+    missing: false,
+    canDownload: false
+  });
+  try {
+    let res = await window.electronAPI.runpodComfyEnsureWorkflowAssets({
+      proxyUrl,
+      apiKey,
+      sshKeyPath,
+      target: 'video',
+      autoDownload
+    });
+    if (!res?.success) throw new Error(normalizeComfyAssetBridgeError(res?.error || 'Workflow asset check failed.'));
+    stopComfyVideoAssetProgressTicker();
+    setComfyVideoAssetProgress({
+      visible: true,
+      percent: autoDownload ? 82 : 72,
+      label: autoDownload ? 'Applying download results and validating installed assets...' : 'Analysing workflow asset results...'
+    });
+    renderComfyVideoAssetSummary(res);
+    logComfyVideoAssetReport(res, { autoDownload });
+    if (autoDownload && res.restartRequired) {
+      pushComfyLog('Video workflow node pack installed. Restarting ComfyUI so the new nodes load.', 'warn');
+      appendComfyVideoAssetTerminal('Restarting ComfyUI because custom nodes were installed.', 'warn');
+      setComfyVideoAssetProgress({ visible: true, percent: 88, label: 'Restarting ComfyUI so installed nodes can load...' });
+      await runComfyConnectFlow({ source: 'video-asset-install' });
+      appendComfyVideoAssetTerminal('Re-checking workflow assets after ComfyUI restart.', 'info');
+      startComfyVideoAssetProgressTicker({ startPercent: 92, maxPercent: 97, label: 'Re-checking workflow assets after restart...' });
+      res = await window.electronAPI.runpodComfyEnsureWorkflowAssets({
+        proxyUrl: await resolveComfyProxyUrlForWorkflowUi(),
+        apiKey,
+        sshKeyPath,
+        target: 'video',
+        autoDownload: false
+      });
+      if (!res?.success) throw new Error(normalizeComfyAssetBridgeError(res?.error || 'Workflow asset re-check failed.'));
+      stopComfyVideoAssetProgressTicker();
+      setComfyVideoAssetProgress({ visible: true, percent: 98, label: 'Finalising asset verification...' });
+      renderComfyVideoAssetSummary(res);
+      logComfyVideoAssetReport(res, { autoDownload: false });
+    }
+    comfyVideoWorkflowAssetReport = res;
+    const unresolvedModels = Array.isArray(res?.unresolvedModels) ? res.unresolvedModels : [];
+    const unresolvedNodes = Array.isArray(res?.unresolvedNodes) ? res.unresolvedNodes : [];
+    const downloadErrors = Array.isArray(res?.downloadErrors) ? res.downloadErrors : [];
+    const nodeErrors = Array.isArray(res?.nodeInstallErrors) ? res.nodeInstallErrors : [];
+    const missing = unresolvedModels.length > 0 || unresolvedNodes.length > 0 || downloadErrors.length > 0 || nodeErrors.length > 0;
+    if (!missing) {
+      setComfyVideoWorkflowAssetUi({
+        summary: 'Video workflow assets ready.',
+        detail: summarizeComfyAssetCheck(res),
+        missing: false,
+        canDownload: false
+      });
+      setComfyVideoAssetProgress({ visible: true, percent: 100, label: 'Asset workflow ready.' });
+      appendComfyVideoAssetTerminal('Video workflow asset run completed successfully with no unresolved items.', 'success');
+      if (!silent) setComfyQuickStatus('Selected video API workflow is fully ready.');
+      return res;
+    }
+    const parts = [];
+    const missingModelsText = summarizeComfyAssetNames(unresolvedModels);
+    const missingNodesText = summarizeComfyAssetNames(unresolvedNodes);
+    const failedDownloadsText = summarizeComfyAssetNames(downloadErrors);
+    const failedNodesText = summarizeComfyAssetNames(nodeErrors);
+    if (missingModelsText) parts.push(`Missing models: ${missingModelsText}.`);
+    if (missingNodesText) parts.push(`Missing nodes: ${missingNodesText}.`);
+    if (failedDownloadsText) parts.push(`Download issues: ${failedDownloadsText}.`);
+    if (failedNodesText) parts.push(`Node install issues: ${failedNodesText}.`);
+    setComfyVideoWorkflowAssetUi({
+      summary: autoDownload ? 'Some video workflow assets are still missing.' : 'Video workflow assets missing.',
+      detail: parts.join(' ') || summarizeComfyAssetCheck(res),
+      missing: true,
+      canDownload: true
+    });
+    if (!silent) {
+      setComfyQuickStatus(autoDownload ? 'Asset download finished with unresolved requirements.' : 'Selected video API workflow is missing required assets.', true);
+    }
+    setComfyVideoAssetProgress({
+      visible: true,
+      percent: 100,
+      label: autoDownload ? 'Download finished with unresolved requirements.' : 'Asset check found missing requirements.'
+    });
+    appendComfyVideoAssetTerminal(
+      autoDownload
+        ? 'Video workflow asset download finished, but some requirements are still unresolved.'
+        : 'Video workflow asset check found missing requirements.',
+      'warn'
+    );
+    return res;
+  } catch (err) {
+    const normalized = normalizeComfyAssetBridgeError(err);
+    stopComfyVideoAssetProgressTicker();
+    setComfyVideoAssetProgress({ visible: true, percent: Math.max(12, comfyVideoAssetProgressValue || 0), label: 'Asset workflow failed.' });
+    appendComfyVideoAssetTerminal(normalized, 'error');
+    throw new Error(normalized);
+  } finally {
+    comfyVideoWorkflowAssetCheckInFlight = false;
+    stopComfyVideoAssetProgressTicker();
+    if (comfyVideoWorkflowDownloadAssetsBtn) comfyVideoWorkflowDownloadAssetsBtn.disabled = false;
+  }
+};
+
+const checkSelectedComfyImageWorkflowAssets = async ({ autoDownload = false, silent = false } = {}) => {
+  const workflowId = String(comfyImageWorkflowSelectedId || '').trim();
+  if (!workflowId) {
+    comfyImageWorkflowAssetReport = null;
+    setComfyImageWorkflowAssetUi({});
+    clearComfyImageAssetTerminal();
+    stopComfyImageAssetProgressTicker();
+    setComfyImageAssetProgress({ visible: false, percent: 0, label: '' });
+    return { success: false, skipped: true };
+  }
+  if (!window.electronAPI?.runpodComfyEnsureWorkflowAssets) {
+    throw new Error('Workflow asset check bridge is unavailable. Restart the app and try again.');
+  }
+  const proxyUrl = await resolveComfyProxyUrlForWorkflowUi();
+  if (!proxyUrl) throw new Error('Comfy proxy URL is unavailable. Connect ComfyUI first.');
+  const apiKey = getRunpodApiKey();
+  const sshKeyPath = String(localStorage.getItem(RUNPOD_SSH_KEY_PATH_KEY) || '~/.ssh/id_ed25519').trim() || '~/.ssh/id_ed25519';
+  comfyImageWorkflowAssetCheckInFlight = true;
+  if (autoDownload) clearComfyImageAssetTerminal();
+  appendComfyImageAssetTerminal(
+    autoDownload
+      ? `Starting asset download for image workflow ${workflowId}.`
+      : `Checking asset readiness for image workflow ${workflowId}.`,
+    'info'
+  );
+  appendComfyImageAssetTerminal(`Using Comfy proxy: ${proxyUrl}`, 'info');
+  if (autoDownload) {
+    startComfyImageAssetProgressTicker({
+      startPercent: 6,
+      maxPercent: 78,
+      label: 'Resolving missing models and nodes from the workflow...'
+    });
+  } else {
+    startComfyImageAssetProgressTicker({
+      startPercent: 8,
+      maxPercent: 56,
+      label: 'Checking models, LoRAs, nodes, and required files...'
+    });
+  }
+  setComfyImageWorkflowAssetUi({
+    summary: autoDownload ? 'Downloading missing image workflow assets...' : 'Checking image workflow assets...',
+    detail: autoDownload
+      ? 'Installing missing models and custom nodes into persistent Comfy storage.'
+      : 'Inspecting required models, LoRAs, nodes, and related workflow assets.',
+    missing: false,
+    canDownload: false
+  });
+  try {
+    let res = await window.electronAPI.runpodComfyEnsureWorkflowAssets({
+      proxyUrl,
+      apiKey,
+      sshKeyPath,
+      target: 'image',
+      autoDownload
+    });
+    if (!res?.success) {
+      throw new Error(normalizeComfyAssetBridgeError(res?.error || 'Workflow asset check failed.'));
+    }
+    stopComfyImageAssetProgressTicker();
+    setComfyImageAssetProgress({
+      visible: true,
+      percent: autoDownload ? 82 : 72,
+      label: autoDownload ? 'Applying download results and validating installed assets...' : 'Analysing workflow asset results...'
+    });
+    renderComfyImageAssetSummary(res);
+    logComfyImageAssetReport(res, { autoDownload });
+    if (autoDownload && res.restartRequired) {
+      pushComfyLog('Image workflow node pack installed. Restarting ComfyUI so the new nodes load.', 'warn');
+      appendComfyImageAssetTerminal('Restarting ComfyUI because custom nodes were installed.', 'warn');
+      setComfyImageAssetProgress({ visible: true, percent: 88, label: 'Restarting ComfyUI so installed nodes can load...' });
+      await runComfyConnectFlow({ source: 'image-asset-install' });
+      appendComfyImageAssetTerminal('Re-checking workflow assets after ComfyUI restart.', 'info');
+      startComfyImageAssetProgressTicker({
+        startPercent: 92,
+        maxPercent: 97,
+        label: 'Re-checking workflow assets after restart...'
+      });
+      res = await window.electronAPI.runpodComfyEnsureWorkflowAssets({
+        proxyUrl: await resolveComfyProxyUrlForWorkflowUi(),
+        apiKey,
+        sshKeyPath,
+        target: 'image',
+        autoDownload: false
+      });
+      if (!res?.success) {
+        throw new Error(normalizeComfyAssetBridgeError(res?.error || 'Workflow asset re-check failed.'));
+      }
+      stopComfyImageAssetProgressTicker();
+      setComfyImageAssetProgress({ visible: true, percent: 98, label: 'Finalising asset verification...' });
+      renderComfyImageAssetSummary(res);
+      logComfyImageAssetReport(res, { autoDownload: false });
+    }
+    comfyImageWorkflowAssetReport = res;
+    const unresolvedModels = Array.isArray(res?.unresolvedModels) ? res.unresolvedModels : [];
+    const unresolvedNodes = Array.isArray(res?.unresolvedNodes) ? res.unresolvedNodes : [];
+    const downloadErrors = Array.isArray(res?.downloadErrors) ? res.downloadErrors : [];
+    const nodeErrors = Array.isArray(res?.nodeInstallErrors) ? res.nodeInstallErrors : [];
+    const missing = unresolvedModels.length > 0 || unresolvedNodes.length > 0 || downloadErrors.length > 0 || nodeErrors.length > 0;
+    if (!missing) {
+      setComfyImageWorkflowAssetUi({
+        summary: 'Image workflow assets ready.',
+        detail: summarizeComfyAssetCheck(res),
+        missing: false,
+        canDownload: false
+      });
+      setComfyImageAssetProgress({ visible: true, percent: 100, label: 'Asset workflow ready.' });
+      appendComfyImageAssetTerminal('Image workflow asset run completed successfully with no unresolved items.', 'success');
+      if (!silent) setComfyImageStatus('Selected image API workflow is fully ready.');
+      return res;
+    }
+    const parts = [];
+    const missingModelsText = summarizeComfyAssetNames(unresolvedModels);
+    const missingNodesText = summarizeComfyAssetNames(unresolvedNodes);
+    const failedDownloadsText = summarizeComfyAssetNames(downloadErrors);
+    const failedNodesText = summarizeComfyAssetNames(nodeErrors);
+    if (missingModelsText) parts.push(`Missing models: ${missingModelsText}.`);
+    if (missingNodesText) parts.push(`Missing nodes: ${missingNodesText}.`);
+    if (failedDownloadsText) parts.push(`Download issues: ${failedDownloadsText}.`);
+    if (failedNodesText) parts.push(`Node install issues: ${failedNodesText}.`);
+    setComfyImageWorkflowAssetUi({
+      summary: autoDownload ? 'Some image workflow assets are still missing.' : 'Image workflow assets missing.',
+      detail: parts.join(' ') || summarizeComfyAssetCheck(res),
+      missing: true,
+      canDownload: true
+    });
+    if (!silent) {
+      setComfyImageStatus(autoDownload ? 'Asset download finished with unresolved requirements.' : 'Selected image API workflow is missing required assets.', true);
+    }
+    setComfyImageAssetProgress({
+      visible: true,
+      percent: 100,
+      label: autoDownload ? 'Download finished with unresolved requirements.' : 'Asset check found missing requirements.'
+    });
+    appendComfyImageAssetTerminal(
+      autoDownload
+        ? 'Image workflow asset download finished, but some requirements are still unresolved.'
+        : 'Image workflow asset check found missing requirements.',
+      'warn'
+    );
+    return res;
+  } catch (err) {
+    const normalized = normalizeComfyAssetBridgeError(err);
+    stopComfyImageAssetProgressTicker();
+    setComfyImageAssetProgress({ visible: true, percent: Math.max(12, comfyImageAssetProgressValue || 0), label: 'Asset workflow failed.' });
+    appendComfyImageAssetTerminal(normalized, 'error');
+    throw new Error(normalized);
+  } finally {
+    comfyImageWorkflowAssetCheckInFlight = false;
+    stopComfyImageAssetProgressTicker();
+    if (comfyImageWorkflowDownloadAssetsBtn) comfyImageWorkflowDownloadAssetsBtn.disabled = false;
+  }
+};
+
+const ensureComfyWorkflowAssetsReady = async ({ target = 'video', force = false } = {}) => {
+  if (comfyBypassAssetChecker) {
+    const isImage = String(target || '').trim().toLowerCase() === 'image';
+    const message = 'Asset checker bypass enabled. Skipping workflow asset verification.';
+    if (isImage) {
+      setComfyImageStatus(message);
+      appendComfyImageGenTerminal(message, 'warn');
+    } else {
+      setComfyQuickStatus(message);
+      pushComfyLog(message, 'warn');
+    }
+    return { success: true, skipped: true, bypassed: true };
+  }
+  if (String(target || '').trim().toLowerCase() === 'video') {
+    return checkSelectedComfyVideoWorkflowAssets({ autoDownload: false, silent: force !== true });
+  }
+  if (!window.electronAPI?.runpodComfyEnsureWorkflowAssets) return { success: true, skipped: true };
+  const proxyUrl = await resolveComfyProxyUrlForWorkflowUi();
+  if (!proxyUrl) throw new Error('Comfy proxy URL is unavailable. Connect ComfyUI first.');
+  const apiKey = getRunpodApiKey();
+  const sshKeyPath = String(localStorage.getItem(RUNPOD_SSH_KEY_PATH_KEY) || '~/.ssh/id_ed25519').trim() || '~/.ssh/id_ed25519';
+  const signature = JSON.stringify({
+    target: String(target || 'video').trim().toLowerCase(),
+    workflowId: String(comfyWorkflowSelectedId || comfyWorkflowPinnedId || '').trim(),
+    proxyUrl
+  });
+  if (!force && comfyWorkflowAssetCheckSignature === signature) return { success: true, cached: true };
+  const isImage = String(target || '').trim().toLowerCase() === 'image';
+  if (isImage) setComfyImageStatus('Checking workflow nodes and models...');
+  else setComfyQuickStatus('Checking workflow nodes and models...');
+  pushComfyLog(`Checking Comfy workflow assets (${isImage ? 'image' : 'video'}).`);
+  const res = await window.electronAPI.runpodComfyEnsureWorkflowAssets({
+    proxyUrl,
+    apiKey,
+    sshKeyPath,
+    target,
+    autoDownload: true
+  });
+  if (!res?.success) throw new Error(normalizeComfyAssetBridgeError(res?.error || 'Workflow asset check failed.'));
+  const unresolvedModels = Array.isArray(res.unresolvedModels) ? res.unresolvedModels : [];
+  const unresolvedNodes = Array.isArray(res.unresolvedNodes) ? res.unresolvedNodes : [];
+  const downloadErrors = Array.isArray(res.downloadErrors) ? res.downloadErrors : [];
+  const nodeErrors = Array.isArray(res.nodeInstallErrors) ? res.nodeInstallErrors : [];
+  const summary = summarizeComfyAssetCheck(res);
+  pushComfyLog(summary, unresolvedModels.length || unresolvedNodes.length || downloadErrors.length || nodeErrors.length ? 'warn' : 'info');
+  if (downloadErrors.length) {
+    downloadErrors.slice(0, 5).forEach((entry) => {
+      pushComfyLog(`Model download failed: ${String(entry?.name || 'model').trim()} • ${String(entry?.error || '').trim()}`, 'warn');
+    });
+  }
+  if (nodeErrors.length) {
+    nodeErrors.slice(0, 5).forEach((entry) => {
+      pushComfyLog(`Node install unresolved: ${String(entry?.nodeType || 'node').trim()} • ${String(entry?.error || '').trim()}`, 'warn');
+    });
+  }
+  if (unresolvedModels.length || unresolvedNodes.length) {
+    const modelList = unresolvedModels.slice(0, 8).map((entry) => String(entry?.name || '').trim()).filter(Boolean).join(', ');
+    const nodeList = unresolvedNodes.slice(0, 8).map((entry) => String(entry || '').trim()).filter(Boolean).join(', ');
+    throw new Error(
+      [
+        'Workflow asset check found unresolved requirements.',
+        modelList ? `Missing models without a download URL: ${modelList}.` : '',
+        nodeList ? `Missing nodes without an install match: ${nodeList}.` : ''
+      ]
+        .filter(Boolean)
+        .join(' ')
+    );
+  }
+  comfyWorkflowAssetCheckSignature = signature;
+  if (res.restartRequired) {
+    pushComfyLog('Workflow node pack installed. Restarting ComfyUI so the new nodes load.', 'warn');
+    await runComfyConnectFlow({ source: 'asset-install' });
+  }
+  if (isImage) setComfyImageStatus(summary);
+  else setComfyQuickStatus(summary);
+  return res;
+};
+
+const resolveComfyProxyUrlForWorkflowUi = async () => {
+  const snapshotUrl = String(comfyLastStatusSnapshot?.comfyUrl || comfyLastStatusSnapshot?.proxyUrl || '').trim();
+  if (snapshotUrl) return snapshotUrl;
+  if (!window.electronAPI?.runpodComfyStatus) return '';
+  try {
+    const apiKey = getRunpodApiKey();
+    const sshKeyPath = String(localStorage.getItem(RUNPOD_SSH_KEY_PATH_KEY) || '~/.ssh/id_ed25519').trim() || '~/.ssh/id_ed25519';
+    const status = await window.electronAPI.runpodComfyStatus({ apiKey, sshKeyPath });
+    if (status?.success) {
+      applyComfyStatusSnapshot(status || {});
+      return String(status?.comfyUrl || status?.proxyUrl || '').trim();
+    }
+  } catch (_err) {}
+  return '';
+};
+
+const loadComfyApiWorkflows = async ({ proxyUrl = '', silent = false, force = false } = {}) => {
+  if (!window.electronAPI?.runpodComfyListApiWorkflows) {
+    setComfyWorkflowLoadingState(false);
+    updateComfyWorkflowDebugMeta('bridge-missing');
+    return { success: false, workflows: [], error: 'Workflow listing bridge is unavailable.' };
+  }
+  if (comfyWorkflowCatalogLoading) {
+    updateComfyWorkflowDebugMeta('already-loading');
+    return { success: false, workflows: comfyWorkflowCatalog, loading: true, error: 'Workflow refresh already in progress.' };
+  }
+  const resolvedProxy = String(proxyUrl || '').trim() || (await resolveComfyProxyUrlForWorkflowUi());
+  if (!resolvedProxy) {
+    if (!comfyWorkflowCatalog.length) {
+      comfyWorkflowCatalog = [];
+      renderComfyWorkflowSelector();
+      renderComfyImageWorkflowSelector();
+      comfyWorkflowCatalogProxy = '';
+    }
+    setComfyWorkflowSelectMeta('Connect ComfyUI first to load API workflows.');
+    setComfyWorkflowSourceMeta('Source: ComfyUI proxy unavailable.');
+    setComfyWorkflowLoadingState(false);
+    updateComfyWorkflowDebugMeta('proxy-missing');
+    return { success: false, workflows: [], error: 'Comfy proxy URL is unavailable.' };
+  }
+  if (!force && comfyWorkflowCatalog.length && comfyWorkflowCatalogProxy === resolvedProxy) {
+    await mergeComfyImagePersistedWorkflowEntry({ proxyUrl: resolvedProxy });
+    renderComfyImageWorkflowSelector();
+    setComfyWorkflowSourceMeta(formatComfyWorkflowSource({ proxyUrl: resolvedProxy, workflows: comfyWorkflowCatalog }));
+    setComfyWorkflowLoadingState(false);
+    updateComfyWorkflowDebugMeta('cache-hit');
+    return { success: true, workflows: comfyWorkflowCatalog, proxyUrl: resolvedProxy, cached: true };
+  }
+  comfyWorkflowCatalogLoading = true;
+  setComfyWorkflowLoadingState(true);
+  if (comfyWorkflowRefreshBtn) comfyWorkflowRefreshBtn.disabled = true;
+  if (comfyWorkflowSelect) comfyWorkflowSelect.disabled = true;
+  setComfyWorkflowSelectMeta('Refreshing API workflows from ComfyUI...');
+  setComfyWorkflowSourceMeta(`Source: ${resolvedProxy}`);
+  try {
+    const res = await window.electronAPI.runpodComfyListApiWorkflows({ proxyUrl: resolvedProxy });
+    if (!res?.success) {
+      throw new Error(String(res?.error || 'Could not load Comfy API workflows.').trim() || 'Could not load Comfy API workflows.');
+    }
+    comfyWorkflowCatalog = Array.isArray(res?.workflows) ? res.workflows : [];
+    if (String(comfyWorkflowPinnedId || comfyWorkflowSelectedId || '').trim() === 'persisted://current') {
+      const savedEntry = comfyWorkflowCatalog.find((entry) => String(entry?.id || '').trim() === 'persisted://current');
+      if (savedEntry?.name) {
+        setComfyWorkflowEditorMeta(`Using saved editor API workflow: ${String(savedEntry.name).trim()}.`);
+      }
+    }
+    comfyWorkflowCatalogProxy = String(res?.proxyUrl || resolvedProxy).trim();
+    await mergeComfyImagePersistedWorkflowEntry({ proxyUrl: comfyWorkflowCatalogProxy || resolvedProxy });
+    renderComfyWorkflowSelector();
+    renderComfyImageWorkflowSelector();
+    setComfyWorkflowSourceMeta(
+      formatComfyWorkflowSource({
+        proxyUrl: comfyWorkflowCatalogProxy || resolvedProxy,
+        catalogEndpoint: String(res?.catalogEndpoint || '').trim(),
+        workflows: comfyWorkflowCatalog,
+        scannedCandidates: Number(res?.scannedCandidates || 0) || 0,
+        totalCandidates: Number(res?.totalCandidates || 0) || 0
+      })
+    );
+    setComfyWorkflowSelectMeta(
+      comfyWorkflowCatalog.length
+        ? `${comfyWorkflowCatalog.length} API workflow${comfyWorkflowCatalog.length === 1 ? '' : 's'} available.`
+        : 'No API-format workflows found from ComfyUI templates.'
+    );
+    updateComfyWorkflowDebugMeta('load-success');
+    return { success: true, workflows: comfyWorkflowCatalog, proxyUrl: comfyWorkflowCatalogProxy };
+  } catch (err) {
+    if (!comfyWorkflowCatalog.length) {
+      comfyWorkflowCatalog = [];
+      comfyWorkflowCatalogProxy = '';
+      renderComfyWorkflowSelector();
+      renderComfyImageWorkflowSelector();
+    }
+    setComfyWorkflowSelectMeta('Could not load workflows from ComfyUI.');
+    setComfyWorkflowSourceMeta(`Source: ${resolvedProxy} • failed`);
+    if (!silent) pushComfyLog(err?.message || 'Could not load workflows from ComfyUI.', 'warn');
+    updateComfyWorkflowDebugMeta('load-failed');
+    return {
+      success: false,
+      workflows: [],
+      error: String(err?.message || 'Could not load Comfy workflows.').trim() || 'Could not load Comfy workflows.'
+    };
+  } finally {
+    comfyWorkflowCatalogLoading = false;
+    setComfyWorkflowLoadingState(false);
+    if (comfyWorkflowRefreshBtn) comfyWorkflowRefreshBtn.disabled = false;
+    if (comfyWorkflowSelect) comfyWorkflowSelect.disabled = !comfyWorkflowCatalog.length;
+    if (comfyImageWorkflowSelect) comfyImageWorkflowSelect.disabled = !comfyWorkflowCatalog.length;
+  }
+};
+
+const renderComfyImageWorkflowSelector = () => {
+  if (!comfyImageWorkflowSelect) return;
+  comfyImageWorkflowSelect.innerHTML = '';
+  const imageWorkflows = (Array.isArray(comfyWorkflowCatalog) ? comfyWorkflowCatalog : []).filter((entry) => {
+    const id = String(entry?.id || '').trim();
+    return id !== 'persisted://current';
+  });
+  if (!imageWorkflows.length) {
+    const option = document.createElement('option');
+    option.value = '';
+    option.textContent = 'Connect pod to load image API workflows';
+    comfyImageWorkflowSelect.appendChild(option);
+    comfyImageWorkflowSelect.disabled = true;
+    return;
+  }
+  const placeholder = document.createElement('option');
+  placeholder.value = '';
+  placeholder.textContent = 'Choose image API workflow';
+  comfyImageWorkflowSelect.appendChild(placeholder);
+  imageWorkflows.forEach((entry) => {
+    const option = document.createElement('option');
+    option.value = String(entry?.id || '').trim();
+    option.textContent = String(entry?.category || '').trim()
+      ? `${String(entry.name || '').trim()} · ${String(entry.category || '').trim()}`
+      : String(entry?.name || '').trim() || String(entry?.id || '').trim();
+    comfyImageWorkflowSelect.appendChild(option);
+  });
+  const selectedId = String(comfyImageWorkflowSelectedId || '').trim();
+  if (selectedId && imageWorkflows.some((entry) => String(entry?.id || '').trim() === selectedId)) {
+    comfyImageWorkflowSelect.value = selectedId;
+  }
+  comfyImageWorkflowSelect.disabled = false;
+};
+
+const mergeComfyImagePersistedWorkflowEntry = async ({ proxyUrl = '' } = {}) => {
+  if (!window.electronAPI?.runpodComfyListApiWorkflows) return;
+  const resolvedProxy = String(proxyUrl || '').trim() || (await resolveComfyProxyUrlForWorkflowUi());
+  if (!resolvedProxy) return;
+  try {
+    const res = await window.electronAPI.runpodComfyListApiWorkflows({
+      proxyUrl: resolvedProxy,
+      target: 'image'
+    });
+    if (!res?.success) return;
+    const persisted = (Array.isArray(res?.workflows) ? res.workflows : []).find(
+      (entry) => String(entry?.id || '').trim() === 'persisted://current'
+    );
+    const existing = Array.isArray(comfyWorkflowCatalog) ? comfyWorkflowCatalog : [];
+    const filtered = existing.filter((entry) => String(entry?.id || '').trim() !== COMFY_IMAGE_PERSISTED_WORKFLOW_ID);
+    if (!persisted) {
+      comfyWorkflowCatalog = filtered;
+      return;
+    }
+    comfyWorkflowCatalog = [
+      {
+        ...persisted,
+        id: COMFY_IMAGE_PERSISTED_WORKFLOW_ID,
+        path: COMFY_IMAGE_PERSISTED_WORKFLOW_ID,
+        category: 'saved-image',
+        source: 'persisted-image'
+      },
+      ...filtered
+    ];
+  } catch (_err) {}
+};
+
+const selectComfyImageApiWorkflow = async (workflowId = '', { silent = false } = {}) => {
+  const id = String(workflowId || '').trim();
+  if (!id) throw new Error('Select an image API workflow first.');
+  if (!window.electronAPI?.runpodComfySelectApiWorkflow) {
+    throw new Error('Workflow selection bridge is unavailable.');
+  }
+  const proxyUrl = await resolveComfyProxyUrlForWorkflowUi();
+  if (!proxyUrl) throw new Error('Comfy proxy URL is unavailable. Connect ComfyUI first.');
+  const match = (Array.isArray(comfyWorkflowCatalog) ? comfyWorkflowCatalog : []).find((entry) => String(entry?.id || '').trim() === id) || null;
+  const backendWorkflowId = id === COMFY_IMAGE_PERSISTED_WORKFLOW_ID ? 'persisted://current' : id;
+  const res = await window.electronAPI.runpodComfySelectApiWorkflow({
+    proxyUrl,
+    workflowId: backendWorkflowId,
+    workflowName: String(match?.name || '').trim(),
+    workflowCategory: String(match?.category || '').trim(),
+    target: 'image'
+  });
+  if (!res?.success) {
+    throw new Error(String(res?.error || 'Could not select image workflow.').trim() || 'Could not select image workflow.');
+  }
+  comfyImageWorkflowSelectedId = id;
+  if (!silent) {
+    const label = String(res?.workflowName || match?.name || id).trim();
+    setComfyImageStatus(`Image workflow selected: ${label}.`);
+    if (comfyImageWorkflowMeta) comfyImageWorkflowMeta.textContent = `Selected image API workflow: ${label}.`;
+    pushComfyLog(`Selected image API workflow: ${label}.`);
+  }
+  comfyWorkflowAssetCheckSignature = '';
+  scheduleSave();
+  return {
+    success: true,
+    workflowId: id,
+    workflowName: String(res?.workflowName || '').trim()
+  };
+};
+
+const selectComfyApiWorkflow = async (workflowId = '', { silent = false } = {}) => {
+  const id = String(workflowId || '').trim();
+  if (!id) throw new Error('Select an API workflow first.');
+  if (!window.electronAPI?.runpodComfySelectApiWorkflow) {
+    throw new Error('Workflow selection bridge is unavailable.');
+  }
+  const proxyUrl = await resolveComfyProxyUrlForWorkflowUi();
+  if (!proxyUrl) throw new Error('Comfy proxy URL is unavailable. Connect ComfyUI first.');
+  const match = (Array.isArray(comfyWorkflowCatalog) ? comfyWorkflowCatalog : []).find((entry) => String(entry?.id || '').trim() === id) || null;
+  const res = await window.electronAPI.runpodComfySelectApiWorkflow({
+    proxyUrl,
+    workflowId: id,
+    workflowName: String(match?.name || '').trim(),
+    workflowCategory: String(match?.category || '').trim(),
+    target: 'video'
+  });
+  if (!res?.success) {
+    throw new Error(String(res?.error || 'Could not select workflow.').trim() || 'Could not select workflow.');
+  }
+  comfyQuickWorkflowTemplate = null;
+  comfyQuickWorkflowName = '';
+  comfyWorkflowSelectedId = id;
+  comfyWorkflowPinnedId = id;
+  try {
+    localStorage.setItem(COMFY_SELECTED_WORKFLOW_ID_KEY, id);
+  } catch (_err) {}
+  const profile = await syncComfyWorkflowProfile({ force: true, silent: true });
+  if (profile?.configured && !silent) {
+    const label = String(res?.workflowName || profile?.workflowName || match?.name || id).trim();
+    setComfyQuickStatus(`Workflow selected: ${label}.`);
+    pushComfyLog(`Selected API workflow: ${label}.`);
+  }
+  comfyWorkflowAssetCheckSignature = '';
+  scheduleSave();
+  try {
+    if (comfyBypassAssetChecker) {
+      setComfyVideoWorkflowAssetUi({
+        summary: 'Video asset checker bypassed.',
+        detail: 'Automatic model/node verification is disabled. Turn off bypass to run the asset check.',
+        missing: false,
+        canDownload: false
+      });
+    } else {
+      await checkSelectedComfyVideoWorkflowAssets({ autoDownload: false });
+    }
+  } catch (assetErr) {
+    const message = String(assetErr?.message || 'Workflow asset check failed.').trim();
+    setComfyQuickStatus(message, true);
+    pushComfyLog(message, 'warn');
+  }
+  handleComfyGenerationInputsChanged('Workflow changed. Existing generated videos were cleared.');
+  updateComfyWorkflowDebugMeta('select-success');
+  return {
+    success: true,
+    workflowId: id,
+    workflowName: String(res?.workflowName || '').trim()
+  };
+};
+
+const openComfyVisualWorkflowEditor = async ({ target = 'video', workflowUrl = '', loadSavedEditable = true } = {}) => {
+  if (!window.electronAPI?.runpodComfyOpenWorkflowEditor) {
+    throw new Error('Workflow editor bridge is unavailable.');
+  }
+  const proxyUrl = await resolveComfyProxyUrlForWorkflowUi();
+  if (!proxyUrl) throw new Error('Comfy proxy URL is unavailable. Connect ComfyUI first.');
+  const res = await window.electronAPI.runpodComfyOpenWorkflowEditor({
+    proxyUrl,
+    loadSavedEditable,
+    target,
+    workflowUrl
+  });
+  if (!res?.success) {
+    throw new Error(String(res?.error || 'Could not open Comfy workflow editor.').trim() || 'Could not open Comfy workflow editor.');
+  }
+  const loadedEditable = !!res?.loadedEditable;
+  const warning = String(res?.warning || '').trim();
+  setComfyWorkflowEditorMeta(
+    loadedEditable
+      ? 'Visual editor opened with your last editable workflow snapshot. Make changes there, then click Save Editor as API.'
+      : warning
+      ? `Visual editor opened. ${warning}`
+      : 'Visual editor opened. Load or edit a normal Comfy workflow there, then click Save Editor as API.'
+  );
+  setComfyQuickStatus('Comfy visual workflow editor opened.');
+  return res;
+};
+
+const saveComfyVisualWorkflowAsApi = async ({ target = 'video', workflowName = '' } = {}) => {
+  if (!window.electronAPI?.runpodComfySaveEditorWorkflowAsApi) {
+    throw new Error('Workflow editor save bridge is unavailable.');
+  }
+  const res = await window.electronAPI.runpodComfySaveEditorWorkflowAsApi({ target, workflowName });
+  if (!res?.success) {
+    throw new Error(String(res?.error || 'Could not save editor workflow as API.').trim() || 'Could not save editor workflow as API.');
+  }
+  if (String(target || '').trim().toLowerCase() === 'image') {
+    comfyWorkflowAssetCheckSignature = '';
+    comfyImageWorkflowSelectedId = COMFY_IMAGE_PERSISTED_WORKFLOW_ID;
+    const existing = Array.isArray(comfyWorkflowCatalog) ? comfyWorkflowCatalog : [];
+    const savedEntry = {
+      id: COMFY_IMAGE_PERSISTED_WORKFLOW_ID,
+      path: COMFY_IMAGE_PERSISTED_WORKFLOW_ID,
+      name: String(res?.workflowName || 'boreal_qwen_image_workflow_api.json').trim() || 'boreal_qwen_image_workflow_api.json',
+      category: 'saved-image',
+      endpoint: '',
+      source: 'persisted-image',
+      workflowPath: String(res?.workflowPath || '').trim()
+    };
+    const existingIdx = existing.findIndex((entry) => String(entry?.id || '').trim() === COMFY_IMAGE_PERSISTED_WORKFLOW_ID);
+    if (existingIdx >= 0) {
+      comfyWorkflowCatalog = existing.map((entry, idx) => (idx === existingIdx ? { ...entry, ...savedEntry } : entry));
+    } else {
+      comfyWorkflowCatalog = [savedEntry, ...existing];
+    }
+    renderComfyImageWorkflowSelector();
+    if (comfyImageWorkflowSelect) comfyImageWorkflowSelect.value = COMFY_IMAGE_PERSISTED_WORKFLOW_ID;
+    if (comfyImageWorkflowMeta) {
+      comfyImageWorkflowMeta.textContent = `Saved image API workflow: ${String(res?.workflowName || '').trim() || 'boreal_qwen_image_workflow_api.json'}.`;
+    }
+    setComfyImageStatus('Image workflow saved. Ready to generate.');
+    pushComfyLog(`Saved image workflow as API: ${String(res?.workflowPath || '').trim() || 'saved image profile'}.`);
+    if (comfyBypassAssetChecker) {
+      setComfyImageWorkflowAssetUi({
+        summary: 'Image asset checker bypassed.',
+        detail: 'Automatic model/node verification is disabled. Turn off bypass to run the asset check.',
+        missing: false,
+        canDownload: false
+      });
+    } else {
+      try {
+        await checkSelectedComfyImageWorkflowAssets({ autoDownload: false, silent: true });
+      } catch (assetErr) {
+        const message = String(assetErr?.message || 'Could not check image workflow assets.').trim();
+        setComfyImageWorkflowAssetUi({ summary: 'Could not check image workflow assets.', detail: message, missing: true, canDownload: false });
+      }
+    }
+    return res;
+  }
+  comfyQuickWorkflowTemplate = null;
+  comfyQuickWorkflowName = '';
+  comfyWorkflowProfileConfigured = true;
+  comfyWorkflowSelectedId = 'persisted://current';
+  comfyWorkflowPinnedId = 'persisted://current';
+  try {
+    localStorage.setItem(COMFY_SELECTED_WORKFLOW_ID_KEY, comfyWorkflowSelectedId);
+  } catch (_err) {}
+  const existing = Array.isArray(comfyWorkflowCatalog) ? comfyWorkflowCatalog : [];
+  const hasPersisted = existing.some((entry) => String(entry?.id || '').trim() === 'persisted://current');
+  if (!hasPersisted) {
+    comfyWorkflowCatalog = [
+      {
+        id: 'persisted://current',
+        path: 'persisted://current',
+        name: String(res?.workflowName || 'visual_editor_workflow_api.json').trim() || 'visual_editor_workflow_api.json',
+        category: 'saved',
+        endpoint: '',
+        source: 'visual-editor'
+      },
+      ...existing
+    ];
+  }
+  renderComfyWorkflowSelector();
+  await syncComfyWorkflowProfile({ force: true, silent: true });
+  comfyWorkflowAssetCheckSignature = '';
+  handleComfyGenerationInputsChanged('Visual workflow saved as API. Existing generated videos were cleared.');
+  setComfyWorkflowEditorMeta(`Saved visual editor graph as API workflow: ${String(res?.workflowName || '').trim() || 'workflow_api.json'}.`);
+  setComfyQuickStatus(`Saved visual editor graph as API workflow: ${String(res?.workflowName || '').trim() || 'workflow_api.json'}.`);
+  pushComfyLog(`Saved visual editor workflow as API: ${String(res?.workflowPath || '').trim() || 'saved profile'}.`);
+  scheduleSave();
+  return res;
+};
+
+const setComfyImageStatus = (message = '', isError = false) => {
+  if (!comfyImageStatus) return;
+  comfyImageStatus.textContent = String(message || 'Waiting for image prompt.').trim() || 'Waiting for image prompt.';
+  comfyImageStatus.style.color = isError ? '#ff9b9b' : '';
+};
+
+const renderComfyImageResult = () => {
+  if (!comfyImageResult) return;
+  const result = comfyImageLastResult && typeof comfyImageLastResult === 'object' ? comfyImageLastResult : null;
+  const file = result?.primaryFile && typeof result.primaryFile === 'object' ? result.primaryFile : null;
+  if (!file?.url) {
+    comfyImageResult.innerHTML = '<div class="small">No image generated yet.</div>';
+    return;
+  }
+  comfyImageResult.innerHTML = '';
+  const wrap = document.createElement('div');
+  wrap.className = 'comfy-quick__segment';
+  const title = document.createElement('div');
+  title.className = 'comfy-quick__segment-title';
+  title.textContent = `Image output • seed ${String(result?.seed || 'auto')}`;
+  const img = document.createElement('img');
+  img.src = String(file.url || '').trim();
+  img.alt = 'Generated Comfy image';
+  img.style.width = '100%';
+  img.style.maxHeight = '680px';
+  img.style.objectFit = 'contain';
+  img.style.borderRadius = '10px';
+  img.style.border = '1px solid var(--border)';
+  img.style.background = 'color-mix(in srgb, #000 24%, var(--surface-2))';
+  const meta = document.createElement('div');
+  meta.className = 'small';
+  meta.textContent = [String(file.filename || '').trim(), String(result?.promptId || '').trim() ? `prompt ${String(result.promptId).trim()}` : '']
+    .filter(Boolean)
+    .join(' • ');
+  const actions = document.createElement('div');
+  actions.className = 'comfy-segment-actions';
+  const openBtn = document.createElement('button');
+  openBtn.type = 'button';
+  openBtn.className = 'secondary';
+  openBtn.textContent = 'Open Image';
+  openBtn.addEventListener('click', async () => {
+    if (window.electronAPI?.openExternalUrl) await window.electronAPI.openExternalUrl({ url: file.url });
+    else window.open(file.url, '_blank', 'noopener,noreferrer');
+  });
+  actions.appendChild(openBtn);
+  wrap.appendChild(title);
+  wrap.appendChild(img);
+  wrap.appendChild(meta);
+  wrap.appendChild(actions);
+  comfyImageResult.appendChild(wrap);
+};
+
+const ensureComfyQuickProxyUrl = async () => {
+  const apiKey = getRunpodApiKey();
+  const sshKeyPath = String(localStorage.getItem(RUNPOD_SSH_KEY_PATH_KEY) || '~/.ssh/id_ed25519').trim() || '~/.ssh/id_ed25519';
+  if (!window.electronAPI?.runpodComfyStatus) throw new Error('Comfy status bridge is unavailable.');
+  const status = await window.electronAPI.runpodComfyStatus({ apiKey, sshKeyPath });
+  if (!status?.success) {
+    throw new Error(String(status?.error || 'Could not read Comfy status.').trim() || 'Could not read Comfy status.');
+  }
+  applyComfyStatusSnapshot(status || {});
+  const proxyUrl = String(status?.comfyUrl || status?.proxyUrl || '').trim();
+  if (!proxyUrl) throw new Error('Comfy proxy URL is unavailable. Connect the pod first.');
+  return proxyUrl;
+};
+
+const prepareComfyQuickSegments = async () => {
+  if (!window.electronAPI?.runpodComfyPrepareSegments) {
+    throw new Error('Comfy segment preparation bridge is unavailable.');
+  }
+  if (!comfyQuickAudioSource.path) throw new Error('Select an audio file first.');
+  const useFullAudio = !!comfyQuickFullAudioMode;
+  const targetSegmentSec = comfyQuickTestMode ? normalizeComfyTestSegmentSec(comfyQuickTestSegmentSec) : 7;
+  const leadSilenceSec = normalizeComfyLeadSilenceSec(comfyLeadSilenceSec);
+  const trimStartSec = normalizeComfyAudioTrimSec(comfyAudioTrimStartSec, comfyAudioSourceDurationSec);
+  const trimEndSec = normalizeComfyAudioTrimSec(comfyAudioTrimEndSec || comfyAudioSourceDurationSec, comfyAudioSourceDurationSec);
+  const safeTrimEndSec = trimEndSec > trimStartSec ? trimEndSec : Math.max(trimStartSec + 0.05, comfyAudioSourceDurationSec);
+  setComfyQuickBusy(true);
+  if (comfyPrepareBtn) comfyPrepareBtn.textContent = 'Segmenting...';
+  if (comfySegmentsList) comfySegmentsList.classList.add('is-loading');
+  setComfyQuickProgressState({ visible: true, percent: 8, text: 'Step 1/2: validating input files...' });
+  setComfyQuickStatus(
+    useFullAudio
+      ? `Step 1 running: preparing the full audio file as one segment with ${leadSilenceSec.toFixed(1)}s lead silence...`
+      : comfyQuickTestMode
+      ? `Step 1 running: test mode enabled (using a ${targetSegmentSec}s clip with ${leadSilenceSec.toFixed(1)}s lead silence)...`
+      : `Step 1 running: segmenting audio with ${leadSilenceSec.toFixed(1)}s lead silence...`
+  );
+  try {
+    setComfyQuickProgressState({
+      visible: true,
+      percent: 34,
+      text: useFullAudio
+        ? 'Step 1/2: building one full-length audio segment...'
+        : comfyQuickTestMode
+        ? `Step 1/2: preparing a single ${targetSegmentSec}s speech-aware test clip...`
+        : 'Step 1/2: splitting audio into <=7s speech-aware clips...'
+    });
+    const res = await window.electronAPI.runpodComfyPrepareSegments({
+      audioPath: comfyQuickAudioSource.path,
+      maxSegmentSec: targetSegmentSec,
+      testMode: !useFullAudio && comfyQuickTestMode,
+      fullAudioMode: useFullAudio,
+      leadingSilenceSec: leadSilenceSec,
+      trimStartSec,
+      trimEndSec: safeTrimEndSec
+    });
+    if (!res?.success) {
+      throw new Error(String(res?.error || 'Could not split audio into segments.').trim() || 'Could not split audio into segments.');
+    }
+    const rawSegments = Array.isArray(res?.segments) ? res.segments : [];
+    let segments = rawSegments;
+    if (comfyQuickTestMode && !useFullAudio) {
+      const first = rawSegments[0] && typeof rawSegments[0] === 'object' ? rawSegments[0] : null;
+      segments = first
+        ? [
+            {
+              ...first,
+              index: 1,
+              startSec: 0,
+              endSec: Number(first?.endSec || targetSegmentSec) || targetSegmentSec,
+              rawDurationSec: Number(first?.rawDurationSec || targetSegmentSec) || targetSegmentSec,
+              videoLengthSec: Number(first?.videoLengthSec || targetSegmentSec) || targetSegmentSec
+            }
+          ]
+        : [];
+    }
+    if (!segments.length) throw new Error('No audio segments were produced.');
+    comfySegmentProgressLast.clear();
+    comfySegmentDetailsOpen.clear();
+    comfySegmentPreviewState.clear();
+    comfySegmentPreviewCacheInFlight.clear();
+    comfyQuickSegments = segments.map((segment, idx) => ({
+      id: String(segment?.id || `seg-${idx + 1}`),
+      index: Number(segment?.index || idx + 1) || idx + 1,
+      preparationSignature: getComfyPreparationSignature(),
+      generationSignature: '',
+      path: String(segment?.path || '').trim(),
+      startSec: Number(segment?.startSec || 0) || 0,
+      leadingSilenceSec: normalizeComfyLeadSilenceSec(segment?.leadingSilenceSec ?? leadSilenceSec),
+      videoLengthSec: normalizeComfyLengthSec(
+        comfyQuickTestMode && !useFullAudio
+          ? (Number(segment?.videoLengthSec || targetSegmentSec) || targetSegmentSec)
+          : (Number(segment?.videoLengthSec || 7) || 7)
+      ),
+      endSec: comfyQuickTestMode && !useFullAudio
+        ? Math.min(Number(segment?.startSec || 0) + targetSegmentSec, Number(segment?.endSec || 0) || targetSegmentSec)
+        : Number(segment?.endSec || 0) || 0,
+      rawDurationSec: comfyQuickTestMode && !useFullAudio
+        ? Math.min(targetSegmentSec, Number(segment?.rawDurationSec || 0) || targetSegmentSec)
+        : Number(segment?.rawDurationSec || 0) || 0,
+      state: 'queued',
+      phase: 'ready',
+      imageAspectRatio: String(comfyInputImageAspectRatio || '').trim(),
+      workflowNodes: [],
+      handoff: { audio: 'idle', image: 'idle', prompt: 'idle', length: 'idle' },
+      health: {
+        status: 'queued',
+        lastEventAt: 0,
+        queueRemaining: 0,
+        currentNode: '',
+        currentNodeLabel: '',
+        workflowNodeHistory: [],
+        workflowNodeLabels: {},
+        progressPercent: 0,
+        progressValue: 0,
+        progressMax: 0,
+        rawStatus: '',
+        elapsedSec: 0,
+        promptId: ''
+      },
+      statusText: 'Ready to generate.',
+      error: '',
+      generationStartedAtMs: 0,
+      generationElapsedSec: 0,
+      terminalLogs: [],
+      result: null
+    }));
+    setComfyQuickProgressState({ visible: true, percent: 84, text: 'Step 1/2: preparing segment list...' });
+    renderComfyQuickSegments();
+    setComfyQuickStatus(
+      useFullAudio
+        ? `Step 1 complete: full audio mode prepared 1 segment from ${formatComfySeconds(res?.totalDurationSec || 0)} audio with ${leadSilenceSec.toFixed(1)}s lead silence.`
+        : comfyQuickTestMode
+        ? `Step 1 complete: test mode prepared 1 clip at ${targetSegmentSec}s from ${formatComfySeconds(res?.totalDurationSec || 0)} audio with ${leadSilenceSec.toFixed(1)}s lead silence.`
+        : `Step 1 complete: ${comfyQuickSegments.length} segment${comfyQuickSegments.length === 1 ? '' : 's'} from ${formatComfySeconds(res?.totalDurationSec || 0)} audio with ${leadSilenceSec.toFixed(1)}s lead silence.`
+    );
+    scheduleSave();
+    setComfyQuickProgressState({ visible: true, percent: 100, text: 'Step 1 complete. Ready for generation.' });
+    setTimeout(() => setComfyQuickProgressState({ visible: false }), 900);
+  } catch (err) {
+    setComfyQuickProgressState({ visible: true, percent: 100, text: 'Step 1 failed. Check inputs and try again.', error: true });
+    throw err;
+  } finally {
+    setComfyQuickBusy(false);
+    if (comfyPrepareBtn) comfyPrepareBtn.textContent = 'Step 1: Segment Audio';
+    if (comfySegmentsList) comfySegmentsList.classList.remove('is-loading');
+  }
+};
+
+const runComfySegmentAtIndex = async (listIndex = 0, { runToken = comfyQuickRunToken } = {}) => {
+  if (!window.electronAPI?.runpodComfyGenerateSegment) throw new Error('Comfy generation bridge is unavailable.');
+  if (runToken !== comfyQuickRunToken) throw new Error('Generation run canceled.');
+  const segment = comfyQuickSegments[listIndex];
+  if (!segment) throw new Error('Segment does not exist.');
+  const previewKey = getComfySegmentPreviewKey(segment, listIndex);
+  comfySegmentPreviewState.delete(previewKey);
+  comfySegmentPreviewCacheInFlight.delete(previewKey);
+  const proxyUrl = await ensureComfyQuickProxyUrl();
+  const promptText = String(comfyPromptInput?.value || '').trim();
+  const preferredOutputNodeId = String(comfyOutputNodeInput?.value || comfyPreferredOutputNodeId || '').trim();
+  const stage1SeedControl = normalizeComfyStage1SeedControl(comfyStage1SeedControlSelect?.value || comfyStage1SeedControl);
+  const configuredStage1Seed = normalizeComfyStage1Seed(comfyStage1SeedInput?.value || comfyStage1Seed);
+  const stage1Seed = stage1SeedControl === 'random' ? createComfyRuntimeSeed() : configuredStage1Seed;
+  await ensureComfyWorkflowAssetsReady({ target: 'video' });
+  const generationStartedAtMs = Date.now();
+  comfyStage1SeedControl = stage1SeedControl;
+  comfyStage1Seed = configuredStage1Seed;
+  comfyPreferredOutputNodeId = preferredOutputNodeId;
+  try {
+    if (preferredOutputNodeId) localStorage.setItem(COMFY_PREFERRED_OUTPUT_NODE_ID_KEY, preferredOutputNodeId);
+    else localStorage.removeItem(COMFY_PREFERRED_OUTPUT_NODE_ID_KEY);
+    localStorage.setItem(COMFY_STAGE1_SEED_CONTROL_KEY, stage1SeedControl);
+    if (configuredStage1Seed) localStorage.setItem(COMFY_STAGE1_SEED_KEY, configuredStage1Seed);
+    else localStorage.removeItem(COMFY_STAGE1_SEED_KEY);
+  } catch (_err) {}
+  comfyQuickSegments[listIndex] = {
+    ...segment,
+    generationSignature: getComfyGenerationSignature(),
+    activeRunToken: runToken,
+    state: 'running',
+    phase: 'requesting',
+    imageAspectRatio: String(segment?.imageAspectRatio || comfyInputImageAspectRatio || '').trim(),
+    workflowNodes: Array.isArray(segment?.workflowNodes)
+      ? segment.workflowNodes.map((node) => ({ ...node }))
+      : [],
+    handoff: { audio: 'sending', image: 'idle', prompt: 'idle', length: 'idle' },
+    health: {
+      status: 'handoff',
+      lastEventAt: Date.now(),
+      queueRemaining: 0,
+      currentNode: '',
+      currentNodeLabel: '',
+      workflowNodeHistory: [],
+      workflowNodeLabels: {},
+      progressPercent: 0,
+      progressValue: 0,
+      progressMax: 0,
+      rawStatus: '',
+      elapsedSec: 0,
+      promptId: ''
+    },
+    statusText: 'Requesting ComfyUI: preparing workflow payload...',
+    error: '',
+    generationStartedAtMs,
+    generationElapsedSec: 0,
+    submittedInputs: {
+      promptText,
+      audioInputDurationSec: segment.videoLengthSec,
+      stage1LengthInSeconds: segment.videoLengthSec,
+      trimAudioVideoLength: segment.videoLengthSec,
+      rawAudioDurationSec: Number(segment?.rawDurationSec || 0) || 0,
+      leadingSilenceSec: normalizeComfyLeadSilenceSec(segment?.leadingSilenceSec ?? comfyLeadSilenceSec),
+      stage1SeedControl,
+      stage1Seed
+    },
+    result: null
+  };
+  appendComfySegmentTerminalByIndex(
+    listIndex,
+    `Generation requested: preparing workflow payload (seed control ${stage1SeedControl.toUpperCase()}${stage1Seed ? `, seed ${stage1Seed}` : ', seed auto'}).`
+  );
+  renderComfyQuickSegments();
+  scheduleSave();
+  await syncComfyWorkflowProfile({ silent: true });
+  comfyQuickSegments[listIndex] = {
+    ...comfyQuickSegments[listIndex],
+    phase: 'submitting',
+    statusText: 'Requesting ComfyUI: uploading audio/image and submitting prompt...'
+  };
+  appendComfySegmentTerminalByIndex(listIndex, 'Submitting prompt + inputs to ComfyUI.');
+  renderComfyQuickSegments();
+  let res = null;
+  res = await window.electronAPI.runpodComfyGenerateSegment({
+    proxyUrl,
+    audioSegmentPath: segment.path,
+    imagePath: comfyQuickImageSource.path,
+    promptText,
+    lengthSeconds: segment.videoLengthSec,
+    stage1SeedControl,
+    stage1Seed,
+    preferredOutputNodeId,
+    segmentIndex: segment.index,
+    segmentTotal: comfyQuickSegments.length,
+    apiKey: getRunpodApiKey(),
+    sshKeyPath: String(localStorage.getItem(RUNPOD_SSH_KEY_PATH_KEY) || '~/.ssh/id_ed25519').trim() || '~/.ssh/id_ed25519'
+  });
+  if (runToken !== comfyQuickRunToken) {
+    const current = comfyQuickSegments[listIndex] || {};
+    if (Number(current?.activeRunToken || 0) === Number(runToken)) {
+      comfyQuickSegments[listIndex] = {
+        ...current,
+        state: 'queued',
+        phase: 'canceled',
+        activeRunToken: 0,
+        generationElapsedSec: getComfySegmentElapsedSec(current),
+        generationStartedAtMs: 0,
+        statusText: 'Previous run canceled before applying output.',
+        result: null
+      };
+      renderComfyQuickSegments();
+      scheduleSave();
+    }
+    throw new Error('Generation run canceled.');
+  }
+  if (!res?.success) {
+    const message = String(res?.error || 'Generation failed.').trim() || 'Generation failed.';
+    const canceledByUser = Number(comfyCancelSegmentIndex) === Number(listIndex);
+    const canceledText = canceledByUser
+      ? `Generation canceled by user for segment ${Number(segment?.index || listIndex + 1)}.`
+      : '';
+    comfyQuickSegments[listIndex] = {
+      ...comfyQuickSegments[listIndex],
+      state: canceledByUser ? 'canceled' : 'error',
+      phase: canceledByUser ? 'canceled' : 'failed',
+      activeRunToken: 0,
+      generationElapsedSec: getComfySegmentElapsedSec(comfyQuickSegments[listIndex]),
+      generationStartedAtMs: 0,
+      health: {
+        ...(comfyQuickSegments[listIndex]?.health && typeof comfyQuickSegments[listIndex].health === 'object'
+          ? comfyQuickSegments[listIndex].health
+          : {}),
+        status: canceledByUser ? 'stale' : 'failed',
+        lastEventAt: Date.now()
+      },
+      statusText: canceledByUser ? 'Generation canceled.' : 'Generation failed.',
+      error: canceledByUser ? '' : message
+    };
+    appendComfySegmentTerminalByIndex(listIndex, canceledByUser ? canceledText : `Generation failed: ${message}`);
+    renderComfyQuickSegments();
+    if (!canceledByUser) comfyCancelSegmentIndex = -1;
+    if (canceledByUser) throw new Error(canceledText || 'Generation canceled by user.');
+    throw new Error(message);
+  }
+  if (runToken !== comfyQuickRunToken) {
+    const current = comfyQuickSegments[listIndex] || {};
+    if (Number(current?.activeRunToken || 0) === Number(runToken)) {
+      comfyQuickSegments[listIndex] = {
+        ...current,
+        state: 'queued',
+        phase: 'canceled',
+        activeRunToken: 0,
+        generationElapsedSec: getComfySegmentElapsedSec(current),
+        generationStartedAtMs: 0,
+        statusText: 'Previous run canceled before applying output.',
+        result: null
+      };
+      renderComfyQuickSegments();
+      scheduleSave();
+    }
+    throw new Error('Generation run canceled.');
+  }
+  const syncTargets = Array.isArray(res?.patchedLengthTargets) ? res.patchedLengthTargets : [];
+  const syncSummary = syncTargets.length
+    ? `Length sync verified (${syncTargets.length} targets patched to ${res?.lengthSeconds || segment.videoLengthSec}s).`
+    : `Length sync applied (${res?.lengthSeconds || segment.videoLengthSec}s).`;
+  comfyQuickSegments[listIndex] = {
+    ...comfyQuickSegments[listIndex],
+    generationSignature: getComfyGenerationSignature(),
+    state: 'done',
+    phase: 'completed',
+    activeRunToken: 0,
+    generationElapsedSec: getComfySegmentElapsedSec(comfyQuickSegments[listIndex]),
+    generationStartedAtMs: 0,
+    workflowNodes: Array.isArray(comfyQuickSegments[listIndex]?.workflowNodes) && comfyQuickSegments[listIndex].workflowNodes.length
+      ? comfyQuickSegments[listIndex].workflowNodes.map((node) => ({ ...node }))
+      : Array.isArray(res?.workflowNodes)
+      ? res.workflowNodes.map((node) => ({ ...node }))
+      : [],
+    health: {
+      ...(comfyQuickSegments[listIndex]?.health && typeof comfyQuickSegments[listIndex].health === 'object'
+        ? comfyQuickSegments[listIndex].health
+        : {}),
+      status: 'healthy',
+      lastEventAt: Date.now(),
+      promptId: String(res?.promptId || '').trim()
+    },
+    statusText: `${syncSummary} Completed (prompt ${String(res.promptId || '').trim() || 'n/a'}${res?.workflowName ? ` • ${String(res.workflowName).trim()}` : ''}).`,
+    error: '',
+    submittedInputs: res?.submittedInputs && typeof res.submittedInputs === 'object' ? { ...res.submittedInputs } : null,
+    result: res
+  };
+  comfySegmentPreviewState.delete(getComfySegmentPreviewKey(segment, listIndex));
+  const outputFiles = Array.isArray(res?.files)
+    ? res.files
+        .map((file) => {
+          const filename = String(file?.filename || '').trim();
+          if (!filename) return '';
+          const subfolder = String(file?.subfolder || '').trim();
+          const type = String(file?.type || 'output').trim() || 'output';
+          return `${type}${subfolder ? `/${subfolder}` : ''}/${filename}`;
+        })
+        .filter(Boolean)
+    : [];
+  const selectedOutput = String(res?.primaryFile?.filename || res?.outputSelection?.selectedFilename || '').trim();
+  appendComfySegmentTerminalByIndex(
+    listIndex,
+    `${syncSummary} Completed with prompt ${String(res?.promptId || 'n/a').trim() || 'n/a'}.` +
+      `${selectedOutput ? `\nSelected output: ${selectedOutput}` : ''}` +
+      `${outputFiles.length ? `\nAll Comfy outputs:\n${outputFiles.map((file) => `- ${file}`).join('\n')}` : '\nAll Comfy outputs: none returned'}`
+  );
+  renderComfyQuickSegments();
+  pushComfyLog(
+    `Segment ${segment.index}: ${syncSummary} ${
+      syncTargets.length
+        ? syncTargets.slice(0, 4).map((target) => `${target?.title || target?.classType || target?.nodeId}:${target?.key}`).join(', ')
+        : ''
+    }`.trim()
+  );
+  comfyCancelSegmentIndex = -1;
+  scheduleSave();
+};
+
+const resetComfySegmentAtIndex = (listIndex = 0) => {
+  const index = Number(listIndex || 0);
+  if (!Number.isFinite(index) || index < 0 || index >= comfyQuickSegments.length) {
+    throw new Error('Segment does not exist.');
+  }
+  const current = comfyQuickSegments[index];
+  if (!current) throw new Error('Segment does not exist.');
+  if (String(current?.state || '').trim().toLowerCase() === 'running') {
+    throw new Error('Cannot reset a segment while it is running.');
+  }
+  comfyQuickSegments[index] = clearComfySegmentArtifacts(current, index);
+  renderComfyQuickSegments();
+  scheduleSave();
+};
+
+const retryComfySegmentAtIndex = async (listIndex = 0) => {
+  const index = Number(listIndex || 0);
+  if (!Number.isFinite(index) || index < 0 || index >= comfyQuickSegments.length) {
+    throw new Error('Segment does not exist.');
+  }
+  // Invalidate any prior batch/single loop so retry remains strictly per-segment.
+  comfyQuickRunToken += 1;
+  const runToken = comfyQuickRunToken;
+  if (comfyQuickBusy) throw new Error('Generation is already running.');
+  setComfyQuickBusy(true);
+  if (comfyRunAllBtn) comfyRunAllBtn.textContent = 'Generating...';
+  if (comfySegmentsList) comfySegmentsList.classList.add('is-loading');
+  const seg = comfyQuickSegments[index];
+  setComfyQuickProgressState({
+    visible: true,
+    percent: 12,
+    text: `Retrying segment ${Number(seg?.index || index + 1)}...`
+  });
+  const previewKey = getComfySegmentPreviewKey(seg, index);
+  comfySegmentPreviewState.delete(previewKey);
+  comfySegmentPreviewCacheInFlight.delete(previewKey);
+  appendComfySegmentTerminalByIndex(index, 'Retry requested.');
+  try {
+    comfyCancelSegmentIndex = -1;
+    if (runToken !== comfyQuickRunToken) throw new Error('Retry canceled.');
+    await runComfySegmentAtIndex(index, { runToken });
+    if (runToken !== comfyQuickRunToken) throw new Error('Retry canceled.');
+    setComfyQuickStatus(`Segment ${Number(seg?.index || index + 1)} retry complete.`);
+    setComfyQuickProgressState({ visible: true, percent: 100, text: 'Segment retry complete.' });
+    setTimeout(() => setComfyQuickProgressState({ visible: false }), 900);
+  } catch (err) {
+    setComfyQuickProgressState({ visible: true, percent: 100, text: 'Segment retry failed.', error: true });
+    throw err;
+  } finally {
+    setComfyQuickBusy(false);
+    if (comfyRunAllBtn) comfyRunAllBtn.textContent = 'Step 2: Generate All Videos';
+    if (comfySegmentsList) comfySegmentsList.classList.remove('is-loading');
+  }
+};
+
+const runComfyAllPreparedSegments = async () => {
+  if (!comfyQuickSegments.length) throw new Error('Prepare audio segments first.');
+  const currentPreparationSignature = getComfyPreparationSignature();
+  const currentGenerationSignature = getComfyGenerationSignature();
+  const prepMismatch = comfyQuickSegments.some(
+    (segment) => String(segment?.preparationSignature || '').trim() !== currentPreparationSignature
+  );
+  if (prepMismatch) {
+    clearComfyPreparedSegments({ reason: 'Audio, test mode, or test clip length changed. Re-segment the audio first.' });
+    throw new Error('Audio, test mode, or test clip length changed since Step 1. Run Step 1: Segment Audio again.');
+  }
+  const generationMismatch = comfyQuickSegments.some(
+    (segment) =>
+      !!String(segment?.generationSignature || '').trim() &&
+      String(segment?.generationSignature || '').trim() !== currentGenerationSignature
+  );
+  if (generationMismatch) {
+    invalidateComfyGeneratedOutputs({
+      reason: 'Prompt, image, workflow, or output node changed. Old video outputs were cleared before regeneration.'
+    });
+  }
+  const profile = await syncComfyWorkflowProfile({ silent: true });
+  if (!profile?.configured) throw new Error('Comfy API workflow profile is not configured yet.');
+  if (comfyWorkflowCatalog.length && !String(comfyWorkflowSelectedId || '').trim()) {
+    throw new Error('Select an API workflow first.');
+  }
+  setComfyQuickBusy(true);
+  const runToken = ++comfyQuickRunToken;
+  comfyCancelSegmentIndex = -1;
+  comfySegmentProgressLast.clear();
+  if (comfyRunAllBtn) comfyRunAllBtn.textContent = 'Generating...';
+  if (comfySegmentsList) comfySegmentsList.classList.add('is-loading');
+  setComfyQuickProgressState({ visible: true, percent: 6, text: 'Step 2/2: validating workflow + inputs...' });
+  const pendingIndexes = [];
+  for (let i = 0; i < comfyQuickSegments.length; i += 1) {
+    const state = String(comfyQuickSegments[i]?.state || '').trim().toLowerCase();
+    if (state !== 'done') pendingIndexes.push(i);
+  }
+  if (!pendingIndexes.length) {
+    setComfyQuickStatus('Step 2 complete: all segments already generated.');
+    setComfyQuickProgressState({ visible: false });
+    setComfyQuickBusy(false);
+    if (comfyRunAllBtn) comfyRunAllBtn.textContent = 'Step 2: Generate All Videos';
+    if (comfySegmentsList) comfySegmentsList.classList.remove('is-loading');
+    return;
+  }
+  let batchCanceled = false;
+  try {
+    for (let i = 0; i < pendingIndexes.length; i += 1) {
+      if (runToken !== comfyQuickRunToken) {
+        batchCanceled = true;
+        setComfyQuickStatus('Step 2 run canceled.');
+        break;
+      }
+      const idx = pendingIndexes[i];
+      const seg = comfyQuickSegments[idx];
+      const pct = Math.max(8, Math.min(96, Math.round(((i + 1) / pendingIndexes.length) * 100)));
+      setComfyQuickProgressState({
+        visible: true,
+        percent: pct,
+        text: `Step 2/2: generating segment ${seg.index} of ${comfyQuickSegments.length}...`
+      });
+      setComfyQuickStatus(`Step 2 running: generating segment ${seg.index}/${comfyQuickSegments.length}...`);
+      await runComfySegmentAtIndex(idx, { runToken });
+      if (runToken !== comfyQuickRunToken) {
+        batchCanceled = true;
+        setComfyQuickStatus('Step 2 run canceled.');
+        break;
+      }
+      if (Number(comfyCancelSegmentIndex) === Number(idx)) {
+        batchCanceled = true;
+        setComfyQuickStatus(`Step 2 canceled at segment ${seg.index}.`);
+        break;
+      }
+      setComfyQuickStatus(`Step 2 progress: segment ${seg.index} completed.`);
+      scheduleSave();
+    }
+    const failed = comfyQuickSegments.filter((entry) => String(entry?.state || '').trim().toLowerCase() === 'error').length;
+    if (batchCanceled) setComfyQuickStatus('Step 2 run canceled.');
+    else if (failed > 0) setComfyQuickStatus(`Step 2 finished with ${failed} failed segment(s).`, true);
+    else setComfyQuickStatus(`Step 2 complete: ${comfyQuickSegments.length} segment(s) generated.`);
+    scheduleSave();
+    setComfyQuickProgressState({
+      visible: true,
+      percent: 100,
+      text: batchCanceled
+        ? 'Step 2 run canceled.'
+        : failed > 0
+        ? `Step 2 finished with ${failed} failed segment(s).`
+        : 'Step 2 complete. All videos generated.',
+      error: !batchCanceled && failed > 0
+    });
+    setTimeout(() => setComfyQuickProgressState({ visible: false }), failed > 0 ? 1800 : 900);
+  } catch (err) {
+    const canceled = /canceled by user|generation canceled|generation run canceled/i.test(String(err?.message || '').trim());
+    setComfyQuickProgressState({
+      visible: true,
+      percent: 100,
+      text: canceled ? 'Step 2 canceled by user.' : 'Step 2 failed. See status + segment errors.',
+      error: !canceled
+    });
+    if (canceled) {
+      setComfyQuickStatus('Step 2 canceled by user.');
+      return;
+    }
+    throw err;
+  } finally {
+    comfyCancelSegmentIndex = -1;
+    setComfyQuickBusy(false);
+    if (comfyRunAllBtn) comfyRunAllBtn.textContent = 'Step 2: Generate All Videos';
+    if (comfySegmentsList) comfySegmentsList.classList.remove('is-loading');
+  }
+};
+
+const stopComfySegmentAtIndex = async (listIndex = 0) => {
+  const index = Number(listIndex || 0);
+  if (!Number.isFinite(index) || index < 0 || index >= comfyQuickSegments.length) {
+    throw new Error('Segment does not exist.');
+  }
+  const segment = comfyQuickSegments[index] || {};
+  const state = String(segment?.state || '').trim().toLowerCase();
+  if (state === 'stopping') return;
+  if (state !== 'running') throw new Error('Segment is not running.');
+  // Cancel any active batch continuation immediately when a segment stop is requested.
+  comfyQuickRunToken += 1;
+  comfyCancelSegmentIndex = index;
+  comfyQuickSegments[index] = {
+    ...segment,
+    state: 'stopping',
+    phase: 'interrupting',
+    statusText: 'Stop requested. Interrupting ComfyUI...',
+    health: {
+      ...(segment?.health && typeof segment.health === 'object' ? segment.health : {}),
+      status: 'stale',
+      lastEventAt: Date.now()
+    }
+  };
+  appendComfySegmentTerminalByIndex(index, 'Stop requested: sending Comfy interrupt...');
+  renderComfyQuickSegments();
+  scheduleSave();
+  let proxyUrl = String(comfyLastStatusSnapshot?.comfyUrl || comfyLastStatusSnapshot?.proxyUrl || '').trim();
+  if (!proxyUrl) {
+    try {
+      proxyUrl = await ensureComfyQuickProxyUrl();
+    } catch (_err) {}
+  }
+  if (!proxyUrl) throw new Error('Comfy proxy URL is unavailable for interrupt.');
+  if (!window.electronAPI?.runpodComfyInterrupt) throw new Error('Comfy interrupt bridge is unavailable.');
+  const res = await window.electronAPI.runpodComfyInterrupt({ proxyUrl });
+  if (!res?.success) {
+    const current = comfyQuickSegments[index] || {};
+    comfyQuickSegments[index] = {
+      ...current,
+      state: 'running',
+      phase: 'submitting',
+      statusText: 'Interrupt failed. Segment is still running.'
+    };
+    renderComfyQuickSegments();
+    throw new Error(String(res?.error || 'Interrupt request failed.').trim() || 'Interrupt request failed.');
+  }
+  const current = comfyQuickSegments[index] || {};
+  comfyQuickSegments[index] = {
+    ...current,
+    state: 'canceled',
+    phase: 'canceled',
+    generationElapsedSec: getComfySegmentElapsedSec(current),
+    generationStartedAtMs: 0,
+    statusText: 'Generation canceled.',
+    health: {
+      ...(current?.health && typeof current.health === 'object' ? current.health : {}),
+      status: 'stale',
+      lastEventAt: Date.now()
+    }
+  };
+  renderComfyQuickSegments();
+  scheduleSave();
+  setComfyQuickStatus(`Stop requested for segment ${Number(segment?.index || index + 1)}.`);
+};
+
+const applyComfyProgressEvent = (event = {}) => {
+  const segIndex = Math.max(1, Number(event?.segmentIndex || 0) || 0);
+  if (!segIndex) return;
+  const idx = comfyQuickSegments.findIndex((seg) => Number(seg?.index || 0) === segIndex);
+  if (idx < 0) return;
+  const phase = String(event?.phase || '').trim().toLowerCase() || 'processing';
+  const detail = String(event?.detail || '').trim();
+  const queueRemaining = Number(event?.queueRemaining || 0) || 0;
+  const currentNode = String(event?.currentNode || '').trim();
+  const currentNodeLabel = String(event?.currentNodeLabel || '').trim();
+  const progressPercent = Math.max(0, Math.min(100, Number(event?.progressPercent || 0) || 0));
+  const progressValue = Number(event?.progressValue || 0) || 0;
+  const progressMax = Number(event?.progressMax || 0) || 0;
+  const elapsedSec = Number(event?.elapsedSec || 0) || 0;
+  const promptId = String(event?.promptId || '').trim();
+  const meta = event?.meta && typeof event.meta === 'object' ? event.meta : {};
+  const workflowNodes = Array.isArray(meta?.workflowNodes)
+    ? meta.workflowNodes
+        .map((node, order) => ({
+          nodeId: String(node?.nodeId || node?.id || '').trim(),
+          order: Number(node?.order || order) || order,
+          title: String(node?.title || '').trim(),
+          classType: String(node?.classType || '').trim(),
+          label: String(node?.label || '').trim(),
+          rawNodeCount: Number(node?.rawNodeCount || 0) || 0
+        }))
+        .filter((node) => node.nodeId)
+    : [];
+  comfyProofLastProgressAt = Date.now();
+  if (promptId) comfyProofLastPromptId = promptId;
+  if (phase === 'completed') {
+    comfyProofLastCompletedAt = Date.now();
+    if (promptId) comfyProofLastCompletedPromptId = promptId;
+  }
+  const suffixParts = [];
+  if (queueRemaining > 0) suffixParts.push(`queue ${queueRemaining}`);
+  if (currentNodeLabel) suffixParts.push(`node ${currentNodeLabel}`);
+  else if (currentNode) suffixParts.push(`node ${currentNode}`);
+  if (progressMax > 0) suffixParts.push(`progress ${progressPercent}% (${progressValue}/${progressMax})`);
+  if (elapsedSec > 0) suffixParts.push(`${elapsedSec}s`);
+  const suffix = suffixParts.length ? ` (${suffixParts.join(' • ')})` : '';
+  const nextStatusText = `${detail || 'Comfy processing...'}${suffix}`.trim();
+  const prev = comfyQuickSegments[idx] || {};
+  const prevState = String(prev?.state || '').trim().toLowerCase();
+  const incomingStatus = String(event?.status || '').trim().toLowerCase();
+  const incomingIsError = incomingStatus === 'error';
+  const incomingIsCompleted = phase === 'completed';
+  const prevIsTerminal = prevState === 'error' || prevState === 'done' || prevState === 'canceled';
+  if (prevIsTerminal && !incomingIsError && !incomingIsCompleted) {
+    return;
+  }
+  const handoff = {
+    audio: String(prev?.handoff?.audio || 'idle'),
+    image: String(prev?.handoff?.image || 'idle'),
+    prompt: String(prev?.handoff?.prompt || 'idle'),
+    length: String(prev?.handoff?.length || 'idle')
+  };
+  if (phase === 'upload-audio') handoff.audio = 'sending';
+  if (phase === 'upload-audio-received') handoff.audio = 'received';
+  if (phase === 'upload-image') handoff.image = 'sending';
+  if (phase === 'upload-image-received') handoff.image = 'received';
+  if (phase === 'patch-workflow') {
+    handoff.prompt = 'sending';
+    handoff.length = 'sending';
+  }
+  if (phase === 'patch-workflow-received') {
+    handoff.prompt = 'received';
+    handoff.length = 'received';
+  }
+  if (phase === 'prompt-submitted') handoff.prompt = 'received';
+  if (phase === 'completed') {
+    handoff.audio = 'received';
+    handoff.image = 'received';
+    handoff.prompt = 'received';
+    handoff.length = 'received';
+  }
+  if (incomingIsError) {
+    if (handoff.audio === 'sending') handoff.audio = 'failed';
+    if (handoff.image === 'sending') handoff.image = 'failed';
+    if (handoff.prompt === 'sending') handoff.prompt = 'failed';
+    if (handoff.length === 'sending') handoff.length = 'failed';
+  }
+  const existingResult = prev?.result && typeof prev.result === 'object' ? prev.result : {};
+  const prevHealth = prev?.health && typeof prev.health === 'object' ? prev.health : {};
+  const prevHistory = Array.isArray(prevHealth?.workflowNodeHistory)
+    ? prevHealth.workflowNodeHistory.map((nodeId) => String(nodeId || '').trim()).filter(Boolean)
+    : [];
+  const workflowNodeHistory = currentNode && !prevHistory.includes(currentNode)
+    ? [...prevHistory, currentNode]
+    : prevHistory;
+  const workflowNodeLabels = prevHealth?.workflowNodeLabels && typeof prevHealth.workflowNodeLabels === 'object'
+    ? { ...prevHealth.workflowNodeLabels }
+    : {};
+  if (currentNode && currentNodeLabel) workflowNodeLabels[currentNode] = currentNodeLabel;
+  let healthStatus = String(prevHealth?.status || '').trim().toLowerCase() || 'polling';
+  if (phase === 'completed') healthStatus = 'healthy';
+  else if (phase === 'executing') healthStatus = 'executing';
+  else if (phase === 'poll-history') healthStatus = 'polling';
+  else if (/upload|patch|request|submit|prompt/.test(phase)) healthStatus = 'handoff';
+  if (incomingIsError) healthStatus = 'failed';
+  const nextHealth = {
+    ...prevHealth,
+    status: healthStatus,
+    lastEventAt: Date.now(),
+    queueRemaining,
+    currentNode,
+    currentNodeLabel,
+    workflowNodeHistory,
+    workflowNodeLabels,
+    progressPercent,
+    progressValue,
+    progressMax,
+    rawStatus: String(event?.rawStatus || '').trim(),
+    elapsedSec,
+    promptId: promptId || prevHealth?.promptId || '',
+    runtimeStats:
+      meta?.runtimeStats && typeof meta.runtimeStats === 'object'
+        ? { ...meta.runtimeStats }
+        : prevHealth?.runtimeStats && typeof prevHealth.runtimeStats === 'object'
+        ? { ...prevHealth.runtimeStats }
+        : {}
+  };
+  const submittedInputs = existingResult?.submittedInputs && typeof existingResult.submittedInputs === 'object'
+    ? { ...existingResult.submittedInputs }
+    : {};
+  if (meta?.audioFileName) submittedInputs.audioFileName = String(meta.audioFileName || '').trim();
+  if (meta?.imageFileName) submittedInputs.imageFileName = String(meta.imageFileName || '').trim();
+  if (meta?.stage1SeedControl) submittedInputs.stage1SeedControl = normalizeComfyStage1SeedControl(meta.stage1SeedControl);
+  if (meta?.stage1Seed != null) submittedInputs.stage1Seed = normalizeComfyStage1Seed(meta.stage1Seed);
+  const segAspectRatio = String(prev?.imageAspectRatio || comfyInputImageAspectRatio || '').trim();
+  if (segAspectRatio) submittedInputs.imageAspectRatio = segAspectRatio;
+  if (meta?.promptText) submittedInputs.promptText = String(meta.promptText || '').trim();
+  if (Number.isFinite(Number(meta?.lengthSeconds))) {
+    const len = Number(meta.lengthSeconds || 0) || 0;
+    submittedInputs.audioInputDurationSec = len;
+    submittedInputs.stage1LengthInSeconds = len;
+    submittedInputs.trimAudioVideoLength = len;
+  }
+  if (Number.isFinite(Number(prev?.rawDurationSec))) submittedInputs.rawAudioDurationSec = Number(prev.rawDurationSec || 0) || 0;
+  submittedInputs.leadingSilenceSec = normalizeComfyLeadSilenceSec(prev?.leadingSilenceSec ?? submittedInputs.leadingSilenceSec ?? comfyLeadSilenceSec);
+  const mergedResult = {
+    ...existingResult,
+    promptId: promptId || existingResult.promptId || '',
+    submittedInputs
+  };
+  if (meta?.lengthPatchFlags && typeof meta.lengthPatchFlags === 'object') {
+    mergedResult.lengthPatchFlags = { ...(existingResult.lengthPatchFlags || {}), ...meta.lengthPatchFlags };
+  }
+  if (Array.isArray(meta?.patchedLengthTargets)) {
+    mergedResult.patchedLengthTargets = meta.patchedLengthTargets.map((target) => ({ ...target }));
+  }
+  if (workflowNodes.length) {
+    mergedResult.workflowNodes = workflowNodes.map((node) => ({ ...node }));
+  }
+  if (Array.isArray(meta?.partialOutputs) && meta.partialOutputs.length) {
+    const byKey = new Map();
+    const addFile = (file = null) => {
+      if (!file || typeof file !== 'object') return;
+      const filename = String(file?.filename || '').trim();
+      if (!filename) return;
+      const normalized = {
+        filename,
+        subfolder: String(file?.subfolder || '').trim(),
+        type: String(file?.type || 'output').trim() || 'output',
+        format: String(file?.format || '').trim(),
+        url: String(file?.url || '').trim()
+      };
+      byKey.set(`${normalized.type}||${normalized.subfolder}||${normalized.filename}`, normalized);
+    };
+    if (Array.isArray(existingResult?.files)) existingResult.files.forEach(addFile);
+    meta.partialOutputs.forEach(addFile);
+    mergedResult.files = [...byKey.values()];
+    const videos = mergedResult.files.filter(isComfyVideoFile);
+    if (videos.length && !(mergedResult?.primaryFile && isComfyVideoFile(mergedResult.primaryFile))) {
+      mergedResult.primaryFile = videos[videos.length - 1];
+    }
+  }
+  const progressErrorText = incomingIsError
+    ? String(meta?.error || detail || event?.rawStatus || prev?.error || '').trim()
+    : '';
+  const nextState = prevState === 'done' || incomingIsCompleted ? 'done' : incomingIsError || prevState === 'error' ? 'error' : 'running';
+  const nextElapsedSec = (nextState === 'done' || nextState === 'error' || nextState === 'canceled')
+    ? getComfySegmentElapsedSec(prev)
+    : Math.max(0, Number(prev?.generationElapsedSec || 0) || 0);
+  const nextStartedAtMs = nextState === 'running'
+    ? (Number(prev?.generationStartedAtMs || 0) || Date.now())
+    : 0;
+  comfyQuickSegments[idx] = {
+    ...prev,
+    state: nextState,
+    phase,
+    workflowNodes: workflowNodes.length
+      ? workflowNodes.map((node) => ({ ...node }))
+      : Array.isArray(prev?.workflowNodes)
+      ? prev.workflowNodes.map((node) => ({ ...node }))
+      : [],
+    handoff,
+    health: nextHealth,
+    statusText: nextStatusText || String(prev?.statusText || '').trim(),
+    error: progressErrorText || String(prev?.error || '').trim(),
+    generationStartedAtMs: nextStartedAtMs,
+    generationElapsedSec: nextElapsedSec,
+    result: mergedResult
+  };
+  const dedupeKey = `${segIndex}:${phase}:${nextStatusText}`;
+  if (comfySegmentProgressLast.get(segIndex) !== dedupeKey) {
+    comfySegmentProgressLast.set(segIndex, dedupeKey);
+    appendComfySegmentTerminalByIndex(idx, nextStatusText || phase);
+    pushComfyLog(`Segment ${segIndex}: ${nextStatusText || phase}`);
+  }
+  renderComfyQuickSegments();
+  renderComfyRunningProof();
+};
+
+const clearComfyFrameLoadTimer = () => {
+  if (comfyFrameLoadTimer) {
+    clearTimeout(comfyFrameLoadTimer);
+    comfyFrameLoadTimer = null;
+  }
+};
+
+const setComfyFrameOverlay = ({ visible = false, title = '', text = '', showActions = true } = {}) => {
+  if (!comfyFrameOverlay) return;
+  comfyFrameOverlay.classList.toggle('hidden', !visible);
+  if (comfyFrameOverlayTitle && title) comfyFrameOverlayTitle.textContent = String(title || '').trim();
+  if (comfyFrameOverlayText && text) comfyFrameOverlayText.textContent = String(text || '').trim();
+  if (comfyFrameReloadBtn) comfyFrameReloadBtn.classList.toggle('hidden', !showActions);
+  if (comfyFrameOpenBtn) comfyFrameOpenBtn.classList.toggle('hidden', !showActions);
+};
+
+const buildComfyFrameSrc = (url = '', { forceReload = false } = {}) => {
+  const base = String(url || '').trim();
+  if (!base) return '';
+  if (!forceReload) return base;
+  try {
+    const u = new URL(base);
+    u.searchParams.set('_embedTs', String(Date.now()));
+    return u.toString();
+  } catch (_err) {
+    return `${base}${base.includes('?') ? '&' : '?'}_embedTs=${Date.now()}`;
+  }
+};
+
+const normalizeComfyFrameUrl = (url = '') => {
+  const raw = String(url || '').trim();
+  if (!raw) return '';
+  try {
+    const u = new URL(raw);
+    u.searchParams.delete('_embedTs');
+    return u.toString();
+  } catch (_err) {
+    return raw.replace(/([?&])_embedTs=\d+(&)?/g, (_m, prefix, suffix) => (prefix === '?' && suffix ? '?' : ''));
+  }
+};
+
+const requestComfyFrameLoad = (url = '', { forceReload = false } = {}) => {
+  const target = String(url || '').trim();
+  if (!comfyFrame || !target) return;
+  const nextSrc = buildComfyFrameSrc(target, { forceReload });
+  const currentSrc = String(comfyFrame.getAttribute('src') || '').trim();
+  const sameTarget = normalizeComfyFrameUrl(currentSrc) === normalizeComfyFrameUrl(target);
+  const alreadyLoaded = normalizeComfyFrameUrl(comfyFrameLastLoadedSrc) === normalizeComfyFrameUrl(target);
+  if (!forceReload && sameTarget && alreadyLoaded) {
+    comfyFrameActiveUrl = target;
+    if (comfyFramePlaceholder) comfyFramePlaceholder.classList.add('hidden');
+    setComfyFrameOverlay({ visible: false });
+    return;
+  }
+  if (!currentSrc || currentSrc !== nextSrc) {
+    comfyFrame.setAttribute('src', nextSrc);
+  } else if (forceReload) {
+    try {
+      comfyFrame.contentWindow?.location?.reload?.();
+    } catch (_err) {
+      comfyFrame.setAttribute('src', nextSrc);
+    }
+  }
+  comfyFrameActiveUrl = target;
+  if (comfyFramePlaceholder) comfyFramePlaceholder.classList.add('hidden');
+  setComfyFrameOverlay({
+    visible: true,
+    title: 'Loading ComfyUI…',
+    text: 'ComfyUI endpoint is reachable. Waiting for embedded UI to render.',
+    showActions: true
+  });
+  comfyFrameLoadNonce += 1;
+  const loadNonce = comfyFrameLoadNonce;
+  clearComfyFrameLoadTimer();
+  comfyFrameLoadTimer = setTimeout(() => {
+    if (loadNonce !== comfyFrameLoadNonce) return;
+    setComfyFrameOverlay({
+      visible: true,
+      title: 'ComfyUI is taking longer than expected',
+      text: 'The endpoint is up, but the iframe has not finished rendering yet. Try Reload Frame or Open in Browser.',
+      showActions: true
+    });
+    pushComfyLog('Embedded ComfyUI frame is still loading after 20s. You can reload the frame or open ComfyUI in browser.', 'warn');
+  }, 20_000);
+};
+
+const getComfyPodById = (podId = '') => {
+  const id = String(podId || '').trim();
+  if (!id) return null;
+  return (
+    (Array.isArray(comfyPodsSource) ? comfyPodsSource : []).find((pod) => String(pod?.id || '').trim() === id) ||
+    (Array.isArray(comfyPods) ? comfyPods : []).find((pod) => String(pod?.id || '').trim() === id) ||
+    null
+  );
+};
+
+const deriveComfySshFromPod = (pod = null) => {
+  const ports = Array.isArray(pod?.runtime?.ports) ? pod.runtime.ports : [];
+  const match = ports.find((entry) => Number(entry?.privatePort || 0) === 22 && Number(entry?.publicPort || 0) > 0 && String(entry?.ip || '').trim());
+  if (!match) return { available: false, host: '', port: 0 };
+  return {
+    available: true,
+    host: String(match.ip || '').trim(),
+    port: Number(match.publicPort || 0) || 0
+  };
+};
+
+const formatComfyRuntimePorts = (ports = []) => {
+  const list = Array.isArray(ports) ? ports : [];
+  if (!list.length) return 'No exposed ports yet';
+  return list
+    .slice(0, 6)
+    .map((entry) => {
+      const type = String(entry?.type || 'port').trim() || 'port';
+      const ip = String(entry?.ip || '').trim() || 'host?';
+      const pub = Number(entry?.publicPort || 0) || 0;
+      const priv = Number(entry?.privatePort || 0) || 0;
+      return `${type} ${ip} ${pub || '-'}→${priv || '-'}`;
+    })
+    .join(' • ');
+};
+
+const formatComfyPortStates = (portStates = []) => {
+  const list = Array.isArray(portStates) ? portStates : [];
+  if (!list.length) return '';
+  return list
+    .map((entry) => {
+      const port = Number(entry?.port || 0) || 0;
+      const status = Number(entry?.status || 0) || 0;
+      const stateRaw = String(entry?.state || '').trim().toLowerCase();
+      const state =
+        stateRaw === 'ready'
+          ? 'Ready'
+          : stateRaw === 'initializing'
+          ? 'Initializing'
+          : stateRaw === 'forbidden'
+          ? 'Forbidden'
+          : stateRaw === 'error'
+          ? 'Error'
+          : 'Unknown';
+      return `:${port || '?'} ${state}${status ? ` (HTTP ${status})` : ''}`;
+    })
+    .join(' • ');
+};
+
+const normalizeComfyTimelineStatus = (status = '', snapshot = {}) => {
+  const raw = String(status || '').trim().toLowerCase();
+  if (snapshot?.ready) return 'ready';
+  if (COMFY_TIMELINE_ORDER.includes(raw)) return raw;
+  if (/fail|error/.test(raw)) return 'failed';
+  if (/launch|comfy/.test(raw)) return 'launching comfyui';
+  if (/wait|health|proxy/.test(raw)) return 'waiting for comfyui';
+  if (/migrat|redeploy|fallback/.test(raw)) return 'migrating';
+  if (/start|provision|pending|queue|pull|create|resume/.test(raw)) return 'starting';
+  if (/run|active|ready/.test(raw)) return snapshot?.ready ? 'ready' : 'waiting for comfyui';
+  if (/stop|exit|terminated|suspend|offline|idle/.test(raw)) return 'idle';
+  return comfyConnectInFlight ? 'starting' : 'idle';
+};
+
+const setComfyTimelineState = (status = 'idle', { hint = '' } = {}) => {
+  const statusKey = normalizeComfyTimelineStatus(status);
+  const steps = Array.from(comfyTimelineStrip?.querySelectorAll?.('.comfy-timeline__step') || []);
+  if (!steps.length) return;
+  const activeIndex = Math.max(0, COMFY_TIMELINE_ORDER.indexOf(statusKey));
+  const failedIndex = COMFY_TIMELINE_ORDER.indexOf('failed');
+  const stepCount = COMFY_TIMELINE_ORDER.length;
+  if (statusKey === 'idle') comfyTimelineMaxReached = 0;
+  if (statusKey !== 'failed') comfyTimelineMaxReached = Math.max(comfyTimelineMaxReached, activeIndex);
+  if (statusKey === 'failed' && comfyTimelineMaxReached < 1) comfyTimelineMaxReached = 1;
+  steps.forEach((step, index) => {
+    step.classList.remove('is-done', 'is-active', 'is-error');
+    if (statusKey === 'failed') {
+      if (index < failedIndex && index <= comfyTimelineMaxReached) step.classList.add('is-done');
+      if (index === failedIndex) step.classList.add('is-active', 'is-error');
+      return;
+    }
+    if (index < activeIndex) step.classList.add('is-done');
+    if (index === activeIndex) step.classList.add('is-active');
+  });
+  const fillIndex =
+    statusKey === 'failed'
+      ? Math.max(0, Math.min(failedIndex - 1, comfyTimelineMaxReached))
+      : Math.max(0, Math.min(stepCount - 1, activeIndex));
+  const trackSpanPct = stepCount > 0 ? ((stepCount - 1) / stepCount) * 100 : 100;
+  const fillPct = stepCount > 1 ? (fillIndex / (stepCount - 1)) * trackSpanPct : 0;
+  if (comfyTimelineStrip) comfyTimelineStrip.style.setProperty('--comfy-track-fill', `${fillPct.toFixed(2)}%`);
+  const resolvedHint = String(hint || COMFY_TIMELINE_HINTS[statusKey] || '').trim();
+  if (comfyTimelineHint) comfyTimelineHint.textContent = resolvedHint;
+  comfyRuntimeHeroDetail = resolvedHint;
+  updateComfyRuntimeHero();
+};
+
+const renderComfyChecks = (snapshot = {}) => {
+  const checks = normalizeComfyChecks(snapshot?.comfyChecks);
+  if (!comfyChecksGrid) return;
+  comfyChecksGrid.innerHTML = '';
+  let passed = 0;
+  let failed = 0;
+  let running = 0;
+  COMFY_CHECK_ORDER.forEach((id) => {
+    const entry = checks[id] || { status: 'idle', message: '' };
+    const status = String(entry?.status || 'idle').trim().toLowerCase();
+    if (status === 'passed') passed += 1;
+    else if (status === 'failed') failed += 1;
+    else if (status === 'running') running += 1;
+
+    const card = document.createElement('div');
+    card.className = 'comfy-check';
+    if (status === 'running') card.classList.add('is-running');
+    if (status === 'passed') card.classList.add('is-passed');
+    if (status === 'failed') card.classList.add('is-failed');
+
+    const top = document.createElement('div');
+    top.className = 'comfy-check__top';
+    const name = document.createElement('div');
+    name.className = 'comfy-check__name';
+    name.textContent = COMFY_CHECK_LABELS[id] || id;
+    const badge = document.createElement('span');
+    badge.className = 'comfy-check__state';
+    badge.textContent = status === 'running' ? 'Running' : status === 'passed' ? 'Passed' : status === 'failed' ? 'Failed' : 'Idle';
+    top.appendChild(name);
+    top.appendChild(badge);
+
+    const detail = document.createElement('div');
+    detail.className = 'comfy-check__detail';
+    detail.textContent = String(entry?.message || '').trim() || '—';
+
+    card.appendChild(top);
+    card.appendChild(detail);
+    comfyChecksGrid.appendChild(card);
+  });
+  if (comfyChecksSummary) {
+    if (failed > 0) comfyChecksSummary.textContent = `${failed} failed • ${passed} passed`;
+    else if (running > 0) comfyChecksSummary.textContent = `${running} running • ${passed} passed`;
+    else if (passed > 0) comfyChecksSummary.textContent = `${passed} passed`;
+    else comfyChecksSummary.textContent = 'Waiting to run checks';
+  }
+};
+
+const updateComfyRuntimeDetails = (snapshot = {}) => {
+  const podId = String(snapshot?.podId || comfyLastStatusSnapshot?.podId || '').trim();
+  const pod = getComfyPodById(podId);
+  const podName = String(snapshot?.podName || pod?.name || '').trim();
+  const runpodStatus = String(snapshot?.runpodStatus || pod?.desiredStatus || '').trim() || '-';
+  const comfyPort = Math.max(1, Number(snapshot?.comfyPort || 8188) || 8188);
+  const runtimePorts =
+    Array.isArray(snapshot?.runtimePorts) && snapshot.runtimePorts.length
+      ? snapshot.runtimePorts
+      : Array.isArray(pod?.runtime?.ports)
+      ? pod.runtime.ports
+      : [];
+  const keyPath =
+    String(snapshot?.ssh?.keyPath || '').trim() ||
+    String(localStorage.getItem(RUNPOD_SSH_KEY_PATH_KEY) || '').trim() ||
+    '~/.ssh/id_ed25519';
+  const sshFromPod = deriveComfySshFromPod(pod);
+  const sshHost = String(snapshot?.ssh?.host || (sshFromPod.available ? sshFromPod.host : '')).trim();
+  const sshPort = Number(snapshot?.ssh?.port || (sshFromPod.available ? sshFromPod.port : 0)) || 0;
+  const sshProxyHost = String(snapshot?.ssh?.proxyHost || '').trim();
+  const sshProxyUser = String(snapshot?.ssh?.proxyUser || podId || '').trim();
+  const sshAvailable = !!(sshHost && sshPort > 0);
+  const sshProxyAvailable = !!(sshProxyHost && sshProxyUser);
+  const sshCommand =
+    String(snapshot?.ssh?.command || '').trim() ||
+    (sshProxyAvailable ? `ssh -i ${keyPath} ${sshProxyUser}@${sshProxyHost}` : '') ||
+    (sshAvailable ? `ssh -i ${keyPath} root@${sshHost} -p ${sshPort}` : `ssh -i ${keyPath} root@HOST -p PORT`);
+
+  if (comfyRuntimePod) comfyRuntimePod.textContent = podId ? `${podName || podId} (${podId})` : '-';
+  if (comfyRuntimeRunpodStatus) comfyRuntimeRunpodStatus.textContent = runpodStatus;
+  if (comfyRuntimeSshEndpoint) {
+    comfyRuntimeSshEndpoint.textContent = sshAvailable
+      ? `${sshHost}:${sshPort}`
+      : sshProxyAvailable
+      ? `${sshProxyUser}@${sshProxyHost} (proxy SSH)`
+      : 'Not available yet';
+  }
+  if (comfyRuntimeSshKeyPath) comfyRuntimeSshKeyPath.textContent = keyPath;
+  if (comfyRuntimeComfyBind) comfyRuntimeComfyBind.textContent = `0.0.0.0:${comfyPort}`;
+  const snapshotVramMode = normalizeComfyVramMode(snapshot?.comfyVramMode || comfyVramMode);
+  comfyVramMode = snapshotVramMode;
+  if (comfyVramModeSelect && comfyVramModeSelect.value !== snapshotVramMode) comfyVramModeSelect.value = snapshotVramMode;
+  if (comfyRuntimePorts) {
+    const runtimeText = formatComfyRuntimePorts(runtimePorts);
+    const stateText = formatComfyPortStates(snapshot?.portStates);
+    comfyRuntimePorts.textContent = stateText ? `${stateText} • ${runtimeText}` : runtimeText;
+  }
+  if (comfyRuntimeSshCommand) comfyRuntimeSshCommand.textContent = sshCommand;
+  if (comfyRuntimeSummary) {
+    const parts = [];
+    if (podId) parts.push(`Pod ${podId}`);
+    if (runpodStatus && runpodStatus !== '-') parts.push(runpodStatus);
+    if (snapshot?.tunnelActive) {
+      const localPort = Number(snapshot?.tunnelLocalPort || 0) || 0;
+      parts.push(localPort > 0 ? `Local tunnel 127.0.0.1:${localPort}` : 'Local tunnel active');
+    }
+    if (sshAvailable) parts.push(`SSH ${sshHost}:${sshPort}`);
+    else if (sshProxyAvailable) parts.push('SSH proxy ready');
+    comfyRuntimeSummary.textContent = parts.length ? parts.join(' • ') : 'No pod selected';
+  }
+};
+
+const applyComfyStatusSnapshot = (snapshot = {}) => {
+  comfyLastStatusSnapshot = snapshot && typeof snapshot === 'object' ? { ...snapshot } : null;
+  const status = String(snapshot?.podStatus || snapshot?.status || 'idle').trim() || 'idle';
+  const statusDetail = String(snapshot?.statusDetail || '').trim();
+  const proxyUrl = String(snapshot?.proxyUrl || '').trim();
+  const comfyUrl = String(snapshot?.comfyUrl || proxyUrl || '').trim();
+  const ready = !!snapshot?.ready;
+  const timelineStatus = normalizeComfyTimelineStatus(status, snapshot);
+  const isReadyState = ready || timelineStatus === 'ready';
+  const displayStatus = COMFY_TIMELINE_ORDER.includes(status.toLowerCase()) ? status : timelineStatus;
+  const isError = timelineStatus === 'failed';
+  setComfyStatus(displayStatus, isError);
+  setComfyTimelineState(timelineStatus, { hint: snapshot?.lastError || snapshot?.error || statusDetail || '' });
+  if (timelineStatus === 'ready') comfyConnectInFlight = false;
+  if (timelineStatus === 'failed') comfyConnectInFlight = false;
+  if (statusDetail && statusDetail !== comfyLastStatusDetail) {
+    pushComfyLog(statusDetail, 'info');
+    comfyLastStatusDetail = statusDetail;
+  }
+  const migrationReport = snapshot?.migrationReport && typeof snapshot.migrationReport === 'object' ? snapshot.migrationReport : null;
+  if (migrationReport) {
+    const sig = JSON.stringify(migrationReport);
+    if (sig && sig !== comfyLastMigrationSignature) {
+      const copied = migrationReport?.copied && typeof migrationReport.copied === 'object' ? migrationReport.copied : {};
+      const fromId = String(migrationReport?.sourcePodId || '').trim();
+      const toId = String(migrationReport?.newPodId || '').trim();
+      const dc = String(copied?.dataCenterId || '').trim() || '(auto)';
+      const cloud = String(copied?.cloudType || '').trim() || '(auto)';
+      const ports = String(copied?.ports || '').trim() || 'n/a';
+      const gpu = String(copied?.gpuTypeId || '').trim() || 'source GPU';
+      pushComfyLog(
+        `Migration parity: ${fromId || 'source'} -> ${toId || 'new'} | template+volume copied | gpu ${gpu} | cloud ${cloud} | dc ${dc} | ports ${ports}`
+      );
+      comfyLastMigrationSignature = sig;
+    }
+  }
+  if (comfyProxyMeta) comfyProxyMeta.textContent = comfyUrl ? `Comfy URL: ${comfyUrl} • Proxy URL: ${proxyUrl || 'n/a'}` : 'Comfy URL: not connected';
+  const workflowProxy = String(comfyUrl || proxyUrl || '').trim();
+  if (workflowProxy && !comfyWorkflowCatalog.length && !comfyWorkflowCatalogLoading) {
+    loadComfyApiWorkflows({ proxyUrl: workflowProxy, silent: true, force: true }).catch(() => {});
+  }
+  if (isReadyState && comfyFrame && comfyUrl) {
+    const shouldForceReload = !comfyFrameActiveUrl || comfyFrameActiveUrl !== comfyUrl;
+    requestComfyFrameLoad(comfyUrl, { forceReload: shouldForceReload });
+  }
+  const shouldClearFrame = timelineStatus === 'failed' || timelineStatus === 'idle';
+  if (shouldClearFrame && comfyFrame) {
+    clearComfyFrameLoadTimer();
+    comfyFrameLoadNonce += 1;
+    comfyFrame.removeAttribute('src');
+    comfyFrameActiveUrl = '';
+    comfyFrameLastLoadedSrc = '';
+    setComfyFrameOverlay({ visible: false });
+  }
+  const hasFrame = !!(comfyFrameActiveUrl || String(comfyFrame?.getAttribute?.('src') || '').trim());
+  if (comfyFramePlaceholder) comfyFramePlaceholder.classList.toggle('hidden', hasFrame);
+  if (!hasFrame) setComfyFrameOverlay({ visible: false });
+  updateComfyRuntimeDetails(snapshot);
+  renderComfyChecks(snapshot);
+  renderComfyTerminalIo(snapshot);
+  ensureComfyRuntimeLogsPolling();
+  setComfyError(snapshot?.lastError || snapshot?.error || '');
+  renderComfyRunningProof();
+};
+
+const renderComfyPods = () => {
+  if (!comfyPodsList) return;
+  refreshComfyGpuMigrateOptions();
+  comfyPodsList.innerHTML = '';
+  if (!Array.isArray(comfyPods) || !comfyPods.length) {
+    comfyPodsList.innerHTML = '<div class="small">No pods found on this RunPod account.</div>';
+    if (comfyPodsMeta) comfyPodsMeta.textContent = '0 pods';
+    updateComfyRuntimeDetails(comfyLastStatusSnapshot || {});
+    return;
+  }
+  if (comfyPodsMeta) comfyPodsMeta.textContent = `${comfyPods.length} pod${comfyPods.length === 1 ? '' : 's'}`;
+  comfyPods.forEach((pod) => {
+    const status = String(pod?.desiredStatus || 'unknown').trim() || 'unknown';
+    const isRunning = /run|active|ready/i.test(status);
+    const wrap = document.createElement('div');
+    wrap.style.border = '1px solid var(--border)';
+    wrap.style.borderRadius = '10px';
+    wrap.style.padding = '10px';
+    wrap.style.background = 'color-mix(in srgb, var(--surface-1) 88%, transparent)';
+    wrap.style.display = 'grid';
+    wrap.style.gap = '6px';
+
+    const title = document.createElement('div');
+    title.style.display = 'flex';
+    title.style.justifyContent = 'space-between';
+    title.style.alignItems = 'center';
+    title.style.gap = '8px';
+    const left = document.createElement('strong');
+    left.style.fontSize = '13px';
+    left.textContent = String(pod?.name || pod?.id || 'Unnamed pod');
+    const right = document.createElement('span');
+    right.className = 'small';
+    right.textContent = status;
+    title.appendChild(left);
+    title.appendChild(right);
+
+    const meta = document.createElement('div');
+    meta.className = 'small';
+    const gpuType = String(pod?.gpuTypeId || pod?.machine?.gpuType?.displayName || pod?.machine?.gpuDisplayName || '').trim();
+    const podPrice = formatUsdPerHour(Number(pod?.adjustedCostPerHr || pod?.costPerHr || 0) || 0);
+    meta.textContent = [
+      `Pod ID: ${String(pod?.id || '').trim() || 'unknown'}`,
+      gpuType ? `GPU: ${gpuType}` : 'GPU: unknown',
+      podPrice ? `Price: ${podPrice}` : ''
+    ]
+      .filter(Boolean)
+      .join(' • ');
+
+    const runtimePorts = Array.isArray(pod?.runtime?.ports) ? pod.runtime.ports : [];
+    const port8188 = runtimePorts.find((entry) => Number(entry?.privatePort || 0) === 8188);
+    const port8888 = runtimePorts.find((entry) => Number(entry?.privatePort || 0) === 8888);
+    const exposedSummary = [
+      `8188 ${port8188 && Number(port8188.publicPort || 0) > 0 ? 'exposed' : 'not exposed'}`,
+      `8888 ${port8888 && Number(port8888.publicPort || 0) > 0 ? 'exposed' : 'not exposed'}`
+    ].join(' • ');
+    const ssh = deriveComfySshFromPod(pod);
+    const proxy = String(pod?.id || '').trim() ? `https://${String(pod.id).trim()}-8188.proxy.runpod.net` : '';
+    const runtimeMeta = document.createElement('div');
+    runtimeMeta.className = 'small';
+    runtimeMeta.textContent = [
+      exposedSummary,
+      ssh.available ? `SSH ${ssh.host}:${ssh.port}` : 'SSH 22/tcp not exposed yet',
+      proxy ? `Proxy ${proxy}` : '',
+      formatComfyRuntimePorts(runtimePorts)
+    ]
+      .filter(Boolean)
+      .join(' • ');
+
+    const actions = document.createElement('div');
+    actions.style.display = 'flex';
+    actions.style.gap = '8px';
+    actions.style.flexWrap = 'wrap';
+    const startStopBtn = document.createElement('button');
+    startStopBtn.type = 'button';
+    startStopBtn.className = 'secondary';
+    startStopBtn.textContent = isRunning ? 'Stop Pod' : 'Start Pod';
+    startStopBtn.addEventListener('click', async () => {
+      const apiKey = getRunpodApiKey();
+      if (!apiKey) {
+        setComfyError('Add your RunPod API key in Access Keys first.');
+        return;
+      }
+      try {
+        startStopBtn.disabled = true;
+        startStopBtn.textContent = isRunning ? 'Stopping...' : 'Starting...';
+        const res = isRunning
+          ? await window.electronAPI.runpodStopPod({ apiKey, podId: String(pod?.id || '').trim() })
+          : await window.electronAPI.runpodStartPod({ apiKey, podId: String(pod?.id || '').trim(), gpuCount: 1 });
+        if (!res?.success) {
+          throw new Error(res?.error || `Could not ${isRunning ? 'stop' : 'start'} pod.`);
+        }
+        if (!isRunning && res?.migrated && res?.migratedToPodId) {
+          pushComfyLog(
+            `GPU unavailable for pod ${String(res?.migratedFromPodId || pod?.id || '').trim()}. Auto-migrated to ${String(res.migratedToPodId).trim()}.`
+          );
+        }
+        setComfyError('');
+        await loadComfyPods();
+        if (!isRunning && window.electronAPI?.runpodComfyConnect) {
+          try {
+            const sshKeyPath = String(localStorage.getItem(RUNPOD_SSH_KEY_PATH_KEY) || '~/.ssh/id_ed25519').trim() || '~/.ssh/id_ed25519';
+            comfyConnectInFlight = true;
+            comfyTimelineMaxReached = 0;
+            setComfyStatus('starting');
+            setComfyTimelineState('starting');
+            setComfyError('');
+            pushComfyLog('Pod started from list. Running Comfy connect flow (preflight + launch + health wait)...');
+            renderComfyChecks({ comfyChecks: createDefaultComfyChecks() });
+            const connectRes = await window.electronAPI.runpodComfyConnect({ apiKey, sshKeyPath });
+            if (!connectRes?.success) {
+              if (connectRes?.inProgress) {
+                pushComfyLog('Comfy connect already in progress. Waiting for it to finish...', 'warn');
+              } else {
+                applyComfyStatusSnapshot(connectRes || {});
+                setComfyError(connectRes?.error || 'Comfy connect failed after pod start.');
+              }
+            } else {
+              applyComfyStatusSnapshot({ ...connectRes, podStatus: String(connectRes?.status || 'ready').trim() || 'ready', ready: true });
+            }
+          } catch (connectErr) {
+            setComfyError(String(connectErr?.message || 'Failed to run Comfy connect flow after pod start.').trim());
+          } finally {
+            comfyConnectInFlight = false;
+          }
+        }
+      } catch (err) {
+        setComfyError(err?.message || `Could not ${isRunning ? 'stop' : 'start'} pod.`);
+        startStopBtn.disabled = false;
+        startStopBtn.textContent = isRunning ? 'Stop Pod' : 'Start Pod';
+      }
+    });
+    actions.appendChild(startStopBtn);
+
+    const migrateGpuBtn = document.createElement('button');
+    migrateGpuBtn.type = 'button';
+    migrateGpuBtn.className = 'secondary';
+    migrateGpuBtn.textContent = 'Migrate to Selected GPU';
+    migrateGpuBtn.addEventListener('click', async () => {
+      try {
+        migrateGpuBtn.disabled = true;
+        migrateGpuBtn.textContent = 'Migrating...';
+        setComfyError('');
+        await migrateComfyPodToSelectedGpu(String(pod?.id || '').trim());
+      } catch (err) {
+        const message = String(err?.message || 'GPU migration failed.').trim() || 'GPU migration failed.';
+        pushComfyLog(`GPU migration failed: ${message}`, 'error');
+        setComfyError(message);
+      } finally {
+        migrateGpuBtn.textContent = 'Migrate to Selected GPU';
+        migrateGpuBtn.disabled = false;
+      }
+    });
+    actions.appendChild(migrateGpuBtn);
+
+    wrap.appendChild(title);
+    wrap.appendChild(meta);
+    wrap.appendChild(runtimeMeta);
+    wrap.appendChild(actions);
+    comfyPodsList.appendChild(wrap);
+  });
+  updateComfyRuntimeDetails(comfyLastStatusSnapshot || { podId: String(comfyPods[0]?.id || '').trim() });
+};
+
+const toComfyPodTime = (value = '') => {
+  const text = String(value || '').trim();
+  if (!text) return 0;
+  const ms = Date.parse(text);
+  return Number.isFinite(ms) ? ms : 0;
+};
+
+const getComfyPodRecencyScore = (pod = {}) => {
+  const ts = Math.max(
+    toComfyPodTime(pod?.updatedAt),
+    toComfyPodTime(pod?.lastStatusChange),
+    toComfyPodTime(pod?.createdAt),
+    0
+  );
+  if (ts > 0) return ts;
+  const uptime = Number(pod?.runtime?.uptimeInSeconds || 0) || 0;
+  if (uptime > 0) return Date.now() - uptime * 1000;
+  return 0;
+};
+
+const sortComfyPodsList = (list = []) => {
+  const items = Array.isArray(list) ? [...list] : [];
+  const sortMode = String(comfyPodsSort?.value || localStorage.getItem(COMFY_PODS_SORT_KEY) || 'newest').trim();
+  if (sortMode === 'name') {
+    return items.sort((a, b) => {
+      const byName = String(a?.name || a?.id || '').localeCompare(String(b?.name || b?.id || ''));
+      if (byName !== 0) return byName;
+      return Number(a?._apiIndex || 0) - Number(b?._apiIndex || 0);
+    });
+  }
+  if (sortMode === 'oldest') {
+    return items.sort((a, b) => {
+      const aScore = getComfyPodRecencyScore(a);
+      const bScore = getComfyPodRecencyScore(b);
+      if (aScore !== bScore) return aScore - bScore;
+      return Number(b?._apiIndex || 0) - Number(a?._apiIndex || 0);
+    });
+  }
+  return items.sort((a, b) => {
+    const aScore = getComfyPodRecencyScore(a);
+    const bScore = getComfyPodRecencyScore(b);
+    if (aScore !== bScore) return bScore - aScore;
+    return Number(a?._apiIndex || 0) - Number(b?._apiIndex || 0);
+  });
+};
+
+const getSelectedComfyGpuTypeId = () => {
+  const fromSelect = String(comfyGpuMigrateSelect?.value || '').trim();
+  const stored = String(localStorage.getItem(COMFY_SELECTED_GPU_TYPE_ID_KEY) || '').trim();
+  return fromSelect || stored || '';
+};
+
+const getComfyGpuSourcePod = (sourcePodId = '') => {
+  const direct = String(sourcePodId || comfyLastStatusSnapshot?.podId || '').trim();
+  const list = Array.isArray(comfyPodsSource) ? comfyPodsSource : [];
+  if (direct) {
+    const match = list.find((pod) => String(pod?.id || '').trim() === direct);
+    if (match) return match;
+    return { id: direct };
+  }
+  const running = list.find((pod) => /run|active|ready/i.test(String(pod?.desiredStatus || '')));
+  return running || list[0] || null;
+};
+
+const getComfyGpuSourceDataCenterId = (sourcePodId = '') => {
+  const pod = getComfyGpuSourcePod(sourcePodId);
+  return String(pod?.dataCenterId || comfyLastStatusSnapshot?.dataCenterId || '').trim();
+};
+
+const getComfyGpuSourceCloudType = (sourcePodId = '') => {
+  const pod = getComfyGpuSourcePod(sourcePodId);
+  return String(pod?.cloudType || comfyLastStatusSnapshot?.cloudType || '').trim().toUpperCase();
+};
+
+const getComfyGpuPlacementKey = (gpuTypeId = '', sourcePodId = '') =>
+  [
+    String(gpuTypeId || '').trim().toLowerCase(),
+    getComfyGpuSourceDataCenterId(sourcePodId).toLowerCase(),
+    getComfyGpuSourceCloudType(sourcePodId).toLowerCase()
+  ].join('||');
+
+const getComfyGpuRecentFailure = (gpuTypeId = '', sourcePodId = '') => {
+  const key = getComfyGpuPlacementKey(gpuTypeId, sourcePodId);
+  if (!key.replace(/\|/g, '')) return null;
+  const entry = comfyGpuRecentPlacementFailures.get(key);
+  return entry && typeof entry === 'object' ? entry : null;
+};
+
+const getComfyGpuMigrationAttemptLabels = (sourcePodId = '') => {
+  const sourceCloudType = String(getComfyGpuSourceCloudType(sourcePodId) || '').trim().toUpperCase();
+  const sourceDc = String(getComfyGpuSourceDataCenterId(sourcePodId) || '').trim();
+  const cloudTypeCandidates = [
+    sourceCloudType === 'COMMUNITY' || sourceCloudType === 'SECURE' ? sourceCloudType : '',
+    'SECURE',
+    'COMMUNITY'
+  ].filter((entry, index, list) => entry && list.indexOf(entry) === index);
+  const dcCandidates = [sourceDc, ''].filter((entry, index, list) => index === 0 || entry !== list[0]);
+  const labels = [];
+  cloudTypeCandidates.forEach((cloudType) => {
+    dcCandidates.forEach((dc) => {
+      labels.push(`${cloudType}/${dc || 'auto'}`);
+    });
+  });
+  return labels;
+};
+
+const markComfyGpuUnavailableForPlacement = (gpuTypeId = '', sourcePodId = '', reason = '') => {
+  const key = getComfyGpuPlacementKey(gpuTypeId, sourcePodId);
+  if (key.replace(/\|/g, '')) comfyGpuUnavailableByPlacement.add(key);
+  if (key.replace(/\|/g, '')) {
+    comfyGpuRecentPlacementFailures.set(key, {
+      at: Date.now(),
+      reason: String(reason || '').trim()
+    });
+  }
+  refreshComfyGpuMigrateOptions();
+};
+
+const getComfyGpuCatalogEntry = (gpuTypeId = '') => {
+  const clean = String(gpuTypeId || '').trim().toLowerCase();
+  if (!clean) return null;
+  const live = (Array.isArray(comfyGpuTypes) ? comfyGpuTypes : []).find(
+    (entry) => String(entry?.id || '').trim().toLowerCase() === clean
+  );
+  if (live) {
+    return {
+      value: String(live?.id || '').trim(),
+      label: String(live?.displayName || live?.id || '').trim(),
+      vramGb: Number(live?.memoryInGb || 0) || 0,
+      securePricePerHr: Number(live?.securePricePerHr || 0) || 0,
+      communityPricePerHr: Number(live?.communityPricePerHr || 0) || 0,
+      anyPricePerHr: Number(live?.anyPricePerHr || 0) || 0,
+      scopedPricePerHr: Number(live?.scopedPricePerHr || 0) || 0,
+      secureScopedPricePerHr: Number(live?.secureScopedPricePerHr || 0) || 0,
+      communityScopedPricePerHr: Number(live?.communityScopedPricePerHr || 0) || 0,
+      secureStockStatus: String(live?.secureStockStatus || '').trim(),
+      communityStockStatus: String(live?.communityStockStatus || '').trim(),
+      scopedStockStatus: String(live?.scopedStockStatus || '').trim(),
+      secureScopedStockStatus: String(live?.secureScopedStockStatus || '').trim(),
+      communityScopedStockStatus: String(live?.communityScopedStockStatus || '').trim(),
+      secureAvailableGpuCounts: Array.isArray(live?.secureAvailableGpuCounts) ? live.secureAvailableGpuCounts.slice() : [],
+      communityAvailableGpuCounts: Array.isArray(live?.communityAvailableGpuCounts) ? live.communityAvailableGpuCounts.slice() : [],
+      anyAvailableGpuCounts: Array.isArray(live?.anyAvailableGpuCounts) ? live.anyAvailableGpuCounts.slice() : [],
+      scopedAvailableGpuCounts: Array.isArray(live?.scopedAvailableGpuCounts) ? live.scopedAvailableGpuCounts.slice() : [],
+      secureScopedAvailableGpuCounts: Array.isArray(live?.secureScopedAvailableGpuCounts) ? live.secureScopedAvailableGpuCounts.slice() : [],
+      communityScopedAvailableGpuCounts: Array.isArray(live?.communityScopedAvailableGpuCounts) ? live.communityScopedAvailableGpuCounts.slice() : []
+    };
+  }
+  return COMFY_GPU_TYPE_CATALOG.find((entry) => String(entry?.value || '').trim().toLowerCase() === clean) || null;
+};
+
+const formatUsdPerHour = (value = 0) => {
+  const amount = Number(value || 0);
+  if (!Number.isFinite(amount) || amount <= 0) return '';
+  return `$${amount.toFixed(amount < 1 ? 3 : 2)}/hr`;
+};
+
+const resolveComfyGpuPriceText = (entry = null) => {
+  if (!entry || typeof entry !== 'object') return '';
+  const community = formatUsdPerHour(entry?.communityPricePerHr);
+  const secure = formatUsdPerHour(entry?.securePricePerHr);
+  const cloudType = getComfyGpuSourceCloudType();
+  const scoped = formatUsdPerHour(
+    cloudType === 'SECURE'
+      ? entry?.secureScopedPricePerHr
+      : cloudType === 'COMMUNITY'
+      ? entry?.communityScopedPricePerHr
+      : entry?.scopedPricePerHr
+  );
+  const any = formatUsdPerHour(entry?.anyPricePerHr);
+  if (scoped) return `${scoped}`;
+  if (community && secure) return `community ${community} / secure ${secure}`;
+  if (community) return `community ${community}`;
+  if (secure) return `secure ${secure}`;
+  if (any) return `${any}`;
+  return '';
+};
+
+const isComfyGpuAvailableForCurrentPod = (entry = null) => {
+  if (!entry || typeof entry !== 'object') return false;
+  const gpuId = String(entry?.id || entry?.value || '').trim();
+  if (gpuId && comfyGpuUnavailableByPlacement.has(getComfyGpuPlacementKey(gpuId))) return false;
+  const hasCount = (value = null) => Array.isArray(value) && value.some((count) => Number(count || 0) >= 1);
+  const hasUsableStock = (price = 0, counts = [], stockStatus = '') => {
+    if (Number(price || 0) <= 0) return false;
+    const status = String(stockStatus || '').trim().toLowerCase();
+    if (/unavailable|out|none|zero|no.stock/.test(status)) return false;
+    return !Array.isArray(counts) || !counts.length || hasCount(counts);
+  };
+  if (comfyGpuTypesLoaded && comfyGpuTypesDataCenterId) {
+    const cloudType = getComfyGpuSourceCloudType();
+    if (cloudType === 'SECURE') {
+      return hasUsableStock(entry?.secureScopedPricePerHr, entry?.secureScopedAvailableGpuCounts, entry?.secureScopedStockStatus);
+    }
+    if (cloudType === 'COMMUNITY') {
+      return hasUsableStock(entry?.communityScopedPricePerHr, entry?.communityScopedAvailableGpuCounts, entry?.communityScopedStockStatus);
+    }
+    return hasUsableStock(entry?.scopedPricePerHr, entry?.scopedAvailableGpuCounts, entry?.scopedStockStatus);
+  }
+  return (
+    hasUsableStock(entry?.anyPricePerHr, entry?.anyAvailableGpuCounts, entry?.anyStockStatus) ||
+    hasUsableStock(entry?.communityPricePerHr, entry?.communityAvailableGpuCounts, entry?.communityStockStatus) ||
+    hasUsableStock(entry?.securePricePerHr, entry?.secureAvailableGpuCounts, entry?.secureStockStatus)
+  );
+};
+
+const renderComfyGpuPriceList = () => {
+  if (!comfyGpuPriceList) return;
+  const source = (Array.isArray(comfyGpuTypes) && comfyGpuTypes.length)
+    ? comfyGpuTypes.map((entry) => ({
+        id: String(entry?.id || '').trim(),
+        label: String(entry?.displayName || entry?.id || '').trim(),
+        vramGb: Number(entry?.memoryInGb || 0) || 0,
+        communityPricePerHr: Number(entry?.communityPricePerHr || 0) || 0,
+        securePricePerHr: Number(entry?.securePricePerHr || 0) || 0,
+        anyPricePerHr: Number(entry?.anyPricePerHr || 0) || 0,
+        scopedPricePerHr: Number(entry?.scopedPricePerHr || 0) || 0,
+        secureScopedPricePerHr: Number(entry?.secureScopedPricePerHr || 0) || 0,
+        communityScopedPricePerHr: Number(entry?.communityScopedPricePerHr || 0) || 0,
+        communityStockStatus: String(entry?.communityStockStatus || '').trim(),
+        secureStockStatus: String(entry?.secureStockStatus || '').trim(),
+        scopedStockStatus: String(entry?.scopedStockStatus || '').trim(),
+        secureScopedStockStatus: String(entry?.secureScopedStockStatus || '').trim(),
+        communityScopedStockStatus: String(entry?.communityScopedStockStatus || '').trim(),
+        secureAvailableGpuCounts: Array.isArray(entry?.secureAvailableGpuCounts) ? entry.secureAvailableGpuCounts.slice() : [],
+        communityAvailableGpuCounts: Array.isArray(entry?.communityAvailableGpuCounts) ? entry.communityAvailableGpuCounts.slice() : [],
+        anyAvailableGpuCounts: Array.isArray(entry?.anyAvailableGpuCounts) ? entry.anyAvailableGpuCounts.slice() : [],
+        scopedAvailableGpuCounts: Array.isArray(entry?.scopedAvailableGpuCounts) ? entry.scopedAvailableGpuCounts.slice() : [],
+        secureScopedAvailableGpuCounts: Array.isArray(entry?.secureScopedAvailableGpuCounts) ? entry.secureScopedAvailableGpuCounts.slice() : [],
+        communityScopedAvailableGpuCounts: Array.isArray(entry?.communityScopedAvailableGpuCounts) ? entry.communityScopedAvailableGpuCounts.slice() : []
+      }))
+    : [];
+  const fallbackSource = COMFY_GPU_TYPE_CATALOG.map((entry) => ({
+        id: String(entry?.value || '').trim(),
+        label: String(entry?.label || entry?.value || '').trim(),
+        vramGb: Number(entry?.vramGb || 0) || 0,
+        communityPricePerHr: 0,
+        securePricePerHr: 0,
+        anyPricePerHr: 0,
+        communityStockStatus: '',
+        secureStockStatus: ''
+      }));
+  const rows = (source.length ? source.filter(isComfyGpuAvailableForCurrentPod) : fallbackSource).filter((entry) => entry.id).sort((a, b) => {
+    const aPrice = Number(a?.scopedPricePerHr || a?.communityPricePerHr || a?.securePricePerHr || a?.anyPricePerHr || 9999);
+    const bPrice = Number(b?.scopedPricePerHr || b?.communityPricePerHr || b?.securePricePerHr || b?.anyPricePerHr || 9999);
+    if (aPrice !== bPrice) return aPrice - bPrice;
+    return String(a?.label || a?.id || '').localeCompare(String(b?.label || b?.id || ''));
+  });
+  if (!rows.length) {
+    comfyGpuPriceList.innerHTML = '<div class="small">GPU prices unavailable.</div>';
+    return;
+  }
+  comfyGpuPriceList.innerHTML = '';
+  const head = document.createElement('div');
+  head.className = 'small';
+  head.textContent = comfyGpuTypesLoaded
+    ? `${rows.length} GPU types listed by RunPod${comfyGpuTypesDataCenterId ? ` for ${comfyGpuTypesDataCenterId}` : ''}. Create placement is still not guaranteed.`
+    : `${rows.length} GPU types. Live RunPod listing loads after connection.`;
+  comfyGpuPriceList.appendChild(head);
+  rows.forEach((entry) => {
+    const row = document.createElement('div');
+    row.style.display = 'grid';
+    row.style.gridTemplateColumns = 'minmax(170px, 1.3fr) minmax(80px, 0.5fr) minmax(150px, 1fr)';
+    row.style.gap = '8px';
+    row.style.alignItems = 'center';
+    row.style.padding = '6px 8px';
+    row.style.border = '1px solid color-mix(in srgb, var(--border) 70%, transparent)';
+    row.style.borderRadius = '8px';
+    row.style.background = 'color-mix(in srgb, var(--surface-1) 78%, transparent)';
+    const name = document.createElement('strong');
+    name.style.fontSize = '12px';
+    name.textContent = String(entry?.label || entry?.id || 'GPU').trim();
+    const vram = document.createElement('span');
+    vram.className = 'small';
+    vram.textContent = Number(entry?.vramGb || 0) > 0 ? `${Number(entry.vramGb)}GB VRAM` : 'VRAM n/a';
+    const price = document.createElement('span');
+    price.className = 'small';
+    const priceText = resolveComfyGpuPriceText(entry);
+    const stockText = [
+      getComfyGpuSourceCloudType() === 'SECURE' && entry?.secureScopedStockStatus ? `secure ${entry.secureScopedStockStatus}` : '',
+      getComfyGpuSourceCloudType() === 'COMMUNITY' && entry?.communityScopedStockStatus ? `community ${entry.communityScopedStockStatus}` : '',
+      !getComfyGpuSourceCloudType() && entry?.scopedStockStatus ? `stock ${entry.scopedStockStatus}` : '',
+      !entry?.scopedStockStatus && entry?.communityStockStatus ? `community ${entry.communityStockStatus}` : '',
+      !entry?.scopedStockStatus && entry?.secureStockStatus ? `secure ${entry.secureStockStatus}` : ''
+    ]
+      .filter(Boolean)
+      .join(' • ');
+    price.textContent = [priceText || 'price n/a', stockText].filter(Boolean).join(' • ');
+    row.appendChild(name);
+    row.appendChild(vram);
+    row.appendChild(price);
+    comfyGpuPriceList.appendChild(row);
+  });
+};
+
+const updateComfyGpuMigrateMeta = () => {
+  if (!comfyGpuMigrateMeta) return;
+  const selectedGpu = getSelectedComfyGpuTypeId();
+  const sourcePodId = getComfyMigrationSourcePodId('');
+  const catalogEntry = getComfyGpuCatalogEntry(selectedGpu);
+  const matchingPod = (Array.isArray(comfyPodsSource) ? comfyPodsSource : []).find(
+    (pod) => String(pod?.gpuTypeId || '').trim().toLowerCase() === String(selectedGpu || '').trim().toLowerCase()
+  );
+  const vramGb = Number(catalogEntry?.vramGb || 0) || 0;
+  const minRam = Number(matchingPod?.minRAMPerGPU || 0) || 0;
+  const minVcpu = Number(matchingPod?.minVCPUPerGPU || 0) || 0;
+  const securePrice = Number(catalogEntry?.securePricePerHr || 0) || 0;
+  const communityPrice = Number(catalogEntry?.communityPricePerHr || 0) || 0;
+  const anyPrice = Number(catalogEntry?.anyPricePerHr || 0) || 0;
+  const cloudType = getComfyGpuSourceCloudType();
+  const scopedPrice = Number(
+    cloudType === 'SECURE'
+      ? catalogEntry?.secureScopedPricePerHr
+      : cloudType === 'COMMUNITY'
+      ? catalogEntry?.communityScopedPricePerHr
+      : catalogEntry?.scopedPricePerHr || 0
+  ) || 0;
+  const podPrice = Number(matchingPod?.adjustedCostPerHr || matchingPod?.costPerHr || 0) || 0;
+  const securePriceText = formatUsdPerHour(securePrice);
+  const communityPriceText = formatUsdPerHour(communityPrice);
+  const anyPriceText = formatUsdPerHour(anyPrice);
+  const scopedPriceText = formatUsdPerHour(scopedPrice);
+  const podPriceText = formatUsdPerHour(podPrice);
+  const priceText = scopedPriceText || securePriceText || communityPriceText || anyPriceText || podPriceText
+    ? [
+        scopedPriceText ? `${[cloudType, comfyGpuTypesDataCenterId].filter(Boolean).join(' ') || 'selected placement'} ${scopedPriceText}` : '',
+        !scopedPriceText && securePriceText ? `secure ${securePriceText}` : '',
+        !scopedPriceText && communityPriceText ? `community ${communityPriceText}` : '',
+        !scopedPriceText && !securePriceText && !communityPriceText && anyPriceText ? `from ${anyPriceText}` : '',
+        podPriceText && !scopedPriceText && !securePriceText && !communityPriceText && !anyPriceText ? `active pod ${podPriceText}` : ''
+      ]
+        .filter(Boolean)
+        .join(' • ')
+    : 'not available for the selected pod placement';
+  const attemptLabels = getComfyGpuMigrationAttemptLabels(sourcePodId);
+  const recentFailure = getComfyGpuRecentFailure(selectedGpu, sourcePodId);
+  const parts = [
+    vramGb > 0 ? `VRAM ${vramGb} GB` : 'VRAM unknown',
+    priceText,
+    minRam > 0 ? `min host RAM/GPU ${minRam} GB` : 'host RAM varies by machine/template',
+    minVcpu > 0 ? `min vCPU/GPU ${minVcpu}` : '',
+    attemptLabels.length ? `create attempts ${attemptLabels.join(', ')}` : '',
+    'listed by RunPod; placement is not guaranteed',
+    recentFailure?.reason ? `recent failure ${recentFailure.reason}` : ''
+  ].filter(Boolean);
+  comfyGpuMigrateMeta.textContent = parts.join(' • ');
+};
+
+const refreshComfyGpuMigrateOptions = () => {
+  if (!comfyGpuMigrateSelect) return;
+  const selected = getSelectedComfyGpuTypeId();
+  const options = new Map();
+  const liveTypes = Array.isArray(comfyGpuTypes) ? comfyGpuTypes : [];
+  liveTypes.forEach((gpu) => {
+    const id = String(gpu?.id || '').trim();
+    if (!id) return;
+    const entry = {
+      id,
+      label: String(gpu?.displayName || id).trim() || id,
+      vramGb: Number(gpu?.memoryInGb || 0) || 0,
+      securePricePerHr: Number(gpu?.securePricePerHr || 0) || 0,
+      communityPricePerHr: Number(gpu?.communityPricePerHr || 0) || 0,
+      anyPricePerHr: Number(gpu?.anyPricePerHr || 0) || 0,
+      scopedPricePerHr: Number(gpu?.scopedPricePerHr || 0) || 0,
+      secureScopedPricePerHr: Number(gpu?.secureScopedPricePerHr || 0) || 0,
+      communityScopedPricePerHr: Number(gpu?.communityScopedPricePerHr || 0) || 0,
+      secureStockStatus: String(gpu?.secureStockStatus || '').trim(),
+      communityStockStatus: String(gpu?.communityStockStatus || '').trim(),
+      anyStockStatus: String(gpu?.anyStockStatus || '').trim(),
+      scopedStockStatus: String(gpu?.scopedStockStatus || '').trim(),
+      secureScopedStockStatus: String(gpu?.secureScopedStockStatus || '').trim(),
+      communityScopedStockStatus: String(gpu?.communityScopedStockStatus || '').trim(),
+      secureAvailableGpuCounts: Array.isArray(gpu?.secureAvailableGpuCounts) ? gpu.secureAvailableGpuCounts.slice() : [],
+      communityAvailableGpuCounts: Array.isArray(gpu?.communityAvailableGpuCounts) ? gpu.communityAvailableGpuCounts.slice() : [],
+      anyAvailableGpuCounts: Array.isArray(gpu?.anyAvailableGpuCounts) ? gpu.anyAvailableGpuCounts.slice() : [],
+      scopedAvailableGpuCounts: Array.isArray(gpu?.scopedAvailableGpuCounts) ? gpu.scopedAvailableGpuCounts.slice() : [],
+      secureScopedAvailableGpuCounts: Array.isArray(gpu?.secureScopedAvailableGpuCounts) ? gpu.secureScopedAvailableGpuCounts.slice() : [],
+      communityScopedAvailableGpuCounts: Array.isArray(gpu?.communityScopedAvailableGpuCounts) ? gpu.communityScopedAvailableGpuCounts.slice() : []
+    };
+    if (isComfyGpuAvailableForCurrentPod(entry)) options.set(id, entry);
+  });
+  if (!comfyGpuTypesLoaded && !options.size) {
+    COMFY_GPU_TYPE_CATALOG.forEach((entry) => {
+      const value = String(entry?.value || '').trim();
+      const vramGb = Number(entry?.vramGb || 0) || 0;
+      if (value) {
+        options.set(value, {
+          id: value,
+          label: String(entry?.label || value).trim() || value,
+          vramGb,
+          securePricePerHr: 0,
+          communityPricePerHr: 0,
+          anyPricePerHr: 0,
+          scopedPricePerHr: 0
+        });
+      }
+    });
+  }
+  comfyGpuMigrateSelect.innerHTML = '';
+  if (!options.size) {
+    const option = document.createElement('option');
+    option.value = '';
+    option.textContent = comfyGpuTypesLoaded
+      ? `No placeable GPUs listed${comfyGpuTypesDataCenterId ? ` for ${comfyGpuTypesDataCenterId}` : ''}`
+      : 'Loading RunPod GPU listings...';
+    comfyGpuMigrateSelect.appendChild(option);
+    comfyGpuMigrateSelect.value = '';
+    updateComfyGpuMigrateMeta();
+    renderComfyGpuPriceList();
+    return;
+  }
+  options.forEach((entry, value) => {
+    const option = document.createElement('option');
+    option.value = value;
+    const label = String(entry?.label || value).trim() || value;
+    const vramGb = Number(entry?.vramGb || 0) || 0;
+    const cloudType = getComfyGpuSourceCloudType();
+    const scopedPrice =
+      cloudType === 'SECURE'
+        ? Number(entry?.secureScopedPricePerHr || 0) || 0
+        : cloudType === 'COMMUNITY'
+        ? Number(entry?.communityScopedPricePerHr || 0) || 0
+        : Number(entry?.scopedPricePerHr || 0) || 0;
+    const price = formatUsdPerHour(scopedPrice || Number(entry?.communityPricePerHr || 0) || Number(entry?.securePricePerHr || 0) || Number(entry?.anyPricePerHr || 0) || 0);
+    const recentFailure = getComfyGpuRecentFailure(value);
+    option.textContent = `${label}${vramGb > 0 ? ` (${vramGb}GB VRAM)` : ''}${price ? ` • ${price}` : ''}${recentFailure ? ' • recent create failed' : ' • listed only'}`;
+    comfyGpuMigrateSelect.appendChild(option);
+  });
+  comfyGpuMigrateSelect.value = options.has(selected) ? selected : String([...options.keys()][0] || '').trim();
+  updateComfyGpuMigrateMeta();
+  renderComfyGpuPriceList();
+};
+
+const loadComfyGpuTypes = async ({ apiKey = '', silent = false } = {}) => {
+  const key = String(apiKey || '').trim();
+  if (!key) return;
+  if (!window.electronAPI?.runpodListGpuTypes) return;
+  const dataCenterId = getComfyGpuSourceDataCenterId();
+  try {
+    const res = await window.electronAPI.runpodListGpuTypes({ apiKey: key, dataCenterId });
+    if (!res?.success) {
+      if (!silent) pushComfyLog(`Could not load GPU pricing catalog: ${String(res?.error || 'unknown error')}`, 'warn');
+      return;
+    }
+    comfyGpuTypes = Array.isArray(res?.gpuTypes) ? res.gpuTypes.map((entry) => ({ ...entry })) : [];
+    comfyGpuTypesLoaded = true;
+    comfyGpuTypesDataCenterId = String(res?.dataCenterId || dataCenterId || '').trim();
+    refreshComfyGpuMigrateOptions();
+    renderComfyGpuPriceList();
+  } catch (err) {
+    if (!silent) pushComfyLog(`Could not load GPU pricing catalog: ${String(err?.message || 'unknown error')}`, 'warn');
+    renderComfyGpuPriceList();
+  }
+};
+
+const getComfyMigrationSourcePodId = (sourcePodId = '') => {
+  const direct = String(sourcePodId || '').trim();
+  if (direct) return direct;
+  const snapshotPod = String(comfyLastStatusSnapshot?.podId || '').trim();
+  if (snapshotPod) return snapshotPod;
+  const running = (Array.isArray(comfyPodsSource) ? comfyPodsSource : []).find((pod) => /run|active|ready/i.test(String(pod?.desiredStatus || '')));
+  if (running?.id) return String(running.id || '').trim();
+  return String(comfyPodsSource?.[0]?.id || comfyPods?.[0]?.id || '').trim();
+};
+
+const migrateComfyPodToSelectedGpu = async (sourcePodId = '') => {
+  const apiKey = getRunpodApiKey();
+  const podId = getComfyMigrationSourcePodId(sourcePodId);
+  const gpuTypeId = getSelectedComfyGpuTypeId();
+  if (!apiKey) throw new Error('Add your RunPod API key in Access Keys first.');
+  if (!podId) throw new Error('No current pod selected to migrate.');
+  if (!gpuTypeId) throw new Error('Select a GPU type before migrating.');
+  const gpuEntry = getComfyGpuCatalogEntry(gpuTypeId);
+  if (comfyGpuTypesLoaded && !isComfyGpuAvailableForCurrentPod(gpuEntry)) {
+    throw new Error(`${gpuTypeId} is not available for this pod${comfyGpuTypesDataCenterId ? ` in ${comfyGpuTypesDataCenterId}` : ''}.`);
+  }
+  if (!window.electronAPI?.runpodComfyMigrateGpu) throw new Error('GPU migration API is unavailable.');
+  const attemptLabels = getComfyGpuMigrationAttemptLabels(podId);
+  pushComfyLog(
+    `Migrating pod ${podId} to ${gpuTypeId}. Placement attempts: ${attemptLabels.join(', ') || 'none'}. Listing is not a guarantee that create will succeed.`
+  );
+  if (comfyQuickStatus) comfyQuickStatus.textContent = `Migrating pod ${podId} to ${gpuTypeId}...`;
+  setComfyStatus('migrating');
+  setComfyTimelineState('migrating');
+  let res = null;
+  try {
+    res = await window.electronAPI.runpodComfyMigrateGpu({ apiKey, sourcePodId: podId, gpuTypeId });
+  } catch (err) {
+    markComfyGpuUnavailableForPlacement(gpuTypeId, podId, String(err?.message || '').trim());
+    throw err;
+  }
+  if (!res?.success) {
+    markComfyGpuUnavailableForPlacement(gpuTypeId, podId, String(res?.error || '').trim());
+    throw new Error(String(res?.error || 'GPU migration failed.').trim() || 'GPU migration failed.');
+  }
+  pushComfyLog(`GPU migration created pod ${String(res?.pod?.id || res?.migratedToPodId || '').trim() || 'new pod'} on ${gpuTypeId}.`);
+  applyComfyStatusSnapshot({
+    ...res,
+    podStatus: String(res?.status || 'starting').trim() || 'starting',
+    statusDetail: `Migrated ${podId} -> ${String(res?.pod?.id || res?.migratedToPodId || '').trim()} on ${gpuTypeId}.`
+  });
+  await loadComfyPods({ silent: true });
+  return res;
+};
+
+const loadComfyPods = async ({ silent = false } = {}) => {
+  if (comfyPodsLoadInFlight) return;
+  if (!window.electronAPI?.runpodListPods) return;
+  const apiKey = getRunpodApiKey();
+  if (!apiKey) {
+    if (!silent) pushComfyLog('RunPod key lookup failed: no key found in inputs/storage.', 'warn');
+    setComfyRunpodConnection({ connected: false, label: 'RunPod key missing' });
+    setComfyError('Add your RunPod API key in Access Keys first.');
+    updateComfyRuntimeDetails({
+      ssh: {
+        keyPath: String(localStorage.getItem(RUNPOD_SSH_KEY_PATH_KEY) || '~/.ssh/id_ed25519').trim() || '~/.ssh/id_ed25519'
+      }
+    });
+    if (comfyPodsMeta) comfyPodsMeta.textContent = 'Not connected';
+    if (comfyPodsList) comfyPodsList.innerHTML = '<div class="small">Add RunPod API key in Access Keys to load pods.</div>';
+    return;
+  }
+  comfyPodsLoadInFlight = true;
+  if (comfyPodsMeta) comfyPodsMeta.textContent = 'Loading...';
+  if (!silent) pushComfyLog('Validating RunPod API key...');
+  try {
+    const acct = await window.electronAPI.runpodAccountStatus?.({ apiKey });
+    if (!acct?.success) {
+      const acctErr = String(acct?.error || 'unknown error');
+      const isAuthErr = /401|403|unauthori|forbidden|invalid api key|auth/i.test(acctErr);
+      setComfyRunpodConnection({ connected: false, label: isAuthErr ? 'RunPod auth failed' : 'RunPod API error' });
+      pushComfyLog(`${isAuthErr ? 'RunPod auth failed' : 'RunPod API error'}: ${acctErr}`, 'error');
+      throw new Error(acct?.error || 'RunPod auth failed.');
+    }
+    if (!silent) pushComfyLog(`RunPod connected. Account: ${String(acct?.accountId || 'unknown')}`);
+    setComfyRunpodConnection({ connected: true, label: 'RunPod connected' });
+    if (!silent) pushComfyLog('Loading pods from RunPod API...');
+    const res = await window.electronAPI.runpodListPods({ apiKey });
+    if (!res?.success) {
+      comfyPods = [];
+      renderComfyPods();
+      if (Array.isArray(res?.debug) && res.debug.length) {
+        if (!silent) pushComfyLog(`RunPod pods debug: ${res.debug.join(' | ')}`, 'error');
+      }
+      throw new Error(res?.error || 'Could not load pods.');
+    }
+    comfyPodsSource = (Array.isArray(res.pods) ? res.pods : []).map((pod, idx) => ({ ...pod, _apiIndex: idx }));
+    comfyPods = sortComfyPodsList(comfyPodsSource);
+    await loadComfyGpuTypes({ apiKey, silent: true });
+    refreshComfyGpuMigrateOptions();
+    setComfyError('');
+    if (!silent) pushComfyLog(`Loaded ${comfyPods.length} pod(s).`);
+    renderComfyPods();
+  } catch (err) {
+    comfyPods = [];
+    comfyPodsSource = [];
+    renderComfyPods();
+    const msg = String(err?.message || 'Could not load pods.');
+    const isAuthErr = /401|403|unauthori|forbidden|invalid api key|auth/i.test(msg);
+    setComfyRunpodConnection({ connected: false, label: isAuthErr ? 'RunPod auth failed' : 'RunPod API error' });
+    if (!silent) setComfyError(msg);
+  } finally {
+    comfyPodsLoadInFlight = false;
+  }
+};
+
+const refreshComfyStatus = async () => {
+  if (!window.electronAPI?.runpodComfyStatus) return;
+  const apiKey = getRunpodApiKey();
+  const sshKeyPath = String(localStorage.getItem(RUNPOD_SSH_KEY_PATH_KEY) || '~/.ssh/id_ed25519').trim() || '~/.ssh/id_ed25519';
+  const snapshot = await window.electronAPI.runpodComfyStatus({ apiKey, sshKeyPath });
+  if (snapshot?.success) applyComfyStatusSnapshot(snapshot);
+};
+
+const startComfyStatusPolling = () => {
+  if (comfyStatusTimer) clearInterval(comfyStatusTimer);
+  if (comfyPodsRefreshTimer) clearInterval(comfyPodsRefreshTimer);
+  if (comfySegmentHealthTimer) clearInterval(comfySegmentHealthTimer);
+  refreshComfyStatus().catch((err) => setComfyError(err?.message || 'Failed to refresh ComfyUI status.'));
+  comfyStatusTimer = setInterval(() => {
+    if (!isComfyView()) return;
+    refreshComfyStatus().catch((err) => setComfyError(err?.message || 'Failed to refresh ComfyUI status.'));
+  }, 4000);
+  comfyPodsRefreshTimer = setInterval(() => {
+    if (!isComfyView()) return;
+    loadComfyPods({ silent: true }).catch(() => {});
+  }, 12000);
+  comfySegmentHealthTimer = setInterval(() => {
+    if (!isComfyView()) return;
+    const hasActive = Array.isArray(comfyQuickSegments) && comfyQuickSegments.some((seg) => {
+      const state = String(seg?.state || '').trim().toLowerCase();
+      return state === 'running';
+    });
+    if (!hasActive) return;
+    renderComfyQuickSegments();
+    renderComfyRunningProof();
+  }, 3000);
+};
+
+const stopComfyStatusPolling = () => {
+  if (comfyStatusTimer) {
+    clearInterval(comfyStatusTimer);
+    comfyStatusTimer = null;
+  }
+  if (comfyPodsRefreshTimer) clearInterval(comfyPodsRefreshTimer);
+  comfyPodsRefreshTimer = null;
+  if (comfySegmentHealthTimer) clearInterval(comfySegmentHealthTimer);
+  comfySegmentHealthTimer = null;
+  if (comfySegmentLiveTimer) clearInterval(comfySegmentLiveTimer);
+  comfySegmentLiveTimer = null;
+};
 
 const restoreLastView = () => {
+  const hash = String(window.location.hash || '').trim().toLowerCase();
+  if (hash === '#/comfy' || hash === '#comfy') {
+    setActiveView('comfy', { force: true, reason: 'hash-route' });
+    return true;
+  }
+  if (hash === '#/comfy-image' || hash === '#comfy-image') {
+    setActiveView('comfy-image', { force: true, reason: 'hash-route' });
+    return true;
+  }
+  if (hash === '#/comfy-video' || hash === '#comfy-video') {
+    setActiveView('comfy-video', { force: true, reason: 'hash-route' });
+    return true;
+  }
   const lastView = localStorage.getItem(LAST_VIEW_KEY);
   const lastCreate = localStorage.getItem(LAST_CREATE_VIEW_KEY);
   if (lastCreate) currentCreateView = lastCreate;
@@ -31123,12 +40410,29 @@ const setActiveView = (name, { force = false, reason = '' } = {}) => {
   if (name && name !== 'auth') {
     localStorage.setItem(LAST_VIEW_KEY, name);
   }
+  if (isComfyView(name)) {
+    try {
+      const hashTarget = name === 'comfy-image'
+        ? '#/comfy-image'
+        : name === 'comfy-video'
+        ? '#/comfy-video'
+        : '#/comfy';
+      if (window.location.hash !== hashTarget) window.location.hash = hashTarget.slice(1);
+    } catch (_err) {}
+  }
+  const isComfySubView = activeView === 'comfy-image' || activeView === 'comfy-video';
   Object.entries(views).forEach(([key, el]) => {
-    el.classList.toggle('active', key === activeView);
+    const shouldShow =
+      key === activeView ||
+      (isComfySubView && key === 'comfy');
+    el.classList.toggle('active', shouldShow);
   });
   navButtons.forEach((btn) => {
     const view = btn.getAttribute('data-view');
-    btn.classList.toggle('active', view === activeView);
+    const isActive =
+      view === activeView ||
+      (view === 'comfy' && (activeView === 'comfy-image' || activeView === 'comfy-video'));
+    btn.classList.toggle('active', isActive);
   });
   updateAppHeaderVisibility();
   if (activeView === 'builder') {
@@ -31183,9 +40487,29 @@ const setActiveView = (name, { force = false, reason = '' } = {}) => {
       });
     }
     scheduleActivityScrollCheck();
+  } else if (isComfyView()) {
+    setComfyRunpodConnection({ connected: false, label: 'Checking RunPod...' });
+    refreshComfyStatus().catch((err) => setComfyError(err?.message || 'Failed to load ComfyUI status.'));
+    loadComfyPods().catch((err) => setComfyError(err?.message || 'Failed to load pods.'));
+    if (!comfyWorkflowCatalog.length) {
+      loadComfyApiWorkflows({ silent: true }).catch(() => {});
+    }
+    startComfyStatusPolling();
+    const now = Date.now();
+    const isReadyNow = !!(comfyLastStatusSnapshot?.ready || Number(comfyLastStatusSnapshot?.healthStatus || 0) === 200);
+    if (!isReadyNow && !comfyConnectInFlight && (now - comfyAutoConnectLastAt) > COMFY_AUTO_CONNECT_COOLDOWN_MS) {
+      comfyAutoConnectLastAt = now;
+      setTimeout(() => {
+        if (!isComfyView()) return;
+        const stillNotReady = !!(!(comfyLastStatusSnapshot?.ready || Number(comfyLastStatusSnapshot?.healthStatus || 0) === 200));
+        if (!stillNotReady || comfyConnectInFlight) return;
+        runComfyConnectFlow({ source: 'auto-view-open' }).catch(() => {});
+      }, 180);
+    }
   } else if (activityStartupRetryTimer) {
     clearActivityStartupRetry();
   }
+  if (!isComfyView()) stopComfyStatusPolling();
   if (activeView !== 'activity' && activityLazyLoadObserver) {
     activityLazyLoadObserver.disconnect();
     activityLazyLoadObserver = null;
@@ -31195,9 +40519,8 @@ const setActiveView = (name, { force = false, reason = '' } = {}) => {
     activityViewEntryRefreshTimer = null;
   }
   if (builderTopBar) builderTopBar.classList.toggle('hidden', activeView !== 'builder' || currentCreateView === 'tiktok');
-  if (statusCard) statusCard.classList.toggle('hidden', activeView !== 'builder');
-  if (resultsCard) resultsCard.classList.toggle('hidden', activeView !== 'builder');
   updateTaskVisibility();
+  setActiveSaveDisplay();
   debugTrace('ui.view', buildTikTokAutomationDebugSnapshot({
     requestedView: String(name || '').trim(),
     previousView: String(previousView || '').trim(),
@@ -31213,7 +40536,12 @@ const unlockApp = (fromLoad = false) => {
   const restored = restoreLastView();
   if (!restored) {
     if (activeSaveName) {
-      setActiveView('create');
+      const activeType = String(getActiveSaveType() || 'image').trim().toLowerCase();
+      if (activeType === 'comfy') {
+        const activeRecord = findSaveByName(activeSaveName, { preferSession: activeSaveIsSession }).save;
+        activateComfySavedView(activeRecord?.data || {}, 'unlock-active-save');
+      }
+      else setActiveView('create');
     } else {
       setActiveView('history', { force: true, reason: 'unlock' });
       setStatus('Create or select a save to continue', true);
@@ -31244,6 +40572,7 @@ const setCurrentTask = (taskId) => {
     registerKnownTaskId(taskId);
     if (taskIdInput) taskIdInput.value = taskId;
     if (videoTaskIdInput) videoTaskIdInput.value = taskId;
+    if (klingMotionTaskIdInput) klingMotionTaskIdInput.value = taskId;
   }
 };
 
@@ -31380,10 +40709,26 @@ const lockView = (ms = 800, target = '') => {
 };
 
 const saveApiKey = () => {
+  if (runpodKeyInput || loraRunpodApiKeyInput) {
+    const rpKey = String(runpodKeyInput?.value || loraRunpodApiKeyInput?.value || '').trim();
+    currentRunpodApiKey = rpKey;
+    if (runpodKeyInput) runpodKeyInput.value = rpKey;
+    if (loraRunpodApiKeyInput) loraRunpodApiKeyInput.value = rpKey;
+    if (rpKey) {
+      forcePersistRunpodKey(rpKey);
+    } else {
+      if (rememberRunpodCheckbox && loraRunpodRememberToggle) {
+        loraRunpodRememberToggle.checked = !!rememberRunpodCheckbox.checked;
+      }
+      persistRunpodKey();
+    }
+    syncLoraWizardSetupFieldsFromMain();
+  }
   const key = apiKeyInput.value.trim();
   if (!key) {
     setKeyStatus('Enter your API key to continue.');
     setStatus('Locked — API key required', true);
+    if (accessPanelStatus) accessPanelStatus.textContent = 'RunPod key saved. Kie key still required to unlock the app.';
     return;
   }
   currentApiKey = key;
@@ -31413,6 +40758,13 @@ const saveApiKey = () => {
     currentYoutubeKey = ytKey;
     persistYoutubeKeyIfNeeded(ytKey);
   }
+  if (driveOauthClientIdInput || driveClientIdInput) {
+    const driveClientId = String(driveOauthClientIdInput?.value || driveClientIdInput?.value || '').trim();
+    if (driveOauthClientIdInput) driveOauthClientIdInput.value = driveClientId;
+    if (driveClientIdInput) driveClientIdInput.value = driveClientId;
+    persistDriveOauthClientIdIfNeeded(driveClientId);
+    persistDriveOauthClientSecretIfNeeded(String(driveOauthClientSecretInput?.value || '').trim());
+  }
   if (elevenlabsKeyInput) {
     const eKey = elevenlabsKeyInput.value.trim();
     currentElevenlabsKey = eKey;
@@ -31438,6 +40790,7 @@ const saveApiKey = () => {
   if (currentElevenlabsKey) {
     fetchElevenlabsVoices({ silent: true, force: true });
   }
+  saveRepoCredentialsIfUnlocked();
 };
 
 const renderSavesList = () => {
@@ -31462,7 +40815,9 @@ const renderSavesList = () => {
     .filter((s) => {
       const type = s.type || 'image';
       if (savesFilter === 'all') return true;
-      if (savesFilter === 'image') return type === 'image' || type === 'video';
+      if (savesFilter === 'image') {
+        return type === 'image' || type === 'video' || type === 'klingmotion' || type === 'klingonly' || type === 'pipeline' || type === 'comfy';
+      }
       if (savesFilter === 'batch') return type === 'batch';
       if (savesFilter === 'shortform') return type === 'tiktok';
       return true;
@@ -31518,11 +40873,7 @@ const renderSavesList = () => {
         view: String(save?.data?.automation?.view || '').trim(),
         mode: String(save?.data?.automation?.mode || '').trim()
       });
-      if (save.session) {
-        activateSaveRecord(save, { session: true, reason: 'activate' });
-      } else {
-        activateSaveRecord(save, { session: false, reason: 'activate-saved' });
-      }
+      openSaveInSession(save);
     });
 
     const deleteBtn = document.createElement('button');
@@ -32088,14 +41439,36 @@ const renderResults = (items = []) => {
     checkbox.checked = selected;
     checkbox.disabled = mediaType === 'video';
     checkbox.addEventListener('change', (e) => {
-      if (typeof item !== 'string' && item) item.selected = e.target.checked;
-      renderResults(aggregateResults);
+      if (currentCreateView === 'pipeline' && mediaType !== 'video') {
+        if (e.target.checked) {
+          setPipelineSelectedOutputUrl(url);
+        } else {
+          setPipelineSelectedOutputUrl('');
+        }
+      } else {
+        if (typeof item !== 'string' && item) item.selected = e.target.checked;
+        renderResults(aggregateResults);
+      }
     });
+    if (currentCreateView === 'pipeline' && mediaType !== 'video') {
+      checkbox.classList.add('hidden');
+    }
     const label = document.createElement('div');
     label.className = 'small';
     label.textContent = mediaType === 'video' ? `${name} (video)` : name;
     topRow.appendChild(checkbox);
     topRow.appendChild(label);
+    if (currentCreateView === 'pipeline' && mediaType !== 'video') {
+      const selectBtn = document.createElement('button');
+      selectBtn.type = 'button';
+      selectBtn.className = `pipeline-select-toggle ${selected ? 'is-selected' : ''}`.trim();
+      selectBtn.textContent = selected ? 'Selected' : 'Select';
+      selectBtn.addEventListener('click', () => {
+        if (selected) setPipelineSelectedOutputUrl('');
+        else setPipelineSelectedOutputUrl(url);
+      });
+      topRow.appendChild(selectBtn);
+    }
     wrapper.appendChild(topRow);
 
     if (mediaType === 'video') {
@@ -32136,6 +41509,7 @@ const renderResults = (items = []) => {
 
       link.appendChild(img);
       wrapper.appendChild(link);
+      if (currentCreateView === 'pipeline' && selected) wrapper.classList.add('pipeline-result-selected');
     }
 
     const actions = document.createElement('div');
@@ -32171,6 +41545,75 @@ const renderResults = (items = []) => {
   });
 
   if (downloadSelectedBtn) downloadSelectedBtn.disabled = !anySelected;
+  if (currentCreateView === 'pipeline') setPipelineSelectionStatus();
+};
+
+const downloadDirectFile = async (url = '', fallbackName = 'kling-video.mp4') => {
+  const targetUrl = String(url || '').trim();
+  if (!isHttpUrl(targetUrl)) return false;
+  try {
+    const res = await fetch(targetUrl);
+    if (!res.ok) return false;
+    const blob = await res.blob();
+    const objectUrl = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = objectUrl;
+    a.download = fallbackName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(objectUrl);
+    return true;
+  } catch (_err) {
+    return false;
+  }
+};
+
+const renderKlingResults = (urls = []) => {
+  klingResultUrls = Array.isArray(urls) ? urls.filter((u) => isHttpUrl(u)) : [];
+  if (!klingResultsEl) return;
+  klingResultsEl.innerHTML = '';
+  if (!klingResultUrls.length) {
+    klingResultsEl.innerHTML = '<div class="small">No Kling results yet.</div>';
+    if (klingDownloadLatestBtn) klingDownloadLatestBtn.disabled = true;
+    return;
+  }
+  klingResultUrls.forEach((url, idx) => {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'result';
+    const label = document.createElement('div');
+    label.className = 'small';
+    label.textContent = `Video ${idx + 1}`;
+    wrapper.appendChild(label);
+    const video = document.createElement('video');
+    video.src = url;
+    video.controls = true;
+    video.loop = true;
+    video.muted = true;
+    video.playsInline = true;
+    video.className = 'result-img';
+    wrapper.appendChild(video);
+    const actions = document.createElement('div');
+    actions.className = 'actions';
+    const openBtn = document.createElement('button');
+    openBtn.className = 'secondary';
+    openBtn.type = 'button';
+    openBtn.textContent = 'Open video';
+    openBtn.addEventListener('click', () => window.open(url, '_blank', 'noopener'));
+    actions.appendChild(openBtn);
+    const dlBtn = document.createElement('button');
+    dlBtn.className = 'secondary';
+    dlBtn.type = 'button';
+    dlBtn.textContent = 'Download video';
+    dlBtn.addEventListener('click', async () => {
+      const ok = await downloadDirectFile(url, `kling-motion-${idx + 1}.mp4`);
+      if (!ok) window.open(url, '_blank', 'noopener');
+    });
+    actions.appendChild(dlBtn);
+    wrapper.appendChild(actions);
+    klingResultsEl.appendChild(wrapper);
+  });
+  if (klingDownloadLatestBtn) klingDownloadLatestBtn.disabled = !klingResultUrls.length;
 };
 
 const setResults = (urls = [], { append = false, name = '', mediaType = '' } = {}) => {
@@ -32189,6 +41632,82 @@ const setResults = (urls = [], { append = false, name = '', mediaType = '' } = {
     aggregateResults = entries;
   }
   renderResults(aggregateResults);
+  if (currentCreateView === 'pipeline') setPipelineSelectionStatus();
+  if (!saveRestoreInProgress) scheduleSave();
+};
+
+const setPipelineSelectedOutputUrl = (url = '') => {
+  const clean = String(url || '').trim();
+  aggregateResults.forEach((item) => {
+    if (!item || item.mediaType === 'video') return;
+    item.selected = !!(clean && item.url === clean);
+  });
+  pipelineSelectedImageUrl = clean;
+  renderResults(aggregateResults);
+  setPipelineSelectionStatus();
+};
+
+const getPipelineSelectedResultUrl = () => {
+  const selected = aggregateResults.find((item) => item?.mediaType !== 'video' && item?.selected && isHttpUrl(item?.url));
+  if (selected?.url) return String(selected.url).trim();
+  return '';
+};
+
+const setPipelineSelectionStatus = () => {
+  if (!pipelineSelectionStatus) return;
+  const selectedUrl = getPipelineSelectedResultUrl() || String(pipelineSelectedImageUrl || '').trim();
+  const hasSelection = isHttpUrl(selectedUrl);
+  if (hasSelection) pipelineSelectedImageUrl = selectedUrl;
+  if (pipelineImageUseSelectedBtn) pipelineImageUseSelectedBtn.classList.toggle('hidden', !hasSelection);
+  if (pipelineImagePushActions) {
+    const show = currentCreateView === 'pipeline' && activeView === 'builder' && hasSelection;
+    pipelineImagePushActions.classList.toggle('hidden', !show);
+  }
+  if (pipelineKlingUseSelectedBtn) pipelineKlingUseSelectedBtn.classList.add('hidden');
+  if (!selectedUrl) {
+    pipelineSelectionStatus.textContent = 'Select an image result to enable Push to Kling.';
+    return;
+  }
+  const shortUrl = selectedUrl.length > 120 ? `${selectedUrl.slice(0, 117)}...` : selectedUrl;
+  pipelineSelectionStatus.textContent = `Selected image ready: ${shortUrl}`;
+};
+
+const usePipelineResultForKling = async (sourceUrl = '') => {
+  const selectedUrl = String(sourceUrl || '').trim() || getPipelineSelectedResultUrl() || String(pipelineSelectedImageUrl || '').trim();
+  if (!isHttpUrl(selectedUrl)) {
+    setStatus('Select an image result first', true);
+    setPipelineSelectionStatus();
+    return;
+  }
+  pipelineSelectedImageUrl = selectedUrl;
+  let pngUrl = '';
+  try {
+    setStatus('Converting selected image to PNG...');
+    pngUrl = await ensurePipelineImageAsPng(selectedUrl);
+  } catch (err) {
+    const message = String(err?.message || 'Could not convert image to PNG').trim();
+    setStatus(message, true);
+    log(`Pipeline PNG conversion failed: ${message}`);
+    return;
+  }
+  if (!isHttpUrl(pngUrl)) {
+    setStatus('PNG upload failed', true);
+    return;
+  }
+  klingMotionImageSources = [
+    {
+      type: 'url',
+      value: pngUrl,
+      label: `${pngUrl} (png)`,
+      uploadedUrl: pngUrl,
+      cropped916: false,
+      cropSourceUrl: selectedUrl
+    }
+  ];
+  renderKlingMotionImageSources();
+  setPipelineSelectionStatus();
+  scheduleSave();
+  setStatus('Selected image converted to PNG and moved to Kling');
 };
 
 const openImageInBrowser = (url) => {
@@ -32431,10 +41950,665 @@ const addVideoUrl = (value) => {
   log(`Added video frame URL: ${url}`);
 };
 
+const renderKlingMotionImageSources = () => {
+  if (!klingMotionImageListEl) return;
+  klingMotionImageListEl.innerHTML = '';
+  if (!klingMotionImageSources.length) {
+    klingMotionImageListEl.innerHTML = '<div class="small">No reference image added yet.</div>';
+    return;
+  }
+  klingMotionImageSources.forEach((src, idx) => {
+    const chip = document.createElement('div');
+    chip.className = 'image-chip';
+    const imgSrc = src.preview || (src.path ? `file://${src.path}` : src.uploadedUrl || src.value || '');
+    if (imgSrc) {
+      const img = document.createElement('img');
+      img.src = imgSrc;
+      img.alt = src.name || 'Reference image';
+      chip.appendChild(img);
+    }
+    const meta = document.createElement('div');
+    meta.className = 'chip-meta';
+    const name = document.createElement('div');
+    name.className = 'small chip-name';
+    name.textContent = src.label || src.value || src.name || 'Image';
+    if (src.cropped916) {
+      const cropNote = document.createElement('div');
+      cropNote.className = 'small';
+      cropNote.textContent = '9:16 cropped';
+      cropNote.style.color = '#7ef29d';
+      cropNote.style.fontWeight = '600';
+      meta.appendChild(cropNote);
+    }
+    const actions = document.createElement('div');
+    actions.className = 'chip-actions';
+    const type = document.createElement('span');
+    type.className = 'type';
+    type.textContent = src.type === 'url' ? 'URL' : 'Local';
+    const removeBtn = document.createElement('button');
+    removeBtn.textContent = 'Remove';
+    removeBtn.addEventListener('click', () => {
+      klingMotionImageSources.splice(idx, 1);
+      renderKlingMotionImageSources();
+      scheduleSave();
+    });
+    actions.appendChild(type);
+    actions.appendChild(removeBtn);
+    meta.appendChild(name);
+    meta.appendChild(actions);
+    chip.appendChild(meta);
+    klingMotionImageListEl.appendChild(chip);
+  });
+};
+
+const renderKlingMotionVideoSources = () => {
+  if (!klingMotionVideoListEl) return;
+  klingMotionVideoListEl.innerHTML = '';
+  if (!klingMotionVideoSources.length) {
+    klingMotionVideoListEl.innerHTML = '<div class="small">No motion video added yet.</div>';
+    return;
+  }
+  klingMotionVideoSources.forEach((src, idx) => {
+    const chip = document.createElement('div');
+    chip.className = 'image-chip';
+    const previewUrl = src.preview || (src.path ? `file://${src.path}` : src.uploadedUrl || src.value || '');
+    if (previewUrl) {
+      const media = document.createElement('video');
+      media.src = previewUrl;
+      media.muted = true;
+      media.loop = true;
+      media.playsInline = true;
+      media.autoplay = true;
+      media.style.width = '84px';
+      media.style.height = '84px';
+      media.style.objectFit = 'cover';
+      media.style.borderRadius = '10px';
+      media.style.border = '1px solid var(--border)';
+      chip.appendChild(media);
+    }
+    const meta = document.createElement('div');
+    meta.className = 'chip-meta';
+    const name = document.createElement('div');
+    name.className = 'small chip-name';
+    name.textContent = src.label || src.value || src.name || 'Video';
+    const actions = document.createElement('div');
+    actions.className = 'chip-actions';
+    const type = document.createElement('span');
+    type.className = 'type';
+    type.textContent = src.type === 'url' ? 'URL' : 'Local';
+    const removeBtn = document.createElement('button');
+    removeBtn.textContent = 'Remove';
+    removeBtn.addEventListener('click', () => {
+      klingMotionVideoSources.splice(idx, 1);
+      renderKlingMotionVideoSources();
+      scheduleSave();
+    });
+    actions.appendChild(type);
+    actions.appendChild(removeBtn);
+    meta.appendChild(name);
+    meta.appendChild(actions);
+    chip.appendChild(meta);
+    klingMotionVideoListEl.appendChild(chip);
+  });
+};
+
+const enforceSingleSource = (list = []) => {
+  while (list.length > 1) {
+    list.shift();
+  }
+};
+
+const addKlingMotionImageUrl = (value = '') => {
+  const url = String(value || '').trim();
+  if (!url) return;
+  klingMotionImageSources.push({ type: 'url', value: url, label: url, uploadedUrl: '' });
+  enforceSingleSource(klingMotionImageSources);
+  renderKlingMotionImageSources();
+  scheduleSave();
+};
+
+const addKlingMotionVideoUrl = (value = '') => {
+  const url = normalizeGoogleDriveVideoUrl(value);
+  if (!url) return;
+  klingMotionVideoSources.push({ type: 'url', value: url, label: url, uploadedUrl: '' });
+  enforceSingleSource(klingMotionVideoSources);
+  renderKlingMotionVideoSources();
+  scheduleSave();
+};
+
+const setDriveVideoStatus = (text = '', isError = false) => {
+  const message = String(text || '').trim() || 'Google Drive not connected.';
+  if (klingMotionDriveStatus) {
+    klingMotionDriveStatus.textContent = message;
+    klingMotionDriveStatus.style.color = isError ? 'var(--error)' : 'var(--muted)';
+  }
+  if (driveVideoPickerStatus) {
+    driveVideoPickerStatus.textContent = message;
+    driveVideoPickerStatus.style.color = isError ? 'var(--error)' : 'var(--muted)';
+  }
+};
+
+const openDriveVideoPickerModal = () => {
+  if (!driveVideoPickerModal) return;
+  driveVideoPickerModal.classList.add('show');
+};
+
+const closeDriveVideoPickerModal = () => {
+  if (!driveVideoPickerModal) return;
+  driveVideoPickerModal.classList.remove('show');
+};
+const driveVideoPreviewUrlCache = new Map();
+const driveVideoPreviewLoadingCache = new Map();
+const DRIVE_VIDEO_FRAME_CACHE_KEY = 'nb_drive_video_frame_cache_v1';
+let driveVideoFrameCache = {};
+
+const loadDriveVideoFrameCache = () => {
+  try {
+    const raw = localStorage.getItem(DRIVE_VIDEO_FRAME_CACHE_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    driveVideoFrameCache = parsed && typeof parsed === 'object' ? parsed : {};
+  } catch (_err) {
+    driveVideoFrameCache = {};
+  }
+};
+
+const saveDriveVideoFrameCache = () => {
+  try {
+    localStorage.setItem(DRIVE_VIDEO_FRAME_CACHE_KEY, JSON.stringify(driveVideoFrameCache));
+  } catch (_err) {}
+};
+
+const getDriveVideoFrameKey = (file = {}) =>
+  `${String(file?.id || '').trim()}::${String(file?.modifiedTime || file?.createdTime || '').trim()}`;
+
+const getCachedDriveVideoFrame = (file = {}) => {
+  const key = getDriveVideoFrameKey(file);
+  return String(driveVideoFrameCache[key] || '').trim();
+};
+
+const setCachedDriveVideoFrame = (file = {}, dataUrl = '') => {
+  const key = getDriveVideoFrameKey(file);
+  if (!key) return;
+  const value = String(dataUrl || '').trim();
+  if (!value) return;
+  driveVideoFrameCache[key] = value;
+  const keys = Object.keys(driveVideoFrameCache);
+  if (keys.length > 200) {
+    keys.slice(0, keys.length - 200).forEach((k) => {
+      delete driveVideoFrameCache[k];
+    });
+  }
+  saveDriveVideoFrameCache();
+};
+
+const getDriveClientId = () =>
+  String(driveClientIdInput?.value || driveOauthClientIdInput?.value || localStorage.getItem(DRIVE_OAUTH_CLIENT_ID_KEY) || '').trim();
+const getDriveClientSecret = () =>
+  String(driveOauthClientSecretInput?.value || localStorage.getItem(DRIVE_OAUTH_CLIENT_SECRET_KEY) || '').trim();
+
+const persistDriveClientId = (clientId = '') => {
+  const value = String(clientId || '').trim();
+  if (!value) return;
+  if (driveClientIdInput) driveClientIdInput.value = value;
+  if (driveOauthClientIdInput) driveOauthClientIdInput.value = value;
+  persistDriveOauthClientIdIfNeeded(value);
+};
+
+const persistDriveClientSecret = (clientSecret = '') => {
+  const value = String(clientSecret || '').trim();
+  if (!value) return;
+  if (driveOauthClientSecretInput) driveOauthClientSecretInput.value = value;
+  persistDriveOauthClientSecretIfNeeded(value);
+};
+
+const fetchDriveRecentVideos = async (limit = 25) => {
+  if (!window.electronAPI?.googleDriveListRecentVideos) {
+    throw new Error('Google Drive IPC is unavailable in this build.');
+  }
+  const clientId = getDriveClientId();
+  const clientSecret = getDriveClientSecret();
+  persistDriveClientId(clientId);
+  persistDriveClientSecret(clientSecret);
+  const res = await window.electronAPI.googleDriveListRecentVideos({
+    clientId,
+    clientSecret,
+    pageSize: Math.max(1, Math.min(100, Number(limit) || 25))
+  });
+  if (!res?.success) throw new Error(res?.error || 'Drive list failed.');
+  return Array.isArray(res?.files) ? res.files : [];
+};
+
+const refreshDriveConnectionStatus = async () => {
+  try {
+    if (!window.electronAPI?.googleDriveAuthStatus) return false;
+    const clientId = getDriveClientId();
+    const clientSecret = getDriveClientSecret();
+    if (!clientId) return false;
+    const status = await window.electronAPI.googleDriveAuthStatus({ clientId, clientSecret });
+    if (status?.success && status?.connected) {
+      setDriveVideoStatus('Google Drive connected.');
+      return true;
+    }
+  } catch (_err) {}
+  return false;
+};
+
+const downloadDriveVideoFile = async (file = {}) => {
+  const fileId = String(file?.id || '').trim();
+  if (!fileId) throw new Error('Missing Google Drive file ID.');
+  if (!window.electronAPI?.googleDriveDownloadVideo) {
+    throw new Error('Google Drive IPC is unavailable in this build.');
+  }
+  const clientId = getDriveClientId();
+  const clientSecret = getDriveClientSecret();
+  persistDriveClientId(clientId);
+  persistDriveClientSecret(clientSecret);
+  const res = await window.electronAPI.googleDriveDownloadVideo({
+    clientId,
+    clientSecret,
+    fileId,
+    name: String(file?.name || '').trim(),
+    mimeType: String(file?.mimeType || '').trim()
+  });
+  if (!res?.success) throw new Error(res?.error || 'Drive download failed.');
+  const bytes = Array.isArray(res?.data) ? new Uint8Array(res.data) : new Uint8Array();
+  if (!bytes.length) throw new Error('Drive download returned empty content.');
+  const blob = new Blob([bytes], { type: String(res?.mimeType || file?.mimeType || 'video/mp4') });
+  const filename = String(res?.name || file?.name || `drive-${fileId}.mp4`).trim() || `drive-${fileId}.mp4`;
+  const mime = String(res?.mimeType || file?.mimeType || 'video/mp4').trim() || 'video/mp4';
+  const ext = /\.(mp4|mov|webm|m4v)$/i.test(filename) ? '' : '.mp4';
+  const safeName = `${filename}${ext}`.replace(/[<>:"/\\|?*\x00-\x1F]/g, '_');
+  return new File([blob], safeName, { type: mime });
+};
+
+const importDriveVideoFileToKling = async (file = {}) => {
+  const videoFile = await downloadDriveVideoFile(file);
+  handleKlingMotionVideoFiles([videoFile]);
+};
+
+const getDriveVideoPreviewUrl = async (file = {}) => {
+  const fileId = String(file?.id || '').trim();
+  if (!fileId) return '';
+  const cached = driveVideoPreviewUrlCache.get(fileId);
+  if (cached) return cached;
+  const loading = driveVideoPreviewLoadingCache.get(fileId);
+  if (loading) return loading;
+  const promise = (async () => {
+    const videoFile = await downloadDriveVideoFile(file);
+    const objectUrl = URL.createObjectURL(videoFile);
+    driveVideoPreviewUrlCache.set(fileId, objectUrl);
+    driveVideoPreviewLoadingCache.delete(fileId);
+    return objectUrl;
+  })().catch((err) => {
+    driveVideoPreviewLoadingCache.delete(fileId);
+    throw err;
+  });
+  driveVideoPreviewLoadingCache.set(fileId, promise);
+  return promise;
+};
+
+const captureDriveVideoFrame = (videoEl, file = {}) => {
+  try {
+    if (!videoEl?.videoWidth || !videoEl?.videoHeight) return;
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.min(320, Number(videoEl.videoWidth || 0)));
+    canvas.height = Math.max(1, Math.round((canvas.width / videoEl.videoWidth) * videoEl.videoHeight));
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+    if (dataUrl) setCachedDriveVideoFrame(file, dataUrl);
+  } catch (_err) {}
+};
+
+const renderDriveVideoPickerList = (files = []) => {
+  if (!driveVideoPickerList) return;
+  driveVideoPickerList.innerHTML = '';
+  if (!Array.isArray(files) || !files.length) {
+    driveVideoPickerList.innerHTML = '<div class="small">No recent Drive videos found.</div>';
+    return;
+  }
+  files.forEach((file) => {
+    const row = document.createElement('div');
+    row.className = 'history-item';
+    row.style.display = 'grid';
+    row.style.gridTemplateColumns = '88px 1fr auto';
+    row.style.gap = '10px';
+    row.style.alignItems = 'center';
+    const thumb = document.createElement('video');
+    thumb.muted = true;
+    thumb.loop = true;
+    thumb.autoplay = true;
+    thumb.playsInline = true;
+    thumb.preload = 'metadata';
+    const cachedFrame = getCachedDriveVideoFrame(file);
+    thumb.poster = cachedFrame || '';
+    thumb.style.width = '88px';
+    thumb.style.height = '56px';
+    thumb.style.objectFit = 'cover';
+    thumb.style.borderRadius = '8px';
+    thumb.style.border = '1px solid var(--border)';
+    thumb.style.background = 'rgba(255,255,255,0.03)';
+    const fileId = String(file?.id || '').trim();
+    const loadPreview = async () => {
+      if (!fileId) return;
+      if (thumb.dataset.loaded === '1') return;
+      thumb.dataset.loaded = '1';
+      try {
+        const previewUrl = await getDriveVideoPreviewUrl(file);
+        if (!previewUrl) return;
+        thumb.src = previewUrl;
+        thumb.addEventListener(
+          'loadeddata',
+          () => {
+            captureDriveVideoFrame(thumb, file);
+          },
+          { once: true }
+        );
+        await thumb.play().catch(() => {});
+      } catch (_err) {
+        thumb.dataset.loaded = '';
+      }
+    };
+    thumb.addEventListener('mouseenter', () => {
+      loadPreview();
+    });
+    const meta = document.createElement('div');
+    const name = document.createElement('div');
+    name.className = 'small';
+    name.style.color = 'var(--text-strong)';
+    name.textContent = String(file?.name || 'Untitled video');
+    const detail = document.createElement('div');
+    detail.className = 'small';
+    const created = file?.createdTime ? new Date(file.createdTime).toLocaleString() : 'Unknown time';
+    const sizeText = Number(file?.size || 0) > 0 ? ` • ${(Number(file.size) / (1024 * 1024)).toFixed(1)} MB` : '';
+    detail.textContent = `${created}${sizeText}`;
+    meta.appendChild(name);
+    meta.appendChild(detail);
+    const actions = document.createElement('div');
+    actions.className = 'actions';
+    actions.style.margin = '0';
+    const useBtn = document.createElement('button');
+    useBtn.className = 'secondary';
+    useBtn.type = 'button';
+    useBtn.textContent = 'Use this video';
+    useBtn.addEventListener('click', async () => {
+      try {
+        setDriveVideoStatus(`Downloading "${String(file?.name || 'video')}"...`);
+        await importDriveVideoFileToKling(file);
+        setDriveVideoStatus(`Imported "${String(file?.name || 'video')}".`);
+        setKlingStatus('Imported motion video from Google Drive');
+        closeDriveVideoPickerModal();
+      } catch (err) {
+        setDriveVideoStatus(err?.message || 'Failed to import Google Drive video.', true);
+        setKlingStatus(err?.message || 'Failed to import Google Drive video', true);
+      }
+    });
+    actions.appendChild(useBtn);
+    row.appendChild(thumb);
+    row.appendChild(meta);
+    row.appendChild(actions);
+    driveVideoPickerList.appendChild(row);
+    if (driveVideoPickerList.children.length <= 6) {
+      loadPreview();
+    }
+  });
+};
+
+const connectDriveAndAutoImportLatestVideo = async () => {
+  if (driveConnectInFlight) return;
+  driveConnectInFlight = true;
+  try {
+    setDriveVideoStatus('Connecting Google Drive...');
+    const clientId = getDriveClientId();
+    if (!clientId) throw new Error('Enter Google OAuth Client ID first.');
+    const clientSecret = getDriveClientSecret();
+    persistDriveClientId(clientId);
+    persistDriveClientSecret(clientSecret);
+    if (!window.electronAPI?.googleDriveAuthStart) {
+      throw new Error('Google Drive auth IPC is unavailable in this build.');
+    }
+    const auth = await Promise.race([
+      window.electronAPI.googleDriveAuthStart({ clientId, clientSecret }),
+      new Promise((resolve) =>
+        setTimeout(
+          () =>
+            resolve({
+              success: false,
+              error: 'Google Drive auth did not start in time. If no sign-in window opened, restart the app and retry.'
+            }),
+          15000
+        )
+      )
+    ]);
+    if (!auth?.success) throw new Error(auth?.error || 'Google Drive sign-in failed.');
+    setDriveVideoStatus('Connected. Loading latest video...');
+    const recent = await fetchDriveRecentVideos(1);
+    const latest = recent[0];
+    if (!latest) {
+      setDriveVideoStatus('Google Drive connected. No recent Drive videos found yet.');
+      return;
+    }
+    await importDriveVideoFileToKling(latest);
+    setDriveVideoStatus(`Connected. Auto-imported latest video: ${latest.name || 'video'}.`);
+    setKlingStatus('Auto-imported latest Google Drive video');
+  } finally {
+    driveConnectInFlight = false;
+  }
+};
+
+const refreshDriveVideoPicker = async ({ autoImportLatest = false } = {}) => {
+  setDriveVideoStatus('Loading recent Drive videos...');
+  const files = await fetchDriveRecentVideos(40);
+  renderDriveVideoPickerList(files);
+  const latest = Array.isArray(files) && files.length ? files[0] : null;
+  if (autoImportLatest && latest) {
+    setDriveVideoStatus(`Auto-importing latest Drive video: ${String(latest?.name || 'video')}...`);
+    await importDriveVideoFileToKling(latest);
+    setKlingStatus('Auto-imported latest Google Drive video');
+    setDriveVideoStatus(
+      `Loaded ${files.length} recent Drive video${files.length === 1 ? '' : 's'}. Auto-imported latest: ${String(
+        latest?.name || 'video'
+      )}.`
+    );
+    return;
+  }
+  setDriveVideoStatus(`Loaded ${files.length} recent Drive video${files.length === 1 ? '' : 's'}.`);
+};
+
+(() => {
+  loadDriveVideoFrameCache();
+  try {
+    const savedClientId = String(localStorage.getItem(DRIVE_OAUTH_CLIENT_ID_KEY) || '').trim();
+    if (driveClientIdInput && savedClientId) driveClientIdInput.value = savedClientId;
+    if (driveOauthClientIdInput && savedClientId) driveOauthClientIdInput.value = savedClientId;
+    const savedClientSecret = String(localStorage.getItem(DRIVE_OAUTH_CLIENT_SECRET_KEY) || '').trim();
+    if (driveOauthClientSecretInput && savedClientSecret) driveOauthClientSecretInput.value = savedClientSecret;
+  } catch (_err) {}
+  setDriveVideoStatus('Google Drive not connected.');
+  refreshDriveConnectionStatus();
+})();
+
+const renderPipelineImageSources = () => {
+  if (!pipelineImageListEl) return;
+  pipelineImageListEl.innerHTML = '';
+  if (!pipelineImageSources.length) {
+    pipelineImageListEl.innerHTML = '<div class="small">No image references added.</div>';
+    return;
+  }
+  pipelineImageSources.forEach((src, idx) => {
+    const chip = document.createElement('div');
+    chip.className = 'image-chip';
+    const imgSrc = src.preview || (src.path ? `file://${src.path}` : src.uploadedUrl || src.value || '');
+    if (imgSrc) {
+      const img = document.createElement('img');
+      img.src = imgSrc;
+      img.alt = src.name || 'Reference image';
+      chip.appendChild(img);
+    }
+    const meta = document.createElement('div');
+    meta.className = 'chip-meta';
+    const name = document.createElement('div');
+    name.className = 'small chip-name';
+    name.textContent = src.label || src.value || src.name || 'Image';
+    const actions = document.createElement('div');
+    actions.className = 'chip-actions';
+    const type = document.createElement('span');
+    type.className = 'type';
+    type.textContent = src.type === 'url' ? 'URL' : 'Local';
+    const removeBtn = document.createElement('button');
+    removeBtn.textContent = 'Remove';
+    removeBtn.addEventListener('click', () => {
+      pipelineImageSources.splice(idx, 1);
+      renderPipelineImageSources();
+      scheduleSave();
+    });
+    actions.appendChild(type);
+    actions.appendChild(removeBtn);
+    meta.appendChild(name);
+    meta.appendChild(actions);
+    chip.appendChild(meta);
+    pipelineImageListEl.appendChild(chip);
+  });
+};
+
+const renderPipelineMotionVideoSources = () => {
+  if (!pipelineMotionVideoListEl) return;
+  pipelineMotionVideoListEl.innerHTML = '';
+  if (!pipelineMotionVideoSources.length) {
+    pipelineMotionVideoListEl.innerHTML = '<div class="small">No motion video added.</div>';
+    return;
+  }
+  pipelineMotionVideoSources.forEach((src, idx) => {
+    const chip = document.createElement('div');
+    chip.className = 'image-chip';
+    const previewUrl = src.preview || (src.path ? `file://${src.path}` : src.uploadedUrl || src.value || '');
+    if (previewUrl) {
+      const media = document.createElement('video');
+      media.src = previewUrl;
+      media.muted = true;
+      media.loop = true;
+      media.playsInline = true;
+      media.autoplay = true;
+      media.style.width = '84px';
+      media.style.height = '84px';
+      media.style.objectFit = 'cover';
+      media.style.borderRadius = '10px';
+      media.style.border = '1px solid var(--border)';
+      chip.appendChild(media);
+    }
+    const meta = document.createElement('div');
+    meta.className = 'chip-meta';
+    const name = document.createElement('div');
+    name.className = 'small chip-name';
+    name.textContent = src.label || src.value || src.name || 'Video';
+    const actions = document.createElement('div');
+    actions.className = 'chip-actions';
+    const type = document.createElement('span');
+    type.className = 'type';
+    type.textContent = src.type === 'url' ? 'URL' : 'Local';
+    const removeBtn = document.createElement('button');
+    removeBtn.textContent = 'Remove';
+    removeBtn.addEventListener('click', () => {
+      pipelineMotionVideoSources.splice(idx, 1);
+      renderPipelineMotionVideoSources();
+      scheduleSave();
+    });
+    actions.appendChild(type);
+    actions.appendChild(removeBtn);
+    meta.appendChild(name);
+    meta.appendChild(actions);
+    chip.appendChild(meta);
+    pipelineMotionVideoListEl.appendChild(chip);
+  });
+};
+
+const renderPipelineGeneratedImages = () => {
+  if (!pipelineGeneratedListEl) return;
+  pipelineGeneratedListEl.innerHTML = '';
+  if (!pipelineGeneratedImageUrls.length) {
+    pipelineGeneratedListEl.innerHTML = '<div class="small">No generated images yet.</div>';
+    if (pipelineSelectedImageStatus) {
+      pipelineSelectedImageStatus.textContent = 'No generated image selected yet.';
+    }
+    return;
+  }
+  pipelineGeneratedImageUrls.forEach((url, idx) => {
+    const card = document.createElement('div');
+    card.className = 'result-item';
+    const img = document.createElement('img');
+    img.src = url;
+    img.alt = `Generated ${idx + 1}`;
+    img.style.cursor = 'zoom-in';
+    img.addEventListener('click', () => showPreviewImage(url));
+    card.appendChild(img);
+    const actions = document.createElement('div');
+    actions.className = 'history-actions';
+    const pickBtn = document.createElement('button');
+    pickBtn.className = pipelineSelectedImageUrl === url ? '' : 'secondary';
+    pickBtn.textContent = pipelineSelectedImageUrl === url ? 'Selected' : 'Use this image';
+    pickBtn.addEventListener('click', () => {
+      pipelineSelectedImageUrl = url;
+      renderPipelineGeneratedImages();
+      scheduleSave();
+    });
+    actions.appendChild(pickBtn);
+    card.appendChild(actions);
+    pipelineGeneratedListEl.appendChild(card);
+  });
+  if (pipelineSelectedImageStatus) {
+    pipelineSelectedImageStatus.textContent = pipelineSelectedImageUrl
+      ? 'Selected image is ready for Kling step.'
+      : 'Pick one generated image to continue.';
+  }
+};
+
 const isVideoUrl = (url = '') => /\.(mp4|mov|webm)(\?|$)/i.test(url);
 const isAudioUrl = (url = '') => /\.(mp3|wav|m4a|aac|ogg|flac)(\?|$)/i.test(url);
 const isLikelyVideoUrl = (url = '') =>
   isVideoUrl(url) || /\.m3u8(\?|$)/i.test(url) || /[?&](mediaType|type)=video/i.test(url);
+const isDirectPublicImageUrl = (url = '') =>
+  isHttpUrl(url) && /\.(png|jpe?g|webp|bmp|gif|avif)(\?|$)/i.test(String(url || '').trim());
+const isGoogleDriveLikeUrl = (url = '') =>
+  /^https?:\/\/(?:drive|docs)\.google\.com\//i.test(String(url || '').trim()) ||
+  /^https?:\/\/[^/]*googleusercontent\.com\//i.test(String(url || '').trim());
+const isDirectPublicVideoUrl = (url = '') =>
+  (isHttpUrl(url) && /\.(mp4|mov|webm|m4v)(\?|$)/i.test(String(url || '').trim())) || isGoogleDriveLikeUrl(url);
+const normalizeGoogleDriveVideoUrl = (value = '') => {
+  const raw = String(value || '').trim();
+  if (!raw || !/^https?:\/\/(?:drive|docs)\.google\.com\//i.test(raw)) return raw;
+  let parsed;
+  try {
+    parsed = new URL(raw);
+  } catch (_err) {
+    return raw;
+  }
+  const fileIdFromPath = parsed.pathname.match(/\/file\/d\/([^/]+)/i)?.[1] || '';
+  const fileIdFromOpen = parsed.searchParams.get('id') || '';
+  const fileId = String(fileIdFromPath || fileIdFromOpen).trim();
+  if (!fileId) return raw;
+  return `https://drive.google.com/uc?export=download&id=${encodeURIComponent(fileId)}`;
+};
+const normalizeKlingMotionMode = (value = '') => {
+  const mode = String(value || '')
+    .trim()
+    .toLowerCase();
+  if (mode === 'pro' || mode === '1080p') return '1080p';
+  if (mode === 'std' || mode === '720p') return '720p';
+  return '720p';
+};
+const isSupportedKlingImageFile = (source = {}) => {
+  const mime = String(source?.mime || source?.blob?.type || '').trim().toLowerCase();
+  const name = String(source?.name || source?.path || source?.localPath || '').trim().toLowerCase();
+  if (mime) return /^image\/(png|jpeg|jpg|webp)$/i.test(mime);
+  return /\.(png|jpe?g|webp)(\?|$)/i.test(name);
+};
+const isSupportedKlingVideoFile = (source = {}) => {
+  const mime = String(source?.mime || source?.blob?.type || '').trim().toLowerCase();
+  const name = String(source?.name || source?.path || source?.localPath || '').trim().toLowerCase();
+  if (mime) return /^video\/(mp4|quicktime|webm|x-m4v)$/i.test(mime);
+  return /\.(mp4|mov|webm|m4v)(\?|$)/i.test(name);
+};
 
 const pickBestKieVideoUrl = (urls = []) => {
   const list = Array.isArray(urls) ? urls.map((u) => String(u || '').trim()).filter(Boolean) : [];
@@ -32457,6 +42631,13 @@ const embedMetadataMarker = (state) => {
     aspect_ratio: state.aspect_ratio,
     resolution: state.resolution,
     output_format: state.output_format,
+    wan_image_n: state.wan_image_n,
+    wan_enable_sequential: state.wan_enable_sequential,
+    wan_thinking_mode: state.wan_thinking_mode,
+    wan_watermark: state.wan_watermark,
+    wan_nsfw_checker: state.wan_nsfw_checker,
+    wan_seed: state.wan_seed,
+    wan_bbox_list: state.wan_bbox_list,
     image_batch_size: state.image_batch_size,
     prompt: state.prompt,
     avatar: state.avatar,
@@ -32511,7 +42692,13 @@ const exportImageWithMetadata = async (url) => {
   }
 };
 
-const uploadLocalFiles = async ({ auto = false, sources = imageSources, touchStages = true, collectCleanup = true } = {}) => {
+const uploadLocalFiles = async ({
+  auto = false,
+  sources = imageSources,
+  touchStages = true,
+  collectCleanup = true,
+  convertRasterToWebp = true
+} = {}) => {
   const isRasterImageMime = (mime = '') => {
     const value = String(mime || '').trim().toLowerCase();
     if (!value.startsWith('image/')) return false;
@@ -32668,8 +42855,10 @@ const uploadLocalFiles = async ({ auto = false, sources = imageSources, touchSta
 
   if (touchStages) setStageState('upload', 'active');
   const fileSources = sources.filter((s) => s.type === 'file');
-  for (const source of fileSources) {
-    await ensureSourceWebpLocal(source);
+  if (convertRasterToWebp) {
+    for (const source of fileSources) {
+      await ensureSourceWebpLocal(source);
+    }
   }
   const needsUpload = (source = {}) => {
     if (!source || source.type !== 'file') return false;
@@ -32785,6 +42974,8 @@ const uploadLocalFiles = async ({ auto = false, sources = imageSources, touchSta
     if (sources === imageSources) renderImages();
     if (sources === avatarSources) renderAvatarImages();
     if (sources === videoSources) renderVideoImages();
+    if (sources === klingMotionImageSources) renderKlingMotionImageSources();
+    if (sources === klingMotionVideoSources) renderKlingMotionVideoSources();
     if (sources === objectSources) renderObjectImages();
     if (!auto && touchStages) {
       if (successCount) setStatus(`Uploaded ${successCount} file(s)`);
@@ -32908,6 +43099,174 @@ const handleVideoFiles = (files) => {
   });
   renderVideoImages();
   ensureVideoBuilderVisible();
+};
+
+const handleKlingMotionImageFiles = (files) => {
+  Array.from(files).forEach(async (file) => {
+    const preview = URL.createObjectURL(file);
+    const hasPath = Boolean(file.path);
+    const entry = {
+      type: 'file',
+      name: file.name,
+      path: hasPath ? file.path : '',
+      localPath: hasPath ? file.path : '',
+      blob: hasPath ? null : file,
+      mime: file.type || '',
+      preview,
+      label: file.name,
+      uploadedUrl: ''
+    };
+    klingMotionImageSources.push(entry);
+    enforceSingleSource(klingMotionImageSources);
+    if (!hasPath && window.electronAPI?.persistBlobFile) {
+      try {
+        const arrBuf = await file.arrayBuffer();
+        const res = await window.electronAPI.persistBlobFile({
+          name: file.name,
+          data: Array.from(new Uint8Array(arrBuf))
+        });
+        if (res.success && res.path) {
+          entry.path = res.path;
+          entry.localPath = res.path;
+          entry.blob = null;
+        }
+      } catch (err) {
+        log(`Persist Kling image blob error: ${err.message}`);
+      }
+    }
+  });
+  renderKlingMotionImageSources();
+  scheduleSave();
+};
+
+const handleKlingMotionVideoFiles = (files) => {
+  Array.from(files).forEach(async (file) => {
+    const preview = URL.createObjectURL(file);
+    const hasPath = Boolean(file.path);
+    const entry = {
+      type: 'file',
+      name: file.name,
+      path: hasPath ? file.path : '',
+      localPath: hasPath ? file.path : '',
+      blob: hasPath ? null : file,
+      mime: file.type || '',
+      preview,
+      label: file.name,
+      uploadedUrl: ''
+    };
+    klingMotionVideoSources.push(entry);
+    enforceSingleSource(klingMotionVideoSources);
+    if (!hasPath && window.electronAPI?.persistBlobFile) {
+      try {
+        const arrBuf = await file.arrayBuffer();
+        const res = await window.electronAPI.persistBlobFile({
+          name: file.name,
+          data: Array.from(new Uint8Array(arrBuf))
+        });
+        if (res.success && res.path) {
+          entry.path = res.path;
+          entry.localPath = res.path;
+          entry.blob = null;
+        }
+      } catch (err) {
+        log(`Persist Kling video blob error: ${err.message}`);
+      }
+    }
+  });
+  renderKlingMotionVideoSources();
+  scheduleSave();
+};
+
+const addPipelineImageUrl = (value = '') => {
+  const url = String(value || '').trim();
+  if (!url) return;
+  pipelineImageSources.push({ type: 'url', value: url, label: url, uploadedUrl: '' });
+  renderPipelineImageSources();
+  scheduleSave();
+};
+
+const addPipelineMotionVideoUrl = (value = '') => {
+  const url = String(value || '').trim();
+  if (!url) return;
+  pipelineMotionVideoSources.push({ type: 'url', value: url, label: url, uploadedUrl: '' });
+  enforceSingleSource(pipelineMotionVideoSources);
+  renderPipelineMotionVideoSources();
+  scheduleSave();
+};
+
+const handlePipelineImageFiles = (files) => {
+  Array.from(files).forEach(async (file) => {
+    const preview = URL.createObjectURL(file);
+    const hasPath = Boolean(file.path);
+    const entry = {
+      type: 'file',
+      name: file.name,
+      path: hasPath ? file.path : '',
+      localPath: hasPath ? file.path : '',
+      blob: hasPath ? null : file,
+      mime: file.type || '',
+      preview,
+      label: file.name,
+      uploadedUrl: ''
+    };
+    pipelineImageSources.push(entry);
+    if (!hasPath && window.electronAPI?.persistBlobFile) {
+      try {
+        const arrBuf = await file.arrayBuffer();
+        const res = await window.electronAPI.persistBlobFile({
+          name: file.name,
+          data: Array.from(new Uint8Array(arrBuf))
+        });
+        if (res.success && res.path) {
+          entry.path = res.path;
+          entry.localPath = res.path;
+          entry.blob = null;
+        }
+      } catch (err) {
+        log(`Persist pipeline image blob error: ${err.message}`);
+      }
+    }
+  });
+  renderPipelineImageSources();
+  scheduleSave();
+};
+
+const handlePipelineMotionVideoFiles = (files) => {
+  Array.from(files).forEach(async (file) => {
+    const preview = URL.createObjectURL(file);
+    const hasPath = Boolean(file.path);
+    const entry = {
+      type: 'file',
+      name: file.name,
+      path: hasPath ? file.path : '',
+      localPath: hasPath ? file.path : '',
+      blob: hasPath ? null : file,
+      mime: file.type || '',
+      preview,
+      label: file.name,
+      uploadedUrl: ''
+    };
+    pipelineMotionVideoSources.push(entry);
+    enforceSingleSource(pipelineMotionVideoSources);
+    if (!hasPath && window.electronAPI?.persistBlobFile) {
+      try {
+        const arrBuf = await file.arrayBuffer();
+        const res = await window.electronAPI.persistBlobFile({
+          name: file.name,
+          data: Array.from(new Uint8Array(arrBuf))
+        });
+        if (res.success && res.path) {
+          entry.path = res.path;
+          entry.localPath = res.path;
+          entry.blob = null;
+        }
+      } catch (err) {
+        log(`Persist pipeline video blob error: ${err.message}`);
+      }
+    }
+  });
+  renderPipelineMotionVideoSources();
+  scheduleSave();
 };
 
 const createObjectThumb = async (file) => {
@@ -33075,9 +43434,10 @@ const setObjectEnvStatus = (text = '', isError = false) => {
 
 const envPanelLogLine = (text = '') => {
   if (!envPanelLog) return;
+  const stickBottom = shouldStickToBottom(envPanelLog);
   const stamp = new Date().toLocaleTimeString();
   envPanelLog.textContent = `${envPanelLog.textContent}${envPanelLog.textContent ? '\n' : ''}[${stamp}] ${text}`;
-  envPanelLog.scrollTop = envPanelLog.scrollHeight;
+  if (stickBottom) envPanelLog.scrollTop = envPanelLog.scrollHeight;
 };
 
 const envSetStageState = (stageKey, state) => {
@@ -33850,11 +44210,23 @@ const buildPayload = ({
   });
 
   const model = (modelInput?.value || '').trim() || 'nano-banana-pro';
+  const isWanImagePro = isWanImageProModel(model);
   const isSeedreamImageEdit =
     model === 'seedream/4.5-edit' || model === 'seedream/5-lite-image-to-image';
   const aspectRatio = aspectRatioSelect?.value || 'auto';
   const seedreamAspectRatio = aspectRatio === 'auto' ? '1:1' : aspectRatio;
-  const input = isSeedreamImageEdit
+  const input = isWanImagePro
+    ? {
+        prompt: finalPrompt,
+        n: normalizeWanImageN(wanImageCountInput?.value, !!wanEnableSequentialInput?.checked),
+        enable_sequential: !!wanEnableSequentialInput?.checked,
+        resolution: resolutionSelect.value || '2K',
+        thinking_mode: !!wanThinkingModeInput?.checked,
+        watermark: !!wanWatermarkInput?.checked,
+        nsfw_checker: !!wanNsfwCheckerInput?.checked,
+        seed: normalizeWanImageSeed(wanSeedInput?.value)
+      }
+    : isSeedreamImageEdit
     ? {
         prompt: finalPrompt,
         quality: 'basic',
@@ -33866,6 +44238,20 @@ const buildPayload = ({
         resolution: resolutionSelect.value || '1K',
         output_format: formatSelect.value || 'png'
       };
+  if (isWanImagePro) {
+    const bboxRaw = String(wanBboxListInput?.value || '').trim();
+    if (bboxRaw) {
+      try {
+        const parsed = JSON.parse(bboxRaw);
+        if (!Array.isArray(parsed)) {
+          throw new Error('bbox_list must be a JSON array');
+        }
+        input.bbox_list = parsed;
+      } catch (err) {
+        throw new Error(`Invalid bbox_list JSON: ${err.message}`);
+      }
+    }
+  }
 
   const invalidImageUrls = imageSources
     .filter((s) => s.type === 'url' && s.value)
@@ -33930,7 +44316,9 @@ const buildPayload = ({
     input.prompt = `${input.prompt}\n\nUse the last image strictly as outfit reference; make her wear those clothes. No people in that reference image.`;
   }
   if (urlImages.length) {
-    if (isSeedreamImageEdit) {
+    if (isWanImagePro) {
+      input.input_urls = urlImages;
+    } else if (isSeedreamImageEdit) {
       input.image_urls = urlImages;
     } else {
       input.image_input = urlImages;
@@ -34133,6 +44521,102 @@ const compressImageToWebp = async (url, targetHeight = 1000) => {
   if (!webpBlob) throw new Error('WebP conversion failed');
   const dataUrl = canvas.toDataURL('image/webp', 0.9);
   return { blob: webpBlob, dataUrl };
+};
+
+const cropBlobToAspectWebp = async (blob, targetWidth = 9, targetHeight = 16) => {
+  if (!(blob instanceof Blob)) throw new Error('No image blob provided');
+  const targetAspect = Math.max(0.01, Number(targetWidth || 9) / Math.max(1, Number(targetHeight || 16)));
+  const bitmap = await createImageBitmap(blob);
+  const srcWidth = Math.max(1, Number(bitmap.width) || 1);
+  const srcHeight = Math.max(1, Number(bitmap.height) || 1);
+  const srcAspect = srcWidth / srcHeight;
+
+  let cropW = srcWidth;
+  let cropH = srcHeight;
+  if (srcAspect > targetAspect) {
+    cropW = Math.max(1, Math.round(srcHeight * targetAspect));
+  } else if (srcAspect < targetAspect) {
+    cropH = Math.max(1, Math.round(srcWidth / targetAspect));
+  }
+  const sx = Math.max(0, Math.floor((srcWidth - cropW) / 2));
+  const sy = Math.max(0, Math.floor((srcHeight - cropH) / 2));
+
+  const canvas = document.createElement('canvas');
+  canvas.width = cropW;
+  canvas.height = cropH;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Canvas not available for crop');
+  ctx.drawImage(bitmap, sx, sy, cropW, cropH, 0, 0, cropW, cropH);
+  const outBlob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/webp', 0.92));
+  if (!outBlob) throw new Error('9:16 crop conversion failed');
+  return outBlob;
+};
+
+const convertBlobToPng = async (blob) => {
+  if (!(blob instanceof Blob)) throw new Error('No image blob provided');
+  const bitmap = await createImageBitmap(blob);
+  const width = Math.max(1, Number(bitmap.width) || 1);
+  const height = Math.max(1, Number(bitmap.height) || 1);
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Canvas not available for PNG conversion');
+  ctx.drawImage(bitmap, 0, 0, width, height);
+  const outBlob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+  if (!outBlob) throw new Error('PNG conversion failed');
+  return outBlob;
+};
+
+const ensurePipelineImageCroppedTo916 = async (sourceUrl = '', { apiKey = '' } = {}) => {
+  const url = String(sourceUrl || '').trim();
+  if (!isHttpUrl(url)) throw new Error('Select a valid image URL first');
+  if (pipelineCroppedImageCache.has(url)) {
+    return String(pipelineCroppedImageCache.get(url) || '').trim();
+  }
+  const key = String(apiKey || '').trim() || requireKey();
+  if (!key) throw new Error('Save your API key first');
+  const sourceBlob = await loadImageBlobWithFallback(url);
+  const croppedBlob = await cropBlobToAspectWebp(sourceBlob, 9, 16);
+  const remoteUrl = await uploadBlobToKie(
+    croppedBlob,
+    `pipeline-9x16-${Date.now()}.webp`,
+    key,
+    'images/pipeline'
+  );
+  pipelineCroppedImageCache.set(url, remoteUrl);
+  return remoteUrl;
+};
+
+const ensurePipelineImageAsPng = async (sourceUrl = '', { apiKey = '' } = {}) => {
+  const url = String(sourceUrl || '').trim();
+  if (!isHttpUrl(url)) throw new Error('Select a valid image URL first');
+  if (pipelinePngImageCache.has(url)) {
+    return String(pipelinePngImageCache.get(url) || '').trim();
+  }
+  const key = String(apiKey || '').trim() || requireKey();
+  if (!key) throw new Error('Save your API key first');
+  const sourceBlob = await loadImageBlobWithFallback(url);
+  const pngBlob = await convertBlobToPng(sourceBlob);
+  const remoteUrl = await uploadBlobToKie(
+    pngBlob,
+    `pipeline-png-${Date.now()}.png`,
+    key,
+    'images/pipeline'
+  );
+  let finalUrl = String(remoteUrl || '').trim();
+  if (!isDirectPublicImageUrl(finalUrl)) {
+    const rehosted = await ensureKieAccessibleImageUrl(finalUrl, {
+      apiKey: key,
+      uploadPath: 'images/pipeline'
+    });
+    finalUrl = String(rehosted || finalUrl).trim();
+  }
+  if (!isDirectPublicImageUrl(finalUrl)) {
+    throw new Error('PNG output is not a direct public image URL');
+  }
+  pipelinePngImageCache.set(url, finalUrl);
+  return finalUrl;
 };
 
 const uploadBlobToKie = async (blob, name, apiKey, uploadPath = 'images/avatar') => {
@@ -34435,6 +44919,154 @@ const buildVideoPayload = async () => {
   return payload;
 };
 
+const buildKlingMotionPayload = async () => {
+  const model = (klingMotionModelInput?.value || '').trim() || 'kling-3.0/motion-control';
+  const prompt = appendKlingAlwaysSentPrompt(String(klingMotionPromptInput?.value || '').trim());
+  const mode = normalizeKlingMotionMode(klingMotionModeSelect?.value || '720p');
+  const characterOrientation = String(klingMotionCharacterOrientationSelect?.value || 'video').trim() || 'video';
+  const backgroundSource = String(klingMotionBackgroundSourceSelect?.value || 'input_video').trim() || 'input_video';
+  const callbackUrl = String(klingMotionCallbackUrlInput?.value || '').trim();
+
+  const invalidImageUrls = klingMotionImageSources
+    .filter((s) => s.type === 'url' && s.value)
+    .map((s) => s.value)
+    .filter((url) => !isHttpUrl(url));
+  if (invalidImageUrls.length) {
+    throw new Error('Reference image URL must start with http:// or https://');
+  }
+  const invalidVideoUrls = klingMotionVideoSources
+    .filter((s) => s.type === 'url' && s.value)
+    .map((s) => s.value)
+    .filter((url) => !isHttpUrl(url));
+  if (invalidVideoUrls.length) {
+    throw new Error('Reference video URL must start with http:// or https://');
+  }
+
+  const inputUrls = klingMotionImageSources
+    .map((s) => s.uploadedUrl || (s.type === 'url' ? s.value : ''))
+    .filter((url) => isHttpUrl(url))
+    .slice(-1);
+  const videoUrls = klingMotionVideoSources
+    .map((s) => s.uploadedUrl || (s.type === 'url' ? s.value : ''))
+    .filter((url) => isHttpUrl(url))
+    .slice(-1);
+
+  if (!inputUrls.length) {
+    throw new Error('Add one reference image (URL or uploaded file)');
+  }
+  if (!videoUrls.length) {
+    throw new Error('Add one reference motion video (URL or uploaded file)');
+  }
+  if (!isDirectPublicImageUrl(inputUrls[0])) {
+    throw new Error('Reference image must be a direct public image URL (png/jpg/webp).');
+  }
+  if (!isDirectPublicVideoUrl(videoUrls[0])) {
+    throw new Error('Reference motion video must be a direct public video URL (mp4/mov/webm).');
+  }
+
+  const payload = {
+    model,
+    input: {
+      input_urls: inputUrls,
+      video_urls: videoUrls,
+      mode,
+      character_orientation: characterOrientation,
+      background_source: backgroundSource
+    }
+  };
+  if (prompt) payload.input.prompt = prompt;
+  if (callbackUrl) payload.callBackUrl = callbackUrl;
+  return payload;
+};
+
+const buildPipelineImagePayload = async () => {
+  const prompt = String(pipelineImagePromptInput?.value || '').trim();
+  if (!prompt) throw new Error('Image prompt is required');
+  const model = String(pipelineImageModelInput?.value || 'nano-banana-pro').trim() || 'nano-banana-pro';
+  const aspectRatio = pipelineImageAspectRatioSelect?.value || 'auto';
+  const resolution = pipelineImageResolutionSelect?.value || '1K';
+  const outputFormat = pipelineImageFormatSelect?.value || 'png';
+  const isSeedreamImageEdit =
+    model === 'seedream/4.5-edit' || model === 'seedream/5-lite-image-to-image';
+  const isWanImagePro = isWanImageProModel(model);
+
+  const invalidUrls = pipelineImageSources
+    .filter((s) => s.type === 'url' && s.value)
+    .map((s) => s.value)
+    .filter((url) => !isHttpUrl(url));
+  if (invalidUrls.length) {
+    throw new Error('Image reference URLs must start with http:// or https://');
+  }
+  const refs = pipelineImageSources
+    .map((s) => s.uploadedUrl || (s.type === 'url' ? s.value : ''))
+    .filter((url) => isHttpUrl(url));
+
+  const seedreamAspectRatio = aspectRatio === 'auto' ? '1:1' : aspectRatio;
+  const input = isWanImagePro
+    ? {
+        prompt,
+        n: 1,
+        enable_sequential: false,
+        resolution,
+        thinking_mode: false,
+        watermark: false,
+        seed: 0
+      }
+    : isSeedreamImageEdit
+    ? {
+        prompt,
+        quality: 'basic',
+        aspect_ratio: seedreamAspectRatio
+      }
+    : {
+        prompt,
+        aspect_ratio: aspectRatio,
+        resolution,
+        output_format: outputFormat
+      };
+
+  if (refs.length) {
+    if (isWanImagePro) input.input_urls = refs;
+    else if (isSeedreamImageEdit) input.image_urls = refs;
+    else input.image_input = refs;
+  } else if (isSeedreamImageEdit) {
+    throw new Error('Seedream image editing requires at least one source image');
+  }
+  return { model, input };
+};
+
+const buildPipelineKlingPayload = async () => {
+  const selected = String(pipelineSelectedImageUrl || '').trim();
+  if (!isHttpUrl(selected)) throw new Error('Select a generated image first');
+  const invalidVideoUrls = pipelineMotionVideoSources
+    .filter((s) => s.type === 'url' && s.value)
+    .map((s) => s.value)
+    .filter((url) => !isHttpUrl(url));
+  if (invalidVideoUrls.length) {
+    throw new Error('Motion video URL must start with http:// or https://');
+  }
+  const motionVideoUrl = pipelineMotionVideoSources
+    .map((s) => s.uploadedUrl || (s.type === 'url' ? s.value : ''))
+    .find((url) => isHttpUrl(url));
+  if (!motionVideoUrl) throw new Error('Add one motion reference video');
+
+  const payload = {
+    model: String(pipelineKlingModelInput?.value || 'kling-3.0/motion-control').trim() || 'kling-3.0/motion-control',
+    input: {
+      input_urls: [selected],
+      video_urls: [motionVideoUrl],
+      mode: normalizeKlingMotionMode(pipelineKlingModeSelect?.value || klingMotionModeSelect?.value || '720p'),
+      character_orientation: String(pipelineKlingCharacterOrientationSelect?.value || 'video').trim() || 'video',
+      background_source: String(pipelineKlingBackgroundSourceSelect?.value || 'input_video').trim() || 'input_video'
+    }
+  };
+  const prompt = appendKlingAlwaysSentPrompt(String(pipelineKlingPromptInput?.value || '').trim());
+  if (prompt) payload.input.prompt = prompt;
+  const callback = String(pipelineKlingCallbackUrlInput?.value || '').trim();
+  if (callback) payload.callBackUrl = callback;
+  return payload;
+};
+
 const buildOutfitPayload = ({ theme = '' }) => {
   const avatar = getActiveAvatar();
   if (!avatar) throw new Error('Select an avatar before generating outfit');
@@ -34460,14 +45092,39 @@ const buildOutfitPayload = ({ theme = '' }) => {
 
   const final = promptParts.join('\n\n');
   const model = (modelInput?.value || '').trim() || 'nano-banana-pro';
+  const isWanImagePro = isWanImageProModel(model);
   const isSeedreamImageEdit =
     model === 'seedream/4.5-edit' || model === 'seedream/5-lite-image-to-image';
   const aspectRatio = aspectRatioSelect?.value || 'auto';
   const seedreamAspectRatio = aspectRatio === 'auto' ? '1:1' : aspectRatio;
 
+  const wanInput = {
+    prompt: final,
+    input_urls: avatarUrls,
+    n: normalizeWanImageN(wanImageCountInput?.value, !!wanEnableSequentialInput?.checked),
+    enable_sequential: !!wanEnableSequentialInput?.checked,
+    resolution: resolutionSelect.value || '2K',
+    thinking_mode: !!wanThinkingModeInput?.checked,
+    watermark: !!wanWatermarkInput?.checked,
+    nsfw_checker: !!wanNsfwCheckerInput?.checked,
+    seed: normalizeWanImageSeed(wanSeedInput?.value)
+  };
+  const bboxRaw = String(wanBboxListInput?.value || '').trim();
+  if (isWanImagePro && bboxRaw) {
+    try {
+      const parsed = JSON.parse(bboxRaw);
+      if (!Array.isArray(parsed)) throw new Error('bbox_list must be a JSON array');
+      wanInput.bbox_list = parsed;
+    } catch (err) {
+      throw new Error(`Invalid bbox_list JSON: ${err.message}`);
+    }
+  }
+
   const payload = {
     model,
-    input: isSeedreamImageEdit
+    input: isWanImagePro
+      ? wanInput
+      : isSeedreamImageEdit
       ? {
           prompt: final,
           quality: 'basic',
@@ -37518,6 +48175,7 @@ const normalizePayloadImageUrlsToWebp = async ({ key = '', payload = null, uploa
   const current =
     Array.isArray(input.image_input) ? input.image_input :
     Array.isArray(input.image_urls) ? input.image_urls :
+    Array.isArray(input.input_urls) ? input.input_urls :
     null;
   if (!Array.isArray(current) || !current.length) return payload;
   const cache = new Map();
@@ -37544,6 +48202,7 @@ const normalizePayloadImageUrlsToWebp = async ({ key = '', payload = null, uploa
   }
   if (Array.isArray(input.image_input)) input.image_input = next;
   if (Array.isArray(input.image_urls)) input.image_urls = next;
+  if (Array.isArray(input.input_urls)) input.input_urls = next;
   if (typeof input.image_url === 'string' && String(input.image_url || '').trim()) {
     const single = String(input.image_url || '').trim();
     const convertedSingle = await ensureKieAccessibleImageUrl(single, {
@@ -37554,6 +48213,94 @@ const normalizePayloadImageUrlsToWebp = async ({ key = '', payload = null, uploa
     input.image_url = String(convertedSingle || single).trim() || single;
   }
   return payload;
+};
+
+const getPayloadImageUrlArrayRef = (payload = null) => {
+  if (!payload || typeof payload !== 'object') return { key: '', urls: null };
+  const input = payload.input && typeof payload.input === 'object' ? payload.input : null;
+  if (!input) return { key: '', urls: null };
+  if (Array.isArray(input.image_input)) return { key: 'image_input', urls: input.image_input };
+  if (Array.isArray(input.image_urls)) return { key: 'image_urls', urls: input.image_urls };
+  if (Array.isArray(input.input_urls)) return { key: 'input_urls', urls: input.input_urls };
+  return { key: '', urls: null };
+};
+
+const renderPipelineSubmittedRequestImages = (
+  urls = [],
+  { croppedOriginalUrl = '', croppedUrl = '' } = {}
+) => {
+  if (!pipelineSubmittedImagesWrap || !pipelineSubmittedImagesList) return;
+  const list = Array.isArray(urls)
+    ? urls.map((u) => String(u || '').trim()).filter(Boolean)
+    : [];
+  const show = currentCreateView === 'pipeline' && activeView === 'builder' && list.length > 0;
+  pipelineSubmittedImagesWrap.classList.toggle('hidden', !show);
+  pipelineSubmittedImagesList.innerHTML = '';
+  if (!show) {
+    if (pipelineSubmittedImagesNote) pipelineSubmittedImagesNote.textContent = '';
+    return;
+  }
+  list.forEach((url, idx) => {
+    const chip = document.createElement('div');
+    chip.className = 'image-chip';
+    const img = document.createElement('img');
+    img.src = url;
+    img.alt = `Request image ${idx + 1}`;
+    chip.appendChild(img);
+    const meta = document.createElement('div');
+    meta.className = 'chip-meta';
+    const name = document.createElement('div');
+    name.className = 'small chip-name';
+    const isLast = idx === list.length - 1;
+    const isCroppedLast = isLast && !!croppedUrl && url === croppedUrl;
+    name.textContent = isCroppedLast ? `Image ${idx + 1} (last, 9:16)` : `Image ${idx + 1}`;
+    const actions = document.createElement('div');
+    actions.className = 'chip-actions';
+    if (isCroppedLast) {
+      const badge = document.createElement('span');
+      badge.className = 'type';
+      badge.textContent = '9:16 cropped';
+      actions.appendChild(badge);
+    }
+    meta.appendChild(name);
+    meta.appendChild(actions);
+    chip.appendChild(meta);
+    pipelineSubmittedImagesList.appendChild(chip);
+  });
+  if (pipelineSubmittedImagesNote) {
+    pipelineSubmittedImagesNote.textContent =
+      croppedUrl && croppedOriginalUrl
+        ? 'Last request image was auto-cropped to 9:16 before submit.'
+        : 'Showing image URLs included in this request payload.';
+  }
+};
+
+const preparePipelineStepOnePayload = async ({ payload = null, key = '' } = {}) => {
+  const current = payload && typeof payload === 'object' ? payload : null;
+  if (!current) return payload;
+  const ref = getPayloadImageUrlArrayRef(current);
+  const urls = Array.isArray(ref.urls) ? ref.urls : null;
+  if (!urls || !urls.length) {
+    renderPipelineSubmittedRequestImages([]);
+    return current;
+  }
+
+  let croppedOriginalUrl = '';
+  let croppedUrl = '';
+  const lastIdx = urls.length - 1;
+  const lastUrl = String(urls[lastIdx] || '').trim();
+  if (isHttpUrl(lastUrl)) {
+    setStatus('Preparing request images (crop last to 9:16)...');
+    croppedOriginalUrl = lastUrl;
+    croppedUrl = await ensurePipelineImageCroppedTo916(lastUrl, { apiKey: key });
+    if (!isHttpUrl(croppedUrl)) {
+      throw new Error('Failed to crop last request image to 9:16');
+    }
+    urls[lastIdx] = croppedUrl;
+  }
+
+  renderPipelineSubmittedRequestImages(urls, { croppedOriginalUrl, croppedUrl });
+  return current;
 };
 
 const submitCreateTaskRequest = async ({ key, payload }) => {
@@ -37679,31 +48426,40 @@ const applyObjectEnvironmentResult = (urls, taskId) => {
   pendingObjectEnvironment = null;
 };
 
-const applyJobStateToStages = (state) => {
+const applyJobStateToStages = (state, scope = 'main') => {
+  const setStage = scope === 'kling' ? setKlingStageState : setStageState;
+  const markDone = scope === 'kling' ? markKlingStageDoneThrough : markStageDoneThrough;
   // Upload and submit are already finished when querying a task
-  setStageState('upload', 'done');
-  setStageState('submit', 'done');
+  setStage('upload', 'done');
+  setStage('submit', 'done');
   if (state === 'waiting' || state === 'queuing') {
-    setStageState('queue', 'active');
-    setStageState('generate', '');
-    setStageState('complete', '');
+    setStage('queue', 'active');
+    setStage('generate', '');
+    setStage('complete', '');
   } else if (state === 'generating') {
-    setStageState('queue', 'done');
-    setStageState('generate', 'active');
-    setStageState('complete', '');
+    setStage('queue', 'done');
+    setStage('generate', 'active');
+    setStage('complete', '');
   } else if (state === 'success') {
-    markStageDoneThrough('complete');
+    markDone('complete');
   } else if (state === 'fail') {
-    setStageState('queue', 'done');
-    setStageState('generate', 'error');
+    setStage('queue', 'done');
+    setStage('generate', 'error');
   } else {
-    setStageState('queue', 'active');
+    setStage('queue', 'active');
   }
 };
 
-const queryTask = async (taskId, fromAutoPoll = false) => {
+const queryTask = async (taskId, fromAutoPoll = false, scope = 'main') => {
+  const setScopedStatus = scope === 'kling' ? setKlingStatus : setStatus;
+  const setScopedResults = scope === 'kling' ? renderKlingResults : (urls) => setResults(urls, { mediaType: urls.some((u) => isVideoUrl(u)) ? 'video' : '' });
+  const setScopedStage = scope === 'kling' ? setKlingStageState : setStageState;
   const key = requireKey();
   if (!key) return;
+  if (scope === 'kling' && klingCurrentTaskEl) {
+    klingCurrentTaskId = String(taskId || '').trim();
+    klingCurrentTaskEl.textContent = klingCurrentTaskId ? `Task: ${klingCurrentTaskId}` : '';
+  }
 
   try {
     const res = await fetch(`${API_BASE}/jobs/recordInfo?taskId=${encodeURIComponent(taskId)}`, {
@@ -37711,17 +48467,17 @@ const queryTask = async (taskId, fromAutoPoll = false) => {
     });
     const data = await res.json();
     if (data.code !== 200) {
-      setStatus(`Error ${data.code}: ${data.message || 'Unknown error'}`, true);
+      setScopedStatus(`Error ${data.code}: ${data.message || 'Unknown error'}`, true);
       log(`Query failed: ${data.message || 'Unknown error'}`);
       stopPolling();
-      setStageState('queue', 'error');
+      setScopedStage('queue', 'error');
       return;
     }
 
     const info = data.data || {};
     const state = info.state || 'unknown';
     const updated = info.updateTime ? new Date(info.updateTime).toLocaleTimeString() : null;
-    applyJobStateToStages(state);
+    applyJobStateToStages(state, scope);
     if (pendingObjectEnvironment?.taskId === taskId) {
       applyEnvJobState(state);
     }
@@ -37729,22 +48485,25 @@ const queryTask = async (taskId, fromAutoPoll = false) => {
 
     if (state === 'waiting' || state === 'queuing') {
       const text = `In queue — ${state} (${percent}%)${updated ? ` (updated ${updated})` : ''}`;
-      setStatus(text);
+      setScopedStatus(text);
       log(`Task ${taskId} queued (${state}).`);
     } else if (state === 'generating') {
       const text = `Generating (${percent}%)${updated ? ` (updated ${updated})` : ''}`;
-      setStatus(text);
+      setScopedStatus(text);
       log(`Task ${taskId} generating.`);
     } else if (state === 'success') {
       stopPolling();
       const urls = parseResultUrls(info.resultJson);
       const text = `Success — ${urls.length} result(s) ready${updated ? ` (updated ${updated})` : ''}`;
-      setStatus(text);
+      setScopedStatus(text);
       log(`Success: received ${urls.length} result URL(s).`);
       const durationMs = Number(info.costTime || (info.completeTime && info.createTime ? info.completeTime - info.createTime : 0));
       updateModelDuration(info.model, durationMs);
       const hasVideo = urls.some((u) => isVideoUrl(u));
-      setResults(urls, { mediaType: hasVideo ? 'video' : '' });
+      setScopedResults(urls);
+      if (scope === 'kling' && !saveRestoreInProgress) {
+        scheduleSave();
+      }
       applyObjectEnvironmentResult(urls, taskId);
       if (!hasVideo) {
         const thumbs = [];
@@ -37772,7 +48531,7 @@ const queryTask = async (taskId, fromAutoPoll = false) => {
       const msg = info.failMsg || 'Generation failed';
       const code = info.failCode ? ` (${info.failCode})` : '';
       const text = `Failed${code}: ${msg}${updated ? ` (updated ${updated})` : ''}`;
-      setStatus(text, true);
+      setScopedStatus(text, true);
       log(`Task ${taskId} failed${code ? ` code ${code}` : ''}: ${msg}`);
       if (pendingObjectEnvironment?.taskId === taskId) {
         pendingObjectEnvironment = null;
@@ -37781,28 +48540,31 @@ const queryTask = async (taskId, fromAutoPoll = false) => {
         envSetStageState('generate', 'error');
         envPanelLogLine(`Failed: ${msg}`);
       }
-      renderResults([]);
+      if (scope === 'kling') renderKlingResults([]);
+      else renderResults([]);
       await cleanupSupabaseUploads('task-fail');
     } else if (!fromAutoPoll) {
       const text = `State: ${state} (${percent}%)${updated ? ` (updated ${updated})` : ''}`;
-      setStatus(text);
+      setScopedStatus(text);
       log(`Task ${taskId} state: ${state}`);
-      renderResults([]);
+      if (scope === 'kling') renderKlingResults([]);
+      else renderResults([]);
     }
   } catch (err) {
-    setStatus('Network error', true);
+    setScopedStatus('Network error', true);
     log(`Network error: ${err.message}`);
     stopPolling();
-    setStageState('generate', 'error');
+    setScopedStage('generate', 'error');
   }
 };
 
-const startPolling = (taskId) => {
+const startPolling = (taskId, scope = 'main') => {
   stopPolling();
-  pollTimer = setInterval(() => queryTask(taskId, true), 2200);
+  pollTimer = setInterval(() => queryTask(taskId, true, scope), 2200);
   if (slowTimer) clearTimeout(slowTimer);
   slowTimer = setTimeout(() => {
-    setStatus('Taking longer than expected. You can cancel or retry.', true);
+    if (scope === 'kling') setKlingStatus('Taking longer than expected. You can cancel or retry.', true);
+    else setStatus('Taking longer than expected. You can cancel or retry.', true);
     log('Task taking longer than expected. Consider cancel/retry.');
   }, 60000);
 };
@@ -37905,6 +48667,221 @@ const createVideoTask = async () => {
   }
 };
 
+const createKlingMotionTask = async () => {
+  const key = requireKey();
+  if (!key) return;
+
+  const invalidImageFiles = klingMotionImageSources.filter(
+    (s) => s.type === 'file' && (s.path || s.localPath || s.blob) && !isSupportedKlingImageFile(s)
+  );
+  if (invalidImageFiles.length) {
+    setKlingStatus('Kling image must be PNG, JPG, or WEBP', true);
+    log('Kling image upload rejected: only PNG/JPG/WEBP are accepted.');
+    return;
+  }
+  const invalidVideoFiles = klingMotionVideoSources.filter(
+    (s) => s.type === 'file' && (s.path || s.localPath || s.blob) && !isSupportedKlingVideoFile(s)
+  );
+  if (invalidVideoFiles.length) {
+    setKlingStatus('Kling video must be MP4, MOV, or WEBM', true);
+    log('Kling motion video upload rejected: only MP4/MOV/WEBM are accepted.');
+    return;
+  }
+
+  supabaseCleanup = [];
+  if (slowTimer) clearTimeout(slowTimer);
+  resetKlingStages();
+  setKlingTaskStagesVisible(true);
+  setKlingStageState('upload', 'active');
+
+  try {
+    const imageUpload = await uploadLocalFiles({
+      auto: true,
+      sources: klingMotionImageSources,
+      touchStages: false,
+      convertRasterToWebp: false
+    });
+    if (imageUpload.uploaded) log(`Uploaded ${imageUpload.uploaded} Kling image file(s).`);
+    if (imageUpload.failed) {
+      setKlingStatus('Upload Kling image file first', true);
+      setKlingStageState('upload', 'error');
+      await cleanupSupabaseUploads('kling-motion-image-upload');
+      return;
+    }
+    const videoUpload = await uploadLocalFiles({ auto: true, sources: klingMotionVideoSources, touchStages: false });
+    if (videoUpload.uploaded) log(`Uploaded ${videoUpload.uploaded} Kling video file(s).`);
+    if (videoUpload.failed) {
+      setKlingStatus('Upload Kling motion video file first', true);
+      setKlingStageState('upload', 'error');
+      await cleanupSupabaseUploads('kling-motion-video-upload');
+      return;
+    }
+  } catch (err) {
+    setKlingStatus('Upload local files first', true);
+    log(err.message);
+    setKlingStageState('upload', 'error');
+    await cleanupSupabaseUploads('kling-motion-upload');
+    return;
+  }
+  setKlingStageState('upload', 'done');
+  setKlingStageState('submit', 'active');
+
+  let payload;
+  try {
+    payload = await buildKlingMotionPayload();
+  } catch (err) {
+    setKlingStatus(err.message, true);
+    log(err.message);
+    setKlingStageState('submit', 'error');
+    await cleanupSupabaseUploads('kling-motion-payload');
+    return;
+  }
+
+  setKlingStatus('Submitting Kling motion task...');
+  renderKlingResults([]);
+
+  try {
+    const { taskId } = await submitCreateTaskRequest({ key, payload });
+    if (!taskId) throw new Error('No taskId returned');
+    klingCurrentTaskId = taskId;
+    if (klingCurrentTaskEl) klingCurrentTaskEl.textContent = `Task: ${taskId}`;
+    if (klingMotionTaskIdInput) klingMotionTaskIdInput.value = taskId;
+    setKlingStatus('Queued Kling motion task');
+    log(`Created Kling motion task ${taskId}. Polling...`);
+    setKlingStageState('submit', 'done');
+    setKlingStageState('queue', 'active');
+    startPolling(taskId, 'kling');
+  } catch (err) {
+    const text = String(err?.message || 'Network error').trim() || 'Network error';
+    setKlingStatus(text, true);
+    log(`Create Kling motion failed: ${text}`);
+    setKlingStageState('submit', 'error');
+    await cleanupSupabaseUploads('kling-motion-submit');
+  }
+};
+
+const pipelineGenerateImages = async () => {
+  const key = requireKey();
+  if (!key) return;
+  setStageState('upload', 'active');
+  try {
+    const { uploaded, failed } = await uploadLocalFiles({
+      auto: true,
+      sources: pipelineImageSources,
+      touchStages: false
+    });
+    if (uploaded) log(`Uploaded ${uploaded} pipeline reference image(s).`);
+    if (failed) {
+      setStatus('Upload pipeline reference images first', true);
+      setStageState('upload', 'error');
+      return;
+    }
+  } catch (err) {
+    setStatus('Upload pipeline reference images first', true);
+    log(err.message);
+    setStageState('upload', 'error');
+    return;
+  }
+  setStageState('upload', 'done');
+  setStageState('submit', 'active');
+
+  let payload;
+  try {
+    payload = await buildPipelineImagePayload();
+  } catch (err) {
+    setStatus(err.message, true);
+    log(err.message);
+    setStageState('submit', 'error');
+    return;
+  }
+
+  setStatus('Submitting pipeline image generation...');
+  try {
+    const { taskId } = await submitCreateTaskRequest({ key, payload });
+    setCurrentTask(taskId);
+    setStageState('submit', 'done');
+    setStageState('queue', 'active');
+    const info = await pollTaskUntilTerminal({
+      key,
+      taskId,
+      onState: (state) => {
+        if (state === 'generating') {
+          setStageState('queue', 'done');
+          setStageState('generate', 'active');
+        }
+      }
+    });
+    const urls = parseResultUrls(info.resultJson);
+    if (!urls.length) throw new Error('No generated images returned');
+    pipelineGeneratedImageUrls = urls.filter((url) => isHttpUrl(url));
+    pipelineSelectedImageUrl = pipelineGeneratedImageUrls[0] || '';
+    renderPipelineGeneratedImages();
+    setResults(pipelineGeneratedImageUrls);
+    markStageDoneThrough('complete');
+    setStatus(`Pipeline step 1 complete: ${pipelineGeneratedImageUrls.length} image(s) ready.`);
+    scheduleSave();
+  } catch (err) {
+    setStatus(err.message || 'Pipeline image generation failed', true);
+    setStageState('generate', 'error');
+    log(`Pipeline step 1 failed: ${err.message}`);
+  }
+};
+
+const pipelineCreateKlingVideo = async () => {
+  const key = requireKey();
+  if (!key) return;
+  const invalidVideoFiles = pipelineMotionVideoSources.filter(
+    (s) => s.type === 'file' && (s.path || s.localPath || s.blob) && !isSupportedKlingVideoFile(s)
+  );
+  if (invalidVideoFiles.length) {
+    setStatus('Pipeline motion video must be MP4, MOV, or WEBM', true);
+    log('Pipeline motion video rejected: only MP4/MOV/WEBM are accepted.');
+    return;
+  }
+  setStageState('upload', 'active');
+  try {
+    const { uploaded, failed } = await uploadLocalFiles({
+      auto: true,
+      sources: pipelineMotionVideoSources,
+      touchStages: false
+    });
+    if (uploaded) log(`Uploaded ${uploaded} pipeline motion video file(s).`);
+    if (failed) {
+      setStatus('Upload pipeline motion video first', true);
+      setStageState('upload', 'error');
+      return;
+    }
+  } catch (err) {
+    setStatus('Upload pipeline motion video first', true);
+    log(err.message);
+    setStageState('upload', 'error');
+    return;
+  }
+  setStageState('upload', 'done');
+  setStageState('submit', 'active');
+
+  let payload;
+  try {
+    payload = await buildPipelineKlingPayload();
+  } catch (err) {
+    setStatus(err.message, true);
+    setStageState('submit', 'error');
+    return;
+  }
+  try {
+    const { taskId } = await submitCreateTaskRequest({ key, payload });
+    setCurrentTask(taskId);
+    if (pipelineTaskIdInput) pipelineTaskIdInput.value = taskId;
+    setStatus('Pipeline step 2 submitted. Polling Kling task...');
+    setStageState('submit', 'done');
+    setStageState('queue', 'active');
+    startPolling(taskId);
+  } catch (err) {
+    setStatus(err.message || 'Pipeline Kling submit failed', true);
+    setStageState('submit', 'error');
+  }
+};
+
 const createTask = async () => {
   const key = requireKey();
   if (!key) return;
@@ -37950,6 +48927,9 @@ const createTask = async () => {
   let payload;
   try {
     payload = buildPayload({ objectUrls });
+    if (currentCreateView === 'pipeline') {
+      payload = await preparePipelineStepOnePayload({ payload, key });
+    }
   } catch (err) {
     setStatus(err.message, true);
     log(err.message);
@@ -37957,13 +48937,24 @@ const createTask = async () => {
     return;
   }
 
-  const imageList = payload.input.image_input || payload.input.image_urls || [];
+  const imageList = payload.input.image_input || payload.input.image_urls || payload.input.input_urls || [];
   const batchSize = normalizeImageBatchSize(imageBatchSizeInput?.value);
   log(`Submitting task with ${imageList.length} image URL(s), batch size ${batchSize}.`);
+  const batchPrompt = String(payload?.input?.prompt || '').trim();
 
   setResults([]);
 
   if (batchSize > 1) {
+    batchRunState = Array.from({ length: batchSize }, (_entry, idx) => ({
+      kind: 'Image',
+      title: `Request ${idx + 1}`,
+      prompt: batchPrompt,
+      status: 'pending',
+      taskId: '',
+      urls: [],
+      error: ''
+    }));
+    renderBatchProgress();
     setStatus(`Submitting ${batchSize} tasks at once...`);
     const submitPayload = {
       ...payload,
@@ -37977,21 +48968,46 @@ const createTask = async () => {
 
     try {
       const createSettled = await Promise.allSettled(
-        Array.from({ length: batchSize }, (_v, idx) =>
-          submitCreateTaskRequest({ key, payload: submitPayload }).then((result) => ({ ...result, idx }))
-        )
+        Array.from({ length: batchSize }, (_v, idx) => {
+          if (batchRunState[idx]) {
+            batchRunState[idx].status = 'submitting';
+          }
+          renderBatchProgress();
+          return submitCreateTaskRequest({ key, payload: submitPayload }).then((result) => ({ ...result, idx }));
+        })
       );
 
-      const taskIds = [];
+      const submittedTasks = [];
       const submitErrors = [];
       createSettled.forEach((entry, idx) => {
         if (entry.status === 'fulfilled') {
-          taskIds.push(entry.value.taskId);
+          const taskId = String(entry.value.taskId || '').trim();
+          if (taskId) {
+            submittedTasks.push({ taskId, idx });
+            if (batchRunState[idx]) {
+              batchRunState[idx].taskId = taskId;
+              batchRunState[idx].status = 'queued';
+              batchRunState[idx].error = '';
+            }
+          } else {
+            if (batchRunState[idx]) {
+              batchRunState[idx].status = 'fail';
+              batchRunState[idx].error = 'No taskId returned';
+            }
+            submitErrors.push(`#${idx + 1}: No taskId returned`);
+          }
         } else {
           const msg = entry.reason?.message || String(entry.reason || 'Unknown error');
           submitErrors.push(`#${idx + 1}: ${msg}`);
+          if (batchRunState[idx]) {
+            batchRunState[idx].status = 'fail';
+            batchRunState[idx].error = msg;
+          }
         }
       });
+      renderBatchProgress();
+
+      const taskIds = submittedTasks.map((entry) => entry.taskId);
 
       if (!taskIds.length) {
         const text = submitErrors[0] || 'All submissions failed';
@@ -38015,11 +49031,15 @@ const createTask = async () => {
       let doneCount = 0;
       let generatingStarted = false;
       const pollSettled = await Promise.allSettled(
-        taskIds.map(async (taskId) => {
+        submittedTasks.map(async ({ taskId, idx }) => {
           const info = await pollTaskUntilTerminal({
             key,
             taskId,
             onState: (state) => {
+              if (batchRunState[idx]) {
+                batchRunState[idx].status = state || batchRunState[idx].status;
+              }
+              renderBatchProgress();
               if (!generatingStarted && state === 'generating') {
                 generatingStarted = true;
                 setStageState('queue', 'done');
@@ -38030,9 +49050,15 @@ const createTask = async () => {
           const durationMs = Number(info.costTime || (info.completeTime && info.createTime ? info.completeTime - info.createTime : 0));
           updateModelDuration(info.model, durationMs);
           const urls = parseResultUrls(info.resultJson);
+          if (batchRunState[idx]) {
+            batchRunState[idx].urls = Array.isArray(urls) ? urls : [];
+            batchRunState[idx].status = 'success';
+            batchRunState[idx].error = '';
+          }
+          renderBatchProgress();
           doneCount += 1;
           setStatus(`Generating batch... ${doneCount}/${taskIds.length} completed`);
-          return { taskId, info, urls };
+          return { taskId, idx, info, urls };
         })
       );
 
@@ -38043,9 +49069,15 @@ const createTask = async () => {
           pollSuccess.push(entry.value);
         } else {
           const msg = entry.reason?.message || String(entry.reason || 'Unknown error');
-          pollErrors.push(`task ${taskIds[idx]}: ${msg}`);
+          const submitted = submittedTasks[idx];
+          if (submitted && batchRunState[submitted.idx]) {
+            batchRunState[submitted.idx].status = 'fail';
+            batchRunState[submitted.idx].error = msg;
+          }
+          pollErrors.push(`task ${submitted?.taskId || taskIds[idx] || 'unknown'}: ${msg}`);
         }
       });
+      renderBatchProgress();
 
       if (pollErrors.length) {
         log(`Batch generation errors: ${pollErrors.join(' | ')}`);
@@ -38102,6 +49134,8 @@ const createTask = async () => {
       return;
     }
   }
+  batchRunState = [];
+  renderBatchProgress();
 
   setStatus('Submitting...');
 
@@ -38173,7 +49207,63 @@ if (checkVideoBtn) {
   });
 }
 
+if (createKlingMotionBtn) {
+  createKlingMotionBtn.addEventListener('click', () => {
+    if (currentCreateView === 'pipeline') {
+      setTaskStagesVisible(true);
+      setCancelButtonVisible(true);
+    }
+    createKlingMotionTask();
+  });
+}
+
+if (checkKlingMotionBtn) {
+  checkKlingMotionBtn.addEventListener('click', async () => {
+    const taskId = klingMotionTaskIdInput?.value.trim() || taskIdInput?.value.trim() || currentTaskId;
+    if (!taskId) {
+      setKlingStatus('Enter a Kling motion task ID to check', true);
+      return;
+    }
+    stopPolling();
+    await queryTask(taskId, false, 'kling');
+  });
+}
+
+if (pipelineImageGenerateBtn) {
+  pipelineImageGenerateBtn.addEventListener('click', () => {
+    setTaskStagesVisible(true);
+    setCancelButtonVisible(true);
+    createTask();
+  });
+}
+
+if (pipelineImageUseSelectedBtn) {
+  pipelineImageUseSelectedBtn.addEventListener('click', () => {
+    usePipelineResultForKling();
+  });
+}
+
+if (pipelineKlingUseSelectedBtn) {
+  pipelineKlingUseSelectedBtn.addEventListener('click', () => {
+    usePipelineResultForKling();
+  });
+}
+
 saveKeyBtn.addEventListener('click', saveApiKey);
+
+if (repoUnlockSubmitBtn) {
+  repoUnlockSubmitBtn.addEventListener('click', () => {
+    unlockRepoKeyring({ code: String(repoUnlockCodeInput?.value || '').trim(), silent: false }).catch(() => {});
+  });
+}
+
+if (repoUnlockCodeInput) {
+  repoUnlockCodeInput.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter') return;
+    event.preventDefault();
+    unlockRepoKeyring({ code: String(repoUnlockCodeInput.value || '').trim(), silent: false }).catch(() => {});
+  });
+}
 
 rememberKeyCheckbox.addEventListener('change', () => {
   persistKeyIfNeeded(apiKeyInput?.value?.trim() || currentApiKey);
@@ -38206,6 +49296,27 @@ if (rememberPixabayCheckbox) {
 if (rememberYoutubeCheckbox) {
   rememberYoutubeCheckbox.addEventListener('change', () => {
     persistYoutubeKeyIfNeeded(youtubeKeyInput?.value?.trim() || currentYoutubeKey);
+  });
+}
+
+if (rememberDriveOauthCheckbox) {
+  rememberDriveOauthCheckbox.addEventListener('change', () => {
+    persistDriveOauthClientIdIfNeeded(
+      String(driveOauthClientIdInput?.value || driveClientIdInput?.value || '').trim()
+    );
+  });
+}
+
+if (rememberRunpodCheckbox) {
+  rememberRunpodCheckbox.addEventListener('change', () => {
+    if (loraRunpodRememberToggle) loraRunpodRememberToggle.checked = !!rememberRunpodCheckbox.checked;
+    persistRunpodKey();
+  });
+}
+
+if (rememberDriveOauthSecretCheckbox) {
+  rememberDriveOauthSecretCheckbox.addEventListener('change', () => {
+    persistDriveOauthClientSecretIfNeeded(String(driveOauthClientSecretInput?.value || '').trim());
   });
 }
 
@@ -38262,6 +49373,18 @@ if (youtubeKeyInput) {
   });
 }
 
+if (driveOauthClientIdInput) {
+  driveOauthClientIdInput.addEventListener('blur', () => {
+    persistDriveOauthClientIdIfNeeded(String(driveOauthClientIdInput.value || '').trim());
+  });
+}
+
+if (driveOauthClientSecretInput) {
+  driveOauthClientSecretInput.addEventListener('blur', () => {
+    persistDriveOauthClientSecretIfNeeded(String(driveOauthClientSecretInput.value || '').trim());
+  });
+}
+
 apiKeyInput.addEventListener('input', () => {
   currentApiKey = apiKeyInput.value.trim();
   updateKeyBadges();
@@ -38295,6 +49418,20 @@ if (pixabayKeyInput) {
 if (youtubeKeyInput) {
   youtubeKeyInput.addEventListener('input', () => {
     currentYoutubeKey = youtubeKeyInput.value.trim();
+  });
+}
+
+if (driveOauthClientIdInput) {
+  driveOauthClientIdInput.addEventListener('input', () => {
+    const next = String(driveOauthClientIdInput.value || '').trim();
+    if (driveClientIdInput) driveClientIdInput.value = next;
+  });
+}
+
+if (driveClientIdInput) {
+  driveClientIdInput.addEventListener('input', () => {
+    const next = String(driveClientIdInput.value || '').trim();
+    if (driveOauthClientIdInput) driveOauthClientIdInput.value = next;
   });
 }
 
@@ -38416,6 +49553,57 @@ if (themeModeToggle) {
   });
 }
 
+if (brandingLogoChooseBtn) {
+  brandingLogoChooseBtn.addEventListener('click', () => brandingLogoInput?.click());
+}
+
+if (brandingLogoInput) {
+  brandingLogoInput.addEventListener('change', () => {
+    const file = brandingLogoInput.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setBrandLogo(reader.result, { persist: true });
+      }
+    };
+    reader.readAsDataURL(file);
+    brandingLogoInput.value = '';
+  });
+}
+
+if (brandingLogoClearBtn) {
+  brandingLogoClearBtn.addEventListener('click', () => {
+    setBrandLogo('', { persist: true });
+  });
+}
+
+if (brandingColorInput) {
+  brandingColorInput.addEventListener('input', () => {
+    setBrandColor(brandingColorInput.value, { persist: true });
+  });
+}
+
+if (brandingColorHex) {
+  brandingColorHex.addEventListener('input', () => {
+    const normalized = normalizeBrandColor(brandingColorHex.value, '');
+    if (normalized) {
+      currentBrandColor = normalized;
+      renderBranding();
+    }
+  });
+  brandingColorHex.addEventListener('blur', () => {
+    setBrandColor(brandingColorHex.value, { persist: true });
+  });
+  brandingColorHex.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      setBrandColor(brandingColorHex.value, { persist: true });
+      brandingColorHex.blur();
+    }
+  });
+}
+
 if (openaiInlineBadge) {
   openaiInlineBadge.addEventListener('click', () => openAccessPanel('openai'));
 }
@@ -38500,8 +49688,14 @@ if (addUrlBtn && imageUrlInput) {
 }
 
 if (modelInput) {
-  modelInput.addEventListener('input', scheduleSave);
-  modelInput.addEventListener('change', scheduleSave);
+  modelInput.addEventListener('input', () => {
+    updateWanImageModelUi();
+    scheduleSave();
+  });
+  modelInput.addEventListener('change', () => {
+    updateWanImageModelUi();
+    scheduleSave();
+  });
 }
 
 if (aspectRatioSelect) {
@@ -38516,9 +49710,69 @@ if (formatSelect) {
   formatSelect.addEventListener('change', scheduleSave);
 }
 
+if (wanEnableSequentialInput) {
+  wanEnableSequentialInput.addEventListener('change', () => {
+    updateWanImageModelUi();
+    scheduleSave();
+  });
+}
+
+if (wanImageCountInput) {
+  wanImageCountInput.addEventListener('change', () => {
+    wanImageCountInput.value = String(
+      normalizeWanImageN(wanImageCountInput.value, !!wanEnableSequentialInput?.checked)
+    );
+    scheduleSave();
+  });
+}
+
+if (wanThinkingModeInput) {
+  wanThinkingModeInput.addEventListener('change', scheduleSave);
+}
+
+if (wanWatermarkInput) {
+  wanWatermarkInput.addEventListener('change', scheduleSave);
+}
+
+if (wanNsfwCheckerInput) {
+  wanNsfwCheckerInput.addEventListener('change', scheduleSave);
+}
+
+if (wanSeedInput) {
+  wanSeedInput.addEventListener('change', () => {
+    wanSeedInput.value = String(normalizeWanImageSeed(wanSeedInput.value));
+    scheduleSave();
+  });
+}
+
+if (wanBboxListInput) {
+  wanBboxListInput.addEventListener('input', scheduleSave);
+}
+
+updateWanImageModelUi();
+renderKlingMotionImageSources();
+renderKlingMotionVideoSources();
+setPipelineSelectionStatus();
+ensureKlingPromptNotice(klingMotionPromptInput);
+ensureKlingPromptNotice(pipelineKlingPromptInput);
+
 if (promptInput) {
   promptInput.addEventListener('input', scheduleSave);
 }
+
+[
+  klingMotionModelInput,
+  klingMotionModeSelect,
+  klingMotionCharacterOrientationSelect,
+  klingMotionBackgroundSourceSelect,
+  klingMotionCallbackUrlInput,
+  klingMotionPromptInput
+]
+  .filter(Boolean)
+  .forEach((el) => {
+    el.addEventListener('input', scheduleSave);
+    el.addEventListener('change', scheduleSave);
+  });
 
 if (addVideoUrlBtn && videoImageUrlInput) {
   addVideoUrlBtn.addEventListener('click', () => {
@@ -38531,6 +49785,93 @@ if (addVideoUrlBtn && videoImageUrlInput) {
       addVideoUrl(videoImageUrlInput.value);
       videoImageUrlInput.value = '';
     }
+  });
+}
+
+if (addKlingMotionImageUrlBtn && klingMotionImageUrlInput) {
+  addKlingMotionImageUrlBtn.addEventListener('click', () => {
+    addKlingMotionImageUrl(klingMotionImageUrlInput.value);
+    klingMotionImageUrlInput.value = '';
+  });
+  klingMotionImageUrlInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      addKlingMotionImageUrl(klingMotionImageUrlInput.value);
+      klingMotionImageUrlInput.value = '';
+    }
+  });
+}
+
+if (addKlingMotionVideoUrlBtn && klingMotionVideoUrlInput) {
+  addKlingMotionVideoUrlBtn.addEventListener('click', () => {
+    addKlingMotionVideoUrl(klingMotionVideoUrlInput.value);
+    klingMotionVideoUrlInput.value = '';
+  });
+  klingMotionVideoUrlInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      addKlingMotionVideoUrl(klingMotionVideoUrlInput.value);
+      klingMotionVideoUrlInput.value = '';
+    }
+  });
+}
+
+if (browseKlingMotionVideoDriveBtn) {
+  browseKlingMotionVideoDriveBtn.addEventListener('click', async () => {
+    try {
+      const clientId = getDriveClientId();
+      if (!clientId) throw new Error('Enter Google OAuth Client ID first.');
+      persistDriveClientId(clientId);
+      openDriveVideoPickerModal();
+      await refreshDriveVideoPicker({ autoImportLatest: true });
+    } catch (err) {
+      setDriveVideoStatus(err?.message || 'Failed to open Google Drive browser.', true);
+      setKlingStatus(err?.message || 'Failed to open Google Drive browser', true);
+    }
+  });
+}
+
+if (connectKlingMotionDriveBtn) {
+  connectKlingMotionDriveBtn.addEventListener('click', async () => {
+    try {
+      await connectDriveAndAutoImportLatestVideo();
+    } catch (err) {
+      setDriveVideoStatus(err?.message || 'Google Drive connect failed.', true);
+      setKlingStatus(err?.message || 'Google Drive connect failed', true);
+    }
+  });
+}
+
+if (driveConnectBtn) {
+  driveConnectBtn.addEventListener('click', async () => {
+    try {
+      await connectDriveAndAutoImportLatestVideo();
+      await refreshDriveVideoPicker({ autoImportLatest: false });
+    } catch (err) {
+      setDriveVideoStatus(err?.message || 'Google Drive connect failed.', true);
+      setKlingStatus(err?.message || 'Google Drive connect failed', true);
+    }
+  });
+}
+
+if (driveRefreshBtn) {
+  driveRefreshBtn.addEventListener('click', async () => {
+    try {
+      await refreshDriveVideoPicker({ autoImportLatest: true });
+    } catch (err) {
+      setDriveVideoStatus(err?.message || 'Failed to refresh Drive videos.', true);
+      setKlingStatus(err?.message || 'Failed to refresh Drive videos', true);
+    }
+  });
+}
+
+if (driveVideoPickerCloseBtn) {
+  driveVideoPickerCloseBtn.addEventListener('click', () => closeDriveVideoPickerModal());
+}
+
+if (driveVideoPickerModal) {
+  driveVideoPickerModal.addEventListener('click', (event) => {
+    if (event.target === driveVideoPickerModal) closeDriveVideoPickerModal();
   });
 }
 
@@ -38594,6 +49935,104 @@ if (uploadVideoBtn) {
     uploadLocalFiles({ sources: videoSources.filter((src) => !isObjectVideoFrame(src)), touchStages: false })
   );
 }
+
+if (klingMotionImageDropzone) {
+  ['dragover', 'dragenter'].forEach((ev) => {
+    klingMotionImageDropzone.addEventListener(ev, (e) => {
+      e.preventDefault();
+      klingMotionImageDropzone.classList.add('hover');
+    });
+  });
+  ['dragleave', 'dragend'].forEach((ev) => {
+    klingMotionImageDropzone.addEventListener(ev, () => klingMotionImageDropzone.classList.remove('hover'));
+  });
+  klingMotionImageDropzone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    klingMotionImageDropzone.classList.remove('hover');
+    const text = e.dataTransfer.getData('text/plain');
+    if (text) {
+      const first = text
+        .split(/\n|,/)
+        .map((u) => u.trim())
+        .find(Boolean);
+      if (first) addKlingMotionImageUrl(first);
+    } else {
+      handleKlingMotionImageFiles(Array.from(e.dataTransfer.files || []).slice(0, 1));
+    }
+  });
+  klingMotionImageDropzone.addEventListener('click', () => klingMotionImageFilePicker?.click());
+}
+
+if (klingMotionImageFilePicker) {
+  klingMotionImageFilePicker.addEventListener('change', (e) => {
+    handleKlingMotionImageFiles(Array.from(e.target.files || []).slice(0, 1));
+    klingMotionImageFilePicker.value = '';
+  });
+}
+
+if (uploadKlingMotionImageBtn) {
+  uploadKlingMotionImageBtn.addEventListener('click', () =>
+    uploadLocalFiles({ sources: klingMotionImageSources, touchStages: false, convertRasterToWebp: false })
+  );
+}
+
+if (klingMotionVideoDropzone) {
+  ['dragover', 'dragenter'].forEach((ev) => {
+    klingMotionVideoDropzone.addEventListener(ev, (e) => {
+      e.preventDefault();
+      klingMotionVideoDropzone.classList.add('hover');
+    });
+  });
+  ['dragleave', 'dragend'].forEach((ev) => {
+    klingMotionVideoDropzone.addEventListener(ev, () => klingMotionVideoDropzone.classList.remove('hover'));
+  });
+  klingMotionVideoDropzone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    klingMotionVideoDropzone.classList.remove('hover');
+    const text = e.dataTransfer.getData('text/plain');
+    if (text) {
+      const first = text
+        .split(/\n|,/)
+        .map((u) => u.trim())
+        .find(Boolean);
+      if (first) addKlingMotionVideoUrl(first);
+    } else {
+      handleKlingMotionVideoFiles(Array.from(e.dataTransfer.files || []).slice(0, 1));
+    }
+  });
+  klingMotionVideoDropzone.addEventListener('click', () => klingMotionVideoFilePicker?.click());
+}
+
+if (klingMotionVideoFilePicker) {
+  klingMotionVideoFilePicker.addEventListener('change', (e) => {
+    handleKlingMotionVideoFiles(Array.from(e.target.files || []).slice(0, 1));
+    klingMotionVideoFilePicker.value = '';
+  });
+}
+
+if (uploadKlingMotionVideoBtn) {
+  uploadKlingMotionVideoBtn.addEventListener('click', () =>
+    uploadLocalFiles({ sources: klingMotionVideoSources, touchStages: false })
+  );
+}
+
+if (klingDownloadLatestBtn) {
+  klingDownloadLatestBtn.addEventListener('click', async () => {
+    const latest = klingResultUrls.find((u) => isHttpUrl(u));
+    if (!latest) {
+      setKlingStatus('No Kling video to download yet', true);
+      return;
+    }
+    const ok = await downloadDirectFile(latest, 'kling-motion-latest.mp4');
+    if (!ok) {
+      window.open(latest, '_blank', 'noopener');
+      setKlingStatus('Opened latest Kling video in browser');
+      return;
+    }
+    setKlingStatus('Downloaded latest Kling video');
+  });
+}
+
 if (cancelBtn) {
   cancelBtn.addEventListener('click', cancelPolling);
 }
@@ -38601,12 +50040,1254 @@ if (cancelBtn) {
 navButtons.forEach((btn) => {
   btn.addEventListener('click', () => {
     const view = btn.getAttribute('data-view');
+    if (view === 'auth') {
+      openAccessPanel();
+      return;
+    }
     setActiveView(view, { force: true, reason: 'nav' });
     if (view === 'builder' && currentCreateView === 'chooser') {
       setCreateView('image');
     }
   });
 });
+
+if (comfyWorkflowRefreshBtn) {
+  comfyWorkflowRefreshBtn.addEventListener('click', async () => {
+    try {
+      const res = await loadComfyApiWorkflows({ force: true, silent: false });
+      if (res?.loading) {
+        setComfyQuickStatus('Workflow refresh already running...');
+        return;
+      }
+      if (!res?.success) {
+        setComfyQuickStatus(res?.error || 'Could not refresh workflows.', true);
+        return;
+      }
+      const count = Array.isArray(res?.workflows) ? res.workflows.length : 0;
+      setComfyQuickStatus(`Workflow list refreshed (${count}).`);
+    } catch (err) {
+      setComfyQuickStatus(err?.message || 'Could not refresh workflows.', true);
+    }
+  });
+}
+
+if (comfyImageWorkflowOpenBtn) {
+  comfyImageWorkflowOpenBtn.addEventListener('click', async () => {
+    try {
+      comfyImageWorkflowOpenBtn.disabled = true;
+      comfyImageWorkflowOpenBtn.textContent = 'Opening...';
+      const res = await openComfyVisualWorkflowEditor({
+        target: 'image',
+        workflowUrl: BOREAL_QWEN_WORKFLOW_URL,
+        loadSavedEditable: false
+      });
+      if (comfyImageWorkflowMeta) {
+        comfyImageWorkflowMeta.textContent = res?.loadedWorkflowUrl
+          ? 'Boreal workflow opened in Comfy. Click Save Image Workflow as API after it loads.'
+          : 'Comfy editor opened. Click Save Image Workflow as API after loading the workflow.';
+      }
+      setComfyImageStatus('Boreal workflow opened in Comfy editor.');
+    } catch (err) {
+      const message = String(err?.message || 'Could not open Boreal image workflow.').trim();
+      setComfyImageStatus(message, true);
+      if (comfyImageWorkflowMeta) comfyImageWorkflowMeta.textContent = message;
+    } finally {
+      comfyImageWorkflowOpenBtn.disabled = false;
+      comfyImageWorkflowOpenBtn.textContent = 'Open Boreal Workflow';
+    }
+  });
+}
+
+if (comfyImageWorkflowSaveApiBtn) {
+  comfyImageWorkflowSaveApiBtn.addEventListener('click', async () => {
+    try {
+      comfyImageWorkflowSaveApiBtn.disabled = true;
+      comfyImageWorkflowSaveApiBtn.textContent = 'Saving...';
+      await saveComfyVisualWorkflowAsApi({
+        target: 'image',
+        workflowName: 'boreal_qwen_image_workflow'
+      });
+    } catch (err) {
+      const message = String(err?.message || 'Could not save image workflow as API.').trim();
+      setComfyImageStatus(message, true);
+      if (comfyImageWorkflowMeta) comfyImageWorkflowMeta.textContent = message;
+    } finally {
+      comfyImageWorkflowSaveApiBtn.disabled = false;
+      comfyImageWorkflowSaveApiBtn.textContent = 'Save Image Workflow as API';
+    }
+  });
+}
+
+if (comfyImageWorkflowSelect) {
+  comfyImageWorkflowSelect.addEventListener('change', async () => {
+    const workflowId = String(comfyImageWorkflowSelect.value || '').trim();
+    if (!workflowId) {
+      setComfyImageStatus('Choose an image API workflow.');
+      comfyImageWorkflowSelectedId = '';
+      comfyImageWorkflowAssetReport = null;
+      setComfyImageWorkflowAssetUi({});
+      return;
+    }
+    try {
+      comfyImageWorkflowSelect.disabled = true;
+      await selectComfyImageApiWorkflow(workflowId);
+      if (comfyBypassAssetChecker) {
+        setComfyImageWorkflowAssetUi({
+          summary: 'Image asset checker bypassed.',
+          detail: 'Automatic model/node verification is disabled. Turn off bypass to run the asset check.',
+          missing: false,
+          canDownload: false
+        });
+        clearComfyImageAssetTerminal();
+        setComfyImageStatus('Image workflow selected. Asset checker bypass is enabled.');
+      } else {
+        await checkSelectedComfyImageWorkflowAssets({ autoDownload: false });
+      }
+    } catch (err) {
+      const message = String(err?.message || 'Could not select image workflow.').trim();
+      setComfyImageStatus(message, true);
+      if (comfyImageWorkflowMeta) comfyImageWorkflowMeta.textContent = message;
+      setComfyImageWorkflowAssetUi({ summary: 'Could not check image workflow assets.', detail: message, missing: true, canDownload: false });
+    } finally {
+      comfyImageWorkflowSelect.disabled = !Array.isArray(comfyWorkflowCatalog) || !comfyWorkflowCatalog.length;
+      renderComfyImageWorkflowSelector();
+    }
+  });
+}
+
+if (comfyImageWorkflowDownloadAssetsBtn) {
+  comfyImageWorkflowDownloadAssetsBtn.addEventListener('click', async () => {
+    try {
+      comfyImageWorkflowDownloadAssetsBtn.disabled = true;
+      comfyImageWorkflowDownloadAssetsBtn.textContent = 'Downloading...';
+      await checkSelectedComfyImageWorkflowAssets({ autoDownload: true });
+      setComfyImageStatus('Image workflow asset download complete.');
+    } catch (err) {
+      const message = String(err?.message || 'Could not download image workflow assets.').trim();
+      setComfyImageStatus(message, true);
+      setComfyImageWorkflowAssetUi({ summary: 'Image workflow asset download failed.', detail: message, missing: true, canDownload: true });
+    } finally {
+      comfyImageWorkflowDownloadAssetsBtn.textContent = 'Download Missing Assets';
+      comfyImageWorkflowDownloadAssetsBtn.disabled = false;
+    }
+  });
+}
+
+if (comfyImageAssetTerminalCopyBtn) {
+  comfyImageAssetTerminalCopyBtn.addEventListener('click', async () => {
+    const text = comfyImageAssetTerminalLines.length ? comfyImageAssetTerminalLines.join('\n') : 'No asset activity yet.';
+    const copied = await copyText(text);
+    if (copied) setComfyImageStatus('Copied image asset terminal output.');
+    else setComfyImageStatus('Could not copy image asset terminal output.', true);
+  });
+}
+
+if (comfyImageAssetTerminalClearBtn) {
+  comfyImageAssetTerminalClearBtn.addEventListener('click', () => {
+    clearComfyImageAssetTerminal();
+    renderComfyImageAssetSummary(comfyImageWorkflowAssetReport);
+    setComfyImageStatus('Cleared image asset terminal output.');
+  });
+}
+
+if (comfyImageGenerateBtn) {
+  comfyImageGenerateBtn.addEventListener('click', async () => {
+    if (comfyImageBusy) return;
+    try {
+      comfyImageBusy = true;
+      comfyImageGenerateBtn.disabled = true;
+      comfyImageGenerateBtn.textContent = 'Generating...';
+      clearComfyImageGenTerminal();
+      appendComfyImageGenTerminal('Starting Comfy image generation run.');
+      setComfyImageStatus('Submitting image workflow to ComfyUI...');
+      appendComfyImageGenTerminal('Resolving active Comfy proxy URL.');
+      const proxyUrl = await ensureComfyQuickProxyUrl();
+      const promptText = String(comfyImagePromptInput?.value || '').trim();
+      if (!promptText) throw new Error('Enter an image prompt first.');
+      const seed = String(comfyImageSeedInput?.value || '').trim();
+      appendComfyImageGenTerminal(`Proxy ready: ${proxyUrl}`);
+      appendComfyImageGenTerminal(`Prompt captured (${promptText.length} chars).`);
+      appendComfyImageGenTerminal(`Seed mode: ${seed ? `fixed ${seed}` : 'random / auto'}.`);
+      appendComfyImageGenTerminal('Checking image workflow assets before submit.');
+      await ensureComfyWorkflowAssetsReady({ target: 'image' });
+      appendComfyImageGenTerminal('Workflow assets ready. Submitting prompt to ComfyUI.');
+      setComfyImageStatus('Submitting image workflow to ComfyUI...');
+      const res = await window.electronAPI.runpodComfyGenerateImage({
+        proxyUrl,
+        promptText,
+        seed,
+        apiKey: getRunpodApiKey(),
+        sshKeyPath: String(localStorage.getItem(RUNPOD_SSH_KEY_PATH_KEY) || '~/.ssh/id_ed25519').trim() || '~/.ssh/id_ed25519'
+      });
+      if (!res?.success) throw new Error(String(res?.error || 'Image generation failed.').trim());
+      appendComfyImageGenTerminal(`Prompt accepted by ComfyUI.${res?.promptId ? ` Prompt ID: ${String(res.promptId).trim()}.` : ''}`);
+      comfyImageLastResult = res;
+      renderComfyImageResult();
+      scheduleSave();
+      appendComfyImageGenTerminal(
+        `Image generation completed.${res?.primaryFile?.filename ? ` Output: ${String(res.primaryFile.filename).trim()}.` : ''}${res?.seed ? ` Seed: ${String(res.seed).trim()}.` : ''}`,
+        'success'
+      );
+      setComfyImageStatus(`Image generated${res?.seed ? ` with seed ${res.seed}` : ''}.`);
+    } catch (err) {
+      appendComfyImageGenTerminal(err?.message || 'Could not generate image.', 'error');
+      setComfyImageStatus(err?.message || 'Could not generate image.', true);
+    } finally {
+      comfyImageBusy = false;
+      comfyImageGenerateBtn.disabled = false;
+      comfyImageGenerateBtn.textContent = 'Generate Image';
+    }
+  });
+}
+
+if (comfyImageGenTerminalCopyBtn) {
+  comfyImageGenTerminalCopyBtn.addEventListener('click', async () => {
+    const text = comfyImageGenTerminalLines.length ? comfyImageGenTerminalLines.join('\n') : 'No image generation activity yet.';
+    const copied = await copyText(text);
+    if (copied) setComfyImageStatus('Copied image generation terminal output.');
+    else setComfyImageStatus('Could not copy image generation terminal output.', true);
+  });
+}
+
+if (comfyImageGenTerminalClearBtn) {
+  comfyImageGenTerminalClearBtn.addEventListener('click', () => {
+    clearComfyImageGenTerminal();
+    setComfyImageStatus('Cleared image generation terminal output.');
+  });
+}
+
+if (comfyImagePromptInput) {
+  comfyImagePromptInput.addEventListener('input', scheduleSave);
+}
+
+if (comfyImageSeedInput) {
+  comfyImageSeedInput.addEventListener('input', scheduleSave);
+}
+
+if (comfyVideoWorkflowDownloadAssetsBtn) {
+  comfyVideoWorkflowDownloadAssetsBtn.addEventListener('click', async () => {
+    try {
+      comfyVideoWorkflowDownloadAssetsBtn.disabled = true;
+      comfyVideoWorkflowDownloadAssetsBtn.textContent = 'Downloading...';
+      await checkSelectedComfyVideoWorkflowAssets({ autoDownload: true });
+      setComfyQuickStatus('Video workflow asset download complete.');
+    } catch (err) {
+      const message = String(err?.message || 'Could not download video workflow assets.').trim();
+      setComfyQuickStatus(message, true);
+      setComfyVideoWorkflowAssetUi({ summary: 'Video workflow asset download failed.', detail: message, missing: true, canDownload: true });
+    } finally {
+      comfyVideoWorkflowDownloadAssetsBtn.textContent = 'Download Missing Assets';
+      comfyVideoWorkflowDownloadAssetsBtn.disabled = false;
+    }
+  });
+}
+
+if (comfyVideoAssetBypassToggle) {
+  comfyVideoAssetBypassToggle.addEventListener('change', () => {
+    setComfyAssetCheckerBypass(!!comfyVideoAssetBypassToggle.checked, { announce: true });
+    if (comfyBypassAssetChecker) {
+      setComfyVideoWorkflowAssetUi({
+        summary: 'Video asset checker bypassed.',
+        detail: 'Automatic model/node verification is disabled. Turn off bypass to run the asset check.',
+        missing: false,
+        canDownload: false
+      });
+      clearComfyVideoAssetTerminal();
+    } else if (String(comfyWorkflowSelectedId || comfyWorkflowPinnedId || '').trim()) {
+      checkSelectedComfyVideoWorkflowAssets({ autoDownload: false, silent: true }).catch((err) => {
+        const message = String(err?.message || 'Could not check video workflow assets.').trim();
+        setComfyVideoWorkflowAssetUi({ summary: 'Could not check video workflow assets.', detail: message, missing: true, canDownload: false });
+      });
+    }
+  });
+}
+
+if (comfyImageAssetBypassToggle) {
+  comfyImageAssetBypassToggle.addEventListener('change', () => {
+    setComfyAssetCheckerBypass(!!comfyImageAssetBypassToggle.checked, { announce: true });
+    if (comfyBypassAssetChecker) {
+      setComfyImageWorkflowAssetUi({
+        summary: 'Image asset checker bypassed.',
+        detail: 'Automatic model/node verification is disabled. Turn off bypass to run the asset check.',
+        missing: false,
+        canDownload: false
+      });
+      clearComfyImageAssetTerminal();
+    } else if (String(comfyImageWorkflowSelectedId || '').trim()) {
+      checkSelectedComfyImageWorkflowAssets({ autoDownload: false, silent: true }).catch((err) => {
+        const message = String(err?.message || 'Could not check image workflow assets.').trim();
+        setComfyImageWorkflowAssetUi({ summary: 'Could not check image workflow assets.', detail: message, missing: true, canDownload: false });
+      });
+    }
+  });
+}
+
+if (comfyVideoAssetTerminalCopyBtn) {
+  comfyVideoAssetTerminalCopyBtn.addEventListener('click', async () => {
+    const text = comfyVideoAssetTerminalLines.length ? comfyVideoAssetTerminalLines.join('\n') : 'No asset activity yet.';
+    const copied = await copyText(text);
+    if (copied) setComfyQuickStatus('Copied video asset terminal output.');
+    else setComfyQuickStatus('Could not copy video asset terminal output.', true);
+  });
+}
+
+if (comfyVideoAssetTerminalClearBtn) {
+  comfyVideoAssetTerminalClearBtn.addEventListener('click', () => {
+    clearComfyVideoAssetTerminal();
+    renderComfyVideoAssetSummary(comfyVideoWorkflowAssetReport);
+    setComfyQuickStatus('Cleared video asset terminal output.');
+  });
+}
+
+if (comfyWorkflowEditorOpenBtn) {
+  comfyWorkflowEditorOpenBtn.addEventListener('click', async () => {
+    try {
+      comfyWorkflowEditorOpenBtn.disabled = true;
+      comfyWorkflowEditorOpenBtn.textContent = 'Opening...';
+      await openComfyVisualWorkflowEditor();
+    } catch (err) {
+      const message = err?.message || 'Could not open Comfy workflow editor.';
+      setComfyQuickStatus(message, true);
+      setComfyWorkflowEditorMeta(message);
+    } finally {
+      comfyWorkflowEditorOpenBtn.disabled = false;
+      comfyWorkflowEditorOpenBtn.textContent = 'Open Editor';
+    }
+  });
+}
+
+if (comfyWorkflowEditorSaveApiBtn) {
+  comfyWorkflowEditorSaveApiBtn.addEventListener('click', async () => {
+    try {
+      comfyWorkflowEditorSaveApiBtn.disabled = true;
+      comfyWorkflowEditorSaveApiBtn.textContent = 'Saving...';
+      await saveComfyVisualWorkflowAsApi();
+    } catch (err) {
+      const message = err?.message || 'Could not save editor workflow as API.';
+      setComfyQuickStatus(message, true);
+      setComfyWorkflowEditorMeta(message);
+    } finally {
+      comfyWorkflowEditorSaveApiBtn.disabled = false;
+      comfyWorkflowEditorSaveApiBtn.textContent = 'Save Editor as API';
+    }
+  });
+}
+
+if (comfyWorkflowSelect) {
+  comfyWorkflowSelect.addEventListener('change', async () => {
+    const workflowId = String(comfyWorkflowSelect.value || '').trim();
+    if (!workflowId) {
+      const previouslySelected = String(comfyWorkflowPinnedId || comfyWorkflowSelectedId || localStorage.getItem(COMFY_SELECTED_WORKFLOW_ID_KEY) || '').trim();
+      if (previouslySelected) {
+        comfyWorkflowSelectedId = previouslySelected;
+        comfyWorkflowPinnedId = previouslySelected;
+        try {
+          localStorage.setItem(COMFY_SELECTED_WORKFLOW_ID_KEY, previouslySelected);
+        } catch (_err) {}
+        renderComfyWorkflowSelector();
+        setComfyQuickStatus(`Workflow remains selected: ${previouslySelected}.`);
+        updateComfyWorkflowDebugMeta('change-empty-restore');
+        return;
+      }
+      setComfyQuickStatus('Choose an API workflow to run.');
+      updateComfyWorkflowDebugMeta('change-empty');
+      return;
+    }
+    try {
+      comfyWorkflowSelectedId = workflowId;
+      comfyWorkflowPinnedId = workflowId;
+      try {
+        localStorage.setItem(COMFY_SELECTED_WORKFLOW_ID_KEY, workflowId);
+      } catch (_err) {}
+      if (comfyWorkflowRefreshBtn) comfyWorkflowRefreshBtn.disabled = true;
+      comfyWorkflowSelect.disabled = true;
+      setComfyQuickStatus('Selecting workflow...');
+      updateComfyWorkflowDebugMeta('change-selecting');
+      await selectComfyApiWorkflow(workflowId);
+      scheduleSave();
+    } catch (err) {
+      setComfyQuickStatus(err?.message || 'Could not select workflow.', true);
+    } finally {
+      if (comfyWorkflowRefreshBtn) comfyWorkflowRefreshBtn.disabled = false;
+      comfyWorkflowSelect.disabled = !comfyWorkflowCatalog.length;
+      renderComfyWorkflowSelector();
+      updateComfyWorkflowDebugMeta('change-finally');
+    }
+  });
+}
+
+if (comfyAudioFileInput) {
+  comfyAudioFileInput.addEventListener('change', (event) => {
+    const file = event?.target?.files?.[0] || null;
+    const audioPath = getElectronFilePath(file);
+    if (!file || !audioPath) {
+      comfyQuickAudioSource = { path: '', name: '' };
+      comfyAudioSourceDurationSec = 0;
+      comfyAudioTrimStartSec = 0;
+      comfyAudioTrimEndSec = 0;
+      clearComfyPreparedSegments({ reason: 'Audio cleared. Segments were removed.' });
+      setComfyAudioMeta('No audio selected.');
+      if (comfyAudioPreview) {
+        comfyAudioPreview.removeAttribute('src');
+        comfyAudioPreview.load();
+        comfyAudioPreview.classList.add('hidden');
+      }
+      updateComfyAudioTrimUi();
+      return;
+    }
+    comfyQuickAudioSource = {
+      path: audioPath,
+      name: String(file.name || '').trim() || audioPath
+    };
+    clearComfyPreparedSegments({ reason: 'Audio changed. Re-segment the audio before generating videos.' });
+    comfyAudioSourceDurationSec = 0;
+    comfyAudioTrimStartSec = 0;
+    comfyAudioTrimEndSec = 0;
+    setComfyAudioMeta(`Selected ${comfyQuickAudioSource.name}`);
+    if (comfyAudioPreview) {
+      comfyAudioPreview.src = toFileUrlSafe(comfyQuickAudioSource.path);
+      comfyAudioPreview.classList.remove('hidden');
+    }
+    updateComfyAudioTrimUi();
+    setComfyQuickStatus('Audio selected.');
+    scheduleSave();
+  });
+}
+
+if (comfyImageFileInput) {
+  comfyImageFileInput.addEventListener('change', (event) => {
+    const file = event?.target?.files?.[0] || null;
+    const imagePath = getElectronFilePath(file);
+    if (!file || !imagePath) {
+      comfyQuickImageSource = { path: '', name: '' };
+      comfyInputImageAspectRatio = '';
+      handleComfyGenerationInputsChanged('First frame cleared. Existing generated videos were removed.');
+      setComfyImageMeta('No image selected.');
+      if (comfyImagePreview) {
+        comfyImagePreview.removeAttribute('src');
+        comfyImagePreview.classList.add('hidden');
+      }
+      return;
+    }
+    comfyQuickImageSource = {
+      path: imagePath,
+      name: String(file.name || '').trim() || imagePath
+    };
+    handleComfyGenerationInputsChanged('First frame changed. Existing generated videos were cleared.');
+    setComfyImageMeta(`Selected ${comfyQuickImageSource.name}`);
+    if (comfyImagePreview) {
+      comfyImagePreview.src = toFileUrlSafe(comfyQuickImageSource.path);
+      comfyImagePreview.classList.remove('hidden');
+    }
+    setComfyQuickStatus('First frame selected.');
+    scheduleSave();
+  });
+}
+
+if (comfyImagePreview) {
+  comfyImagePreview.addEventListener('load', () => {
+    const ratio = toComfyAspectRatioString(comfyImagePreview.naturalWidth, comfyImagePreview.naturalHeight);
+    if (ratio) {
+      comfyInputImageAspectRatio = ratio;
+      scheduleSave();
+      if (Array.isArray(comfyQuickSegments) && comfyQuickSegments.length) {
+        comfyQuickSegments = comfyQuickSegments.map((segment) => ({
+          ...segment,
+          imageAspectRatio: String(segment?.imageAspectRatio || ratio).trim() || ratio
+        }));
+        renderComfyQuickSegments();
+      }
+    }
+  });
+}
+
+if (comfyAudioPreview) {
+  comfyAudioPreview.addEventListener('loadedmetadata', () => {
+    comfyAudioSourceDurationSec = Math.max(0, Number(comfyAudioPreview.duration || 0) || 0);
+    if (comfyAudioSourceDurationSec > 0) {
+      if (comfyAudioTrimEndSec <= 0 || comfyAudioTrimEndSec > comfyAudioSourceDurationSec) {
+        comfyAudioTrimEndSec = comfyAudioSourceDurationSec;
+      }
+      if (comfyAudioTrimStartSec >= comfyAudioTrimEndSec) comfyAudioTrimStartSec = 0;
+    }
+    updateComfyAudioTrimUi();
+    refreshComfyAudioMetaWithDuration();
+    syncComfyAudioPreviewToTrimStart({ force: true });
+    scheduleSave();
+  });
+  comfyAudioPreview.addEventListener('durationchange', () => {
+    comfyAudioSourceDurationSec = Math.max(0, Number(comfyAudioPreview.duration || 0) || 0);
+    updateComfyAudioTrimUi();
+    refreshComfyAudioMetaWithDuration();
+  });
+  comfyAudioPreview.addEventListener('timeupdate', () => {
+    const { end } = getComfyAudioTrimBounds();
+    if (comfyAudioPreviewBoundedPlayback && end > 0 && Number(comfyAudioPreview.currentTime || 0) >= end - 0.01) {
+      seekComfyAudioPreview(end, { clampToTrim: true });
+      comfyAudioPreview.pause();
+      comfyAudioPreviewBoundedPlayback = false;
+      setComfyQuickStatus(`Preview reached trim end at ${formatComfySeconds(end)}.`);
+    }
+    updateComfyAudioTrimUi();
+  });
+  comfyAudioPreview.addEventListener('seeked', () => {
+    updateComfyAudioTrimUi();
+  });
+  comfyAudioPreview.addEventListener('play', () => {
+    const { start, end } = getComfyAudioTrimBounds();
+    const current = Number(comfyAudioPreview.currentTime || 0) || 0;
+    if (end > start + 0.02 && (current < start || current >= end - 0.01)) {
+      seekComfyAudioPreview(start, { clampToTrim: true });
+    }
+    comfyAudioPreviewBoundedPlayback = true;
+    setComfyQuickStatus(`Previewing trim from ${formatComfySeconds(start)} to ${formatComfySeconds(end)}.`);
+  });
+  comfyAudioPreview.addEventListener('pause', () => {
+    comfyAudioPreviewBoundedPlayback = false;
+  });
+  comfyAudioPreview.addEventListener('ended', () => {
+    comfyAudioPreviewBoundedPlayback = false;
+    syncComfyAudioPreviewToTrimStart({ force: true });
+  });
+}
+
+if (comfyAudioTrimTrack) {
+  comfyAudioTrimTrack.addEventListener('click', (event) => {
+    const rect = comfyAudioTrimTrack.getBoundingClientRect();
+    const width = Math.max(1, Number(rect.width || 0) || 1);
+    const ratio = Math.max(0, Math.min(1, (Number(event.clientX || 0) - rect.left) / width));
+    const { duration } = getComfyAudioTrimBounds();
+    if (!duration) return;
+    seekComfyAudioPreview(duration * ratio, { clampToTrim: false });
+  });
+}
+
+if (comfyAudioTrimStartInput) {
+  comfyAudioTrimStartInput.addEventListener('input', () => {
+    comfyAudioTrimStartSec = normalizeComfyAudioTrimSec(comfyAudioTrimStartInput.value, comfyAudioSourceDurationSec);
+    if (comfyAudioTrimEndSec <= comfyAudioTrimStartSec) {
+      comfyAudioTrimEndSec = Math.min(comfyAudioSourceDurationSec, comfyAudioTrimStartSec + 0.05);
+    }
+    updateComfyAudioTrimUi();
+  });
+  comfyAudioTrimStartInput.addEventListener('change', () => {
+    comfyAudioTrimStartSec = normalizeComfyAudioTrimSec(comfyAudioTrimStartInput.value, comfyAudioSourceDurationSec);
+    if (comfyAudioTrimEndSec <= comfyAudioTrimStartSec) {
+      comfyAudioTrimEndSec = Math.min(comfyAudioSourceDurationSec, comfyAudioTrimStartSec + 0.05);
+    }
+    updateComfyAudioTrimUi();
+    syncComfyAudioPreviewToTrimStart({ force: true });
+    clearComfyPreparedSegments({ reason: 'Audio trim changed. Run Step 1: Segment Audio again.' });
+    setComfyQuickStatus(`Trim start set to ${formatComfySeconds(comfyAudioTrimStartSec)}. Run Step 1 again to rebuild the prepared clips.`);
+    scheduleSave();
+  });
+}
+
+if (comfyAudioTrimEndInput) {
+  comfyAudioTrimEndInput.addEventListener('input', () => {
+    comfyAudioTrimEndSec = normalizeComfyAudioTrimSec(comfyAudioTrimEndInput.value, comfyAudioSourceDurationSec);
+    if (comfyAudioTrimEndSec <= comfyAudioTrimStartSec) {
+      comfyAudioTrimStartSec = Math.max(0, comfyAudioTrimEndSec - 0.05);
+    }
+    updateComfyAudioTrimUi();
+  });
+  comfyAudioTrimEndInput.addEventListener('change', () => {
+    comfyAudioTrimEndSec = normalizeComfyAudioTrimSec(comfyAudioTrimEndInput.value, comfyAudioSourceDurationSec);
+    if (comfyAudioTrimEndSec <= comfyAudioTrimStartSec) {
+      comfyAudioTrimStartSec = Math.max(0, comfyAudioTrimEndSec - 0.05);
+    }
+    updateComfyAudioTrimUi();
+    syncComfyAudioPreviewToTrimStart();
+    clearComfyPreparedSegments({ reason: 'Audio trim changed. Run Step 1: Segment Audio again.' });
+    setComfyQuickStatus(`Trim end set to ${formatComfySeconds(comfyAudioTrimEndSec)}. Run Step 1 again to rebuild the prepared clips.`);
+    scheduleSave();
+  });
+}
+
+if (comfyAudioTrimSetStartBtn) {
+  comfyAudioTrimSetStartBtn.addEventListener('click', () => {
+    if (!comfyAudioPreview || !comfyAudioSourceDurationSec) return;
+    comfyAudioTrimStartSec = normalizeComfyAudioTrimSec(comfyAudioPreview.currentTime || 0, comfyAudioSourceDurationSec);
+    if (comfyAudioTrimEndSec <= comfyAudioTrimStartSec) {
+      comfyAudioTrimEndSec = Math.min(comfyAudioSourceDurationSec, comfyAudioTrimStartSec + 0.05);
+    }
+    updateComfyAudioTrimUi({ syncPreview: true });
+    syncComfyAudioPreviewToTrimStart({ force: true });
+    clearComfyPreparedSegments({ reason: 'Audio trim changed. Run Step 1: Segment Audio again.' });
+    setComfyQuickStatus(`Trim start set to playhead at ${formatComfySeconds(comfyAudioTrimStartSec)}.`);
+    scheduleSave();
+  });
+}
+
+if (comfyAudioTrimSetEndBtn) {
+  comfyAudioTrimSetEndBtn.addEventListener('click', () => {
+    if (!comfyAudioPreview || !comfyAudioSourceDurationSec) return;
+    comfyAudioTrimEndSec = normalizeComfyAudioTrimSec(comfyAudioPreview.currentTime || 0, comfyAudioSourceDurationSec);
+    if (comfyAudioTrimEndSec <= comfyAudioTrimStartSec) {
+      comfyAudioTrimStartSec = Math.max(0, comfyAudioTrimEndSec - 0.05);
+    }
+    updateComfyAudioTrimUi({ syncPreview: true });
+    syncComfyAudioPreviewToTrimStart();
+    clearComfyPreparedSegments({ reason: 'Audio trim changed. Run Step 1: Segment Audio again.' });
+    setComfyQuickStatus(`Trim end set to playhead at ${formatComfySeconds(comfyAudioTrimEndSec)}.`);
+    scheduleSave();
+  });
+}
+
+if (comfyAudioTrimResetBtn) {
+  comfyAudioTrimResetBtn.addEventListener('click', () => {
+    comfyAudioTrimStartSec = 0;
+    comfyAudioTrimEndSec = Math.max(0, Number(comfyAudioSourceDurationSec || 0) || 0);
+    updateComfyAudioTrimUi();
+    syncComfyAudioPreviewToTrimStart({ force: true });
+    clearComfyPreparedSegments({ reason: 'Audio trim reset. Run Step 1: Segment Audio again.' });
+    setComfyQuickStatus('Audio trim reset to the full file.');
+    scheduleSave();
+  });
+}
+
+if (comfyPromptInput) {
+  comfyPromptInput.addEventListener('input', () => {
+    handleComfyGenerationInputsChanged('Prompt changed. Existing generated videos were cleared.');
+    scheduleSave();
+  });
+}
+
+if (comfyOutputNodeInput) {
+  comfyOutputNodeInput.addEventListener('input', () => {
+    comfyPreferredOutputNodeId = String(comfyOutputNodeInput.value || '').trim();
+    try {
+      if (comfyPreferredOutputNodeId) localStorage.setItem(COMFY_PREFERRED_OUTPUT_NODE_ID_KEY, comfyPreferredOutputNodeId);
+      else localStorage.removeItem(COMFY_PREFERRED_OUTPUT_NODE_ID_KEY);
+    } catch (_err) {}
+    handleComfyGenerationInputsChanged('Output target changed. Existing generated videos were cleared.');
+    scheduleSave();
+  });
+}
+
+if (comfyStage1SeedControlSelect) {
+  comfyStage1SeedControlSelect.addEventListener('change', () => {
+    comfyStage1SeedControl = normalizeComfyStage1SeedControl(comfyStage1SeedControlSelect.value || 'random');
+    comfyStage1SeedControlSelect.value = comfyStage1SeedControl;
+    try {
+      localStorage.setItem(COMFY_STAGE1_SEED_CONTROL_KEY, comfyStage1SeedControl);
+    } catch (_err) {}
+    handleComfyGenerationInputsChanged('Stage 1 seed control changed. Existing generated videos were cleared.');
+    scheduleSave();
+  });
+}
+
+if (comfyStage1SeedInput) {
+  comfyStage1SeedInput.addEventListener('input', () => {
+    const normalized = normalizeComfyStage1Seed(comfyStage1SeedInput.value);
+    comfyStage1Seed = normalized;
+    if (normalized !== String(comfyStage1SeedInput.value || '').trim()) {
+      comfyStage1SeedInput.value = normalized;
+    }
+  });
+  comfyStage1SeedInput.addEventListener('change', () => {
+    const normalized = normalizeComfyStage1Seed(comfyStage1SeedInput.value);
+    comfyStage1Seed = normalized;
+    comfyStage1SeedInput.value = normalized;
+    try {
+      if (normalized) localStorage.setItem(COMFY_STAGE1_SEED_KEY, normalized);
+      else localStorage.removeItem(COMFY_STAGE1_SEED_KEY);
+    } catch (_err) {}
+    handleComfyGenerationInputsChanged('Stage 1 seed changed. Existing generated videos were cleared.');
+    scheduleSave();
+  });
+}
+
+if (comfyPrepareBtn) {
+  comfyPrepareBtn.addEventListener('click', async () => {
+    try {
+      await prepareComfyQuickSegments();
+    } catch (err) {
+      setComfyQuickStatus(err?.message || 'Could not prepare segments.', true);
+    }
+  });
+}
+
+if (comfyRunAllBtn) {
+  comfyRunAllBtn.addEventListener('click', async () => {
+    try {
+      await runComfyAllPreparedSegments();
+    } catch (err) {
+      setComfyQuickStatus(err?.message || 'Could not run segment generation.', true);
+    }
+  });
+}
+
+if (comfyFullAudioToggle) {
+  comfyFullAudioToggle.addEventListener('change', () => {
+    comfyQuickFullAudioMode = !!comfyFullAudioToggle.checked;
+    if (comfyQuickFullAudioMode) {
+      comfyQuickTestMode = false;
+      if (comfyTestModeToggle) comfyTestModeToggle.checked = false;
+    }
+    try {
+      localStorage.setItem(COMFY_FULL_AUDIO_MODE_KEY, comfyQuickFullAudioMode ? '1' : '0');
+      localStorage.setItem(COMFY_TEST_MODE_KEY, comfyQuickTestMode ? '1' : '0');
+    } catch (_err) {}
+    updateComfyTestModeUi();
+    setComfyQuickStatus(
+      comfyQuickFullAudioMode
+        ? 'Full audio mode enabled: Step 1 will prepare one segment using the entire audio file.'
+        : 'Full audio mode disabled: Step 1 will return to speech-aware segmentation.'
+    );
+    clearComfyPreparedSegments({ reason: 'Audio preparation mode changed. Run Step 1 again.' });
+    scheduleSave();
+  });
+}
+
+if (comfyTestModeToggle) {
+  comfyTestModeToggle.addEventListener('change', () => {
+    if (comfyQuickFullAudioMode) {
+      comfyQuickTestMode = false;
+      if (comfyTestModeToggle) comfyTestModeToggle.checked = false;
+      updateComfyTestModeUi();
+      setComfyQuickStatus('Disable full audio mode first if you want to use test mode.');
+      return;
+    }
+    comfyQuickTestMode = !!comfyTestModeToggle.checked;
+    try {
+      localStorage.setItem(COMFY_TEST_MODE_KEY, comfyQuickTestMode ? '1' : '0');
+    } catch (_err) {}
+    updateComfyTestModeUi();
+    setComfyQuickStatus(
+      comfyQuickTestMode
+        ? `Test mode enabled: Step 1 will prepare one ${normalizeComfyTestSegmentSec(comfyQuickTestSegmentSec)}s clip.`
+        : 'Test mode disabled: Step 1 will use normal <=7s segmentation.'
+    );
+    clearComfyPreparedSegments({ reason: 'Test mode changed. Run Step 1: Segment Audio again.' });
+    scheduleSave();
+  });
+}
+
+if (comfyTestSegmentSecInput) {
+  comfyTestSegmentSecInput.addEventListener('input', () => {
+    comfyQuickTestSegmentSec = normalizeComfyTestSegmentSec(comfyTestSegmentSecInput.value);
+    try {
+      localStorage.setItem(COMFY_TEST_SEGMENT_SEC_KEY, String(comfyQuickTestSegmentSec));
+    } catch (_err) {}
+    updateComfyTestModeUi();
+  });
+  comfyTestSegmentSecInput.addEventListener('change', () => {
+    comfyQuickTestSegmentSec = normalizeComfyTestSegmentSec(comfyTestSegmentSecInput.value);
+    try {
+      localStorage.setItem(COMFY_TEST_SEGMENT_SEC_KEY, String(comfyQuickTestSegmentSec));
+    } catch (_err) {}
+    updateComfyTestModeUi();
+    clearComfyPreparedSegments({ reason: 'Test clip length changed. Run Step 1: Segment Audio again.' });
+    setComfyQuickStatus(
+      comfyQuickTestMode
+        ? `Test clip length set to ${comfyQuickTestSegmentSec}s. Run Step 1 again to rebuild the preview clip.`
+        : `Test clip length saved at ${comfyQuickTestSegmentSec}s. Enable test mode to use it.`
+    );
+    scheduleSave();
+  });
+}
+
+if (comfyLeadSilenceSecInput) {
+  comfyLeadSilenceSecInput.addEventListener('input', () => {
+    comfyLeadSilenceSec = normalizeComfyLeadSilenceSec(comfyLeadSilenceSecInput.value);
+    try {
+      localStorage.setItem(COMFY_LEAD_SILENCE_SEC_KEY, String(comfyLeadSilenceSec));
+    } catch (_err) {}
+    updateComfyTestModeUi();
+  });
+  comfyLeadSilenceSecInput.addEventListener('change', () => {
+    comfyLeadSilenceSec = normalizeComfyLeadSilenceSec(comfyLeadSilenceSecInput.value);
+    try {
+      localStorage.setItem(COMFY_LEAD_SILENCE_SEC_KEY, String(comfyLeadSilenceSec));
+    } catch (_err) {}
+    updateComfyTestModeUi();
+    clearComfyPreparedSegments({ reason: 'Lead silence changed. Run Step 1: Segment Audio again.' });
+    setComfyQuickStatus(`Lead silence set to ${comfyLeadSilenceSec.toFixed(1)}s. Run Step 1 again to rebuild the prepared clips.`);
+    scheduleSave();
+  });
+}
+
+comfyWorkflowSelectedId = String(localStorage.getItem(COMFY_SELECTED_WORKFLOW_ID_KEY) || '').trim();
+comfyWorkflowPinnedId = comfyWorkflowSelectedId;
+comfyPreferredOutputNodeId = String(localStorage.getItem(COMFY_PREFERRED_OUTPUT_NODE_ID_KEY) || '').trim();
+comfyStage1SeedControl = normalizeComfyStage1SeedControl(localStorage.getItem(COMFY_STAGE1_SEED_CONTROL_KEY) || 'random');
+comfyStage1Seed = normalizeComfyStage1Seed(localStorage.getItem(COMFY_STAGE1_SEED_KEY) || '');
+comfyQuickFullAudioMode = localStorage.getItem(COMFY_FULL_AUDIO_MODE_KEY) === '1';
+comfyQuickTestMode = !comfyQuickFullAudioMode && localStorage.getItem(COMFY_TEST_MODE_KEY) === '1';
+comfyQuickTestSegmentSec = normalizeComfyTestSegmentSec(localStorage.getItem(COMFY_TEST_SEGMENT_SEC_KEY) || 2);
+comfyLeadSilenceSec = normalizeComfyLeadSilenceSec(localStorage.getItem(COMFY_LEAD_SILENCE_SEC_KEY) || 1.5);
+comfyBypassAssetChecker = localStorage.getItem(COMFY_BYPASS_ASSET_CHECKER_KEY) === '1';
+comfyVramMode = normalizeComfyVramMode(localStorage.getItem(COMFY_VRAM_MODE_KEY) || 'normal');
+if (comfyFullAudioToggle) comfyFullAudioToggle.checked = comfyQuickFullAudioMode;
+if (comfyTestModeToggle) comfyTestModeToggle.checked = comfyQuickTestMode;
+if (comfyVramModeSelect) {
+  comfyVramModeSelect.value = comfyVramMode;
+  comfyVramModeSelect.addEventListener('change', () => {
+    comfyVramMode = normalizeComfyVramMode(comfyVramModeSelect.value || 'normal');
+    comfyVramModeSelect.value = comfyVramMode;
+    try {
+      localStorage.setItem(COMFY_VRAM_MODE_KEY, comfyVramMode);
+    } catch (_err) {}
+    setComfyQuickStatus(`Comfy launch VRAM mode set to ${comfyVramMode}. Reconnect ComfyUI to relaunch with this mode.`);
+  });
+}
+updateComfyTestModeUi();
+syncComfyAssetBypassUi();
+if (comfyOutputNodeInput) comfyOutputNodeInput.value = comfyPreferredOutputNodeId;
+if (comfyStage1SeedControlSelect) comfyStage1SeedControlSelect.value = comfyStage1SeedControl;
+if (comfyStage1SeedInput) comfyStage1SeedInput.value = comfyStage1Seed;
+renderComfyWorkflowSelector();
+updateComfyWorkflowDebugMeta('init');
+setComfyWorkflowSelectMeta('Connect ComfyUI first to load API workflows.');
+setComfyWorkflowMeta('Checking workflow profile...');
+setComfyImageWorkflowAssetUi({});
+setComfyVideoWorkflowAssetUi({});
+setComfyAudioMeta('No audio selected.');
+setComfyImageMeta('No image selected.');
+if (comfyAudioPreview) comfyAudioPreview.classList.add('hidden');
+if (comfyImagePreview) comfyImagePreview.classList.add('hidden');
+setComfyQuickStatus('Waiting for inputs.');
+setComfyQuickProgressState({ visible: false });
+if (comfyRuntimeLogsMeta) comfyRuntimeLogsMeta.textContent = 'Waiting…';
+if (comfyRuntimeLogsBox) comfyRuntimeLogsBox.textContent = 'No log data yet.';
+if (comfyTerminalStreamMeta) comfyTerminalStreamMeta.textContent = 'Waiting for terminal output…';
+renderComfyTerminalStream();
+syncComfyWorkflowProfile({ force: true, silent: true }).catch(() => {});
+loadComfyApiWorkflows({ silent: true }).catch(() => {});
+renderComfyQuickSegments();
+renderComfyRunningProof();
+
+if (comfyFrame) {
+  comfyFrame.addEventListener('load', () => {
+    const src = String(comfyFrame.getAttribute('src') || '').trim();
+    if (!src) return;
+    clearComfyFrameLoadTimer();
+    comfyFrameLastLoadedSrc = src;
+    setComfyFrameOverlay({ visible: false });
+    if (comfyFramePlaceholder) comfyFramePlaceholder.classList.add('hidden');
+  });
+  comfyFrame.addEventListener('error', () => {
+    clearComfyFrameLoadTimer();
+    setComfyFrameOverlay({
+      visible: true,
+      title: 'Embedded ComfyUI failed to load',
+      text: 'The endpoint responded, but the iframe render failed. Try Reload Frame or Open in Browser.',
+      showActions: true
+    });
+    pushComfyLog('Embedded ComfyUI iframe reported a load error.', 'error');
+  });
+}
+
+if (comfyFrameReloadBtn) {
+  comfyFrameReloadBtn.addEventListener('click', () => {
+    const url = String(comfyFrameActiveUrl || comfyLastStatusSnapshot?.comfyUrl || comfyLastStatusSnapshot?.proxyUrl || '').trim();
+    if (!url) {
+      pushComfyLog('No ComfyUI URL available to reload yet.', 'warn');
+      return;
+    }
+    requestComfyFrameLoad(url, { forceReload: true });
+    pushComfyLog('Reloading embedded ComfyUI frame...');
+  });
+}
+
+const openComfyUiExternally = async ({ refreshStatus = false } = {}) => {
+  let url = String(comfyFrameActiveUrl || comfyLastStatusSnapshot?.comfyUrl || comfyLastStatusSnapshot?.proxyUrl || '').trim();
+  if ((!url || refreshStatus) && window.electronAPI?.runpodComfyStatus) {
+    try {
+      const apiKey = getRunpodApiKey();
+      const sshKeyPath = String(localStorage.getItem(RUNPOD_SSH_KEY_PATH_KEY) || '~/.ssh/id_ed25519').trim() || '~/.ssh/id_ed25519';
+      const status = await window.electronAPI.runpodComfyStatus({ apiKey, sshKeyPath });
+      if (status?.success) {
+        applyComfyStatusSnapshot(status || {});
+        url = String(status?.comfyUrl || status?.proxyUrl || url).trim();
+      }
+    } catch (_err) {}
+  }
+  if (!url) {
+    pushComfyLog('No ComfyUI URL available yet.', 'warn');
+    return false;
+  }
+  if (window.electronAPI?.openExternalUrl) {
+    const res = await window.electronAPI.openExternalUrl({ url });
+    if (!res?.success) throw new Error(String(res?.error || 'Could not open ComfyUI URL.'));
+  } else {
+    window.open(url, '_blank', 'noopener,noreferrer');
+  }
+  pushComfyLog('Opened ComfyUI in browser.');
+  return true;
+};
+
+const buildRunpodProxyUrl = (podId = '', port = 0) => {
+  const normalizedPodId = String(podId || '').trim();
+  const normalizedPort = Math.max(1, Number(port || 0) || 0);
+  if (!normalizedPodId || !normalizedPort) return '';
+  return `https://${normalizedPodId}-${normalizedPort}.proxy.runpod.net`;
+};
+
+const buildRunpodJupyterUrl = (podId = '') => {
+  const baseUrl = String(buildRunpodProxyUrl(podId, 8888)).trim();
+  if (!baseUrl) return '';
+  return `${baseUrl}/lab`;
+};
+
+const openComfyJupyterExternally = async ({ refreshStatus = false } = {}) => {
+  let snapshot = comfyLastStatusSnapshot && typeof comfyLastStatusSnapshot === 'object' ? { ...comfyLastStatusSnapshot } : {};
+  if ((refreshStatus || !String(snapshot?.podId || '').trim()) && window.electronAPI?.runpodComfyStatus) {
+    try {
+      const apiKey = getRunpodApiKey();
+      const sshKeyPath = String(localStorage.getItem(RUNPOD_SSH_KEY_PATH_KEY) || '~/.ssh/id_ed25519').trim() || '~/.ssh/id_ed25519';
+      const status = await window.electronAPI.runpodComfyStatus({ apiKey, sshKeyPath });
+      if (status?.success) {
+        applyComfyStatusSnapshot(status || {});
+        snapshot = status && typeof status === 'object' ? { ...status } : snapshot;
+      }
+    } catch (_err) {}
+  }
+  const podId = String(snapshot?.podId || comfyLastStatusSnapshot?.podId || '').trim();
+  if (!podId) {
+    throw new Error('No active RunPod pod is selected yet.');
+  }
+  const jupyterUrl = String(buildRunpodJupyterUrl(podId)).trim();
+  if (!jupyterUrl) {
+    throw new Error('No Jupyter URL is available for this pod.');
+  }
+  if (window.electronAPI?.openExternalUrl) {
+    const res = await window.electronAPI.openExternalUrl({ url: jupyterUrl });
+    if (!res?.success) throw new Error(String(res?.error || 'Could not open Jupyter URL.'));
+  } else {
+    window.open(jupyterUrl, '_blank', 'noopener,noreferrer');
+  }
+  pushComfyLog('Opened Jupyter in browser.');
+  return true;
+};
+
+if (comfyFrameOpenBtn) {
+  comfyFrameOpenBtn.addEventListener('click', async () => {
+    try {
+      await openComfyUiExternally({});
+    } catch (err) {
+      pushComfyLog(err?.message || 'Could not open ComfyUI URL.', 'error');
+    }
+  });
+}
+
+if (comfyOpenComfyBtn) {
+  comfyOpenComfyBtn.addEventListener('click', async () => {
+    try {
+      await openComfyUiExternally({ refreshStatus: true });
+    } catch (err) {
+      setComfyQuickStatus(err?.message || 'Could not open ComfyUI.', true);
+    }
+  });
+}
+
+if (comfyOpenJupyterBtn) {
+  comfyOpenJupyterBtn.addEventListener('click', async () => {
+    try {
+      await openComfyJupyterExternally({ refreshStatus: true });
+    } catch (err) {
+      setComfyQuickStatus(err?.message || 'Could not open Jupyter.', true);
+    }
+  });
+}
+
+if (comfySaveProjectBtn) {
+  comfySaveProjectBtn.addEventListener('click', () => {
+    const activeType = String(getActiveSaveType() || '').trim();
+    if (!activeSaveName || activeType !== 'comfy') {
+      promptNewSave();
+      setComfyQuickStatus('Enter a project name to save this Comfy session.');
+      return;
+    }
+    saveCurrentState(true);
+    setComfyQuickStatus(`Saved project: ${activeSaveName}`);
+  });
+}
+
+if (comfyConnectBtn) {
+  comfyConnectBtn.addEventListener('click', async () => {
+    await runComfyConnectFlow({ source: 'manual' });
+  });
+}
+
+if (comfyImageConnectBtn) {
+  comfyImageConnectBtn.addEventListener('click', async () => {
+    if (comfyImagePageStatus) comfyImagePageStatus.textContent = 'Connecting ComfyUI...';
+    await runComfyConnectFlow({ source: 'manual' });
+    if (comfyImagePageStatus) comfyImagePageStatus.textContent = 'ComfyUI connect flow complete.';
+  });
+}
+
+if (comfyGoImagePageBtn) {
+  comfyGoImagePageBtn.addEventListener('click', () => {
+    setActiveView('comfy-image', { force: true, reason: 'comfy-dashboard' });
+  });
+}
+
+if (comfyGoVideoPageBtn) {
+  comfyGoVideoPageBtn.addEventListener('click', () => {
+    setActiveView('comfy-video', { force: true, reason: 'comfy-dashboard' });
+  });
+}
+
+if (comfyStopBtn) {
+  comfyStopBtn.addEventListener('click', async () => {
+    try {
+      setComfyError('');
+      comfyConnectInFlight = false;
+      const apiKey = getRunpodApiKey();
+      const sshKeyPath = String(localStorage.getItem(RUNPOD_SSH_KEY_PATH_KEY) || '~/.ssh/id_ed25519').trim() || '~/.ssh/id_ed25519';
+      const res = await window.electronAPI.runpodComfyStop({ apiKey });
+      if (!res?.success) {
+        setComfyStatus('failed', true);
+        setComfyError(res?.error || 'Could not stop pod.');
+        return;
+      }
+      comfyTimelineMaxReached = 0;
+      applyComfyStatusSnapshot({
+        ...res,
+        podStatus: String(res?.status || 'idle').trim() || 'idle',
+        ready: false,
+        ssh: { keyPath: sshKeyPath }
+      });
+    } catch (err) {
+      comfyConnectInFlight = false;
+      setComfyStatus('failed', true);
+      setComfyError(err?.message || 'Could not stop pod.');
+    }
+  });
+}
+
+if (comfyOpenRunpodKeyBtn) {
+  comfyOpenRunpodKeyBtn.addEventListener('click', () => openAccessPanel('runpod'));
+}
+
+if (comfyImageRunpodKeyBtn) {
+  comfyImageRunpodKeyBtn.addEventListener('click', () => openAccessPanel('runpod'));
+}
+
+if (comfyImageOpenComfyBtn) {
+  comfyImageOpenComfyBtn.addEventListener('click', async () => {
+    try {
+      await openComfyUiExternally({ refreshStatus: true });
+      if (comfyImagePageStatus) comfyImagePageStatus.textContent = 'Opened ComfyUI.';
+    } catch (err) {
+      if (comfyImagePageStatus) comfyImagePageStatus.textContent = err?.message || 'Could not open ComfyUI.';
+      setComfyImageStatus(err?.message || 'Could not open ComfyUI.', true);
+    }
+  });
+}
+
+if (comfyRuntimeHero) {
+  comfyRuntimeHero.addEventListener('click', () => {
+    if (activeView !== 'comfy-video') {
+      setActiveView('comfy-video', { force: true, reason: 'comfy-runtime-panel' });
+      setTimeout(() => {
+        applyComfyAdvancedPanelCollapsedState(false);
+        updateComfyRuntimeHero();
+      }, 0);
+      return;
+    }
+    const collapsed = !comfyAdvancedSide?.classList.contains('is-open');
+    applyComfyAdvancedPanelCollapsedState(!collapsed);
+    updateComfyRuntimeHero();
+  });
+}
+
+if (comfyAdvancedSide) {
+  comfyAdvancedSide.addEventListener('click', (event) => {
+    if (event?.target !== comfyAdvancedSide) return;
+    applyComfyAdvancedPanelCollapsedState(true);
+    updateComfyRuntimeHero();
+  });
+}
+
+document.addEventListener('mousedown', (event) => {
+  const isOpen = !!comfyAdvancedSide?.classList.contains('is-open');
+  if (!isOpen) return;
+  const target = event?.target;
+  if (!target || !(target instanceof Node)) return;
+  if (comfyAdvancedCard?.contains(target)) return;
+  if (comfyRuntimeHero?.contains(target)) return;
+  applyComfyAdvancedPanelCollapsedState(true);
+  updateComfyRuntimeHero();
+});
+
+document.addEventListener('keydown', (event) => {
+  const key = String(event?.key || '').trim().toLowerCase();
+  if (key !== 'escape') return;
+  const isOpen = !!comfyAdvancedSide?.classList.contains('is-open');
+  if (!isOpen) return;
+  applyComfyAdvancedPanelCollapsedState(true);
+  updateComfyRuntimeHero();
+});
+
+if (comfyCopySshBtn) {
+  comfyCopySshBtn.addEventListener('click', async () => {
+    const text = String(comfyRuntimeSshCommand?.textContent || '').trim();
+    if (!text || /root@HOST/.test(text)) {
+      pushComfyLog('SSH command unavailable yet. Start or select a pod with exposed 22/tcp.', 'warn');
+      return;
+    }
+    const copied = await copyTextToClipboardSafe(text);
+    if (copied) pushComfyLog('SSH command copied to clipboard.');
+    else pushComfyLog('Could not copy SSH command.', 'error');
+  });
+}
+
+if (comfyPodsSort) {
+  try {
+    const savedSort = String(localStorage.getItem(COMFY_PODS_SORT_KEY) || 'newest').trim();
+    comfyPodsSort.value = savedSort || 'newest';
+  } catch (_err) {
+    comfyPodsSort.value = 'newest';
+  }
+  comfyPodsSort.addEventListener('change', () => {
+    try {
+      localStorage.setItem(COMFY_PODS_SORT_KEY, String(comfyPodsSort.value || 'newest'));
+    } catch (_err) {}
+    comfyPods = sortComfyPodsList(comfyPodsSource);
+    renderComfyPods();
+  });
+}
+
+if (comfyGpuMigrateSelect) {
+  refreshComfyGpuMigrateOptions();
+  try {
+    const savedGpu = String(localStorage.getItem(COMFY_SELECTED_GPU_TYPE_ID_KEY) || '').trim();
+    if (savedGpu) comfyGpuMigrateSelect.value = savedGpu;
+  } catch (_err) {}
+  comfyGpuMigrateSelect.addEventListener('change', () => {
+    try {
+      localStorage.setItem(COMFY_SELECTED_GPU_TYPE_ID_KEY, String(comfyGpuMigrateSelect.value || '').trim());
+    } catch (_err) {}
+    updateComfyGpuMigrateMeta();
+  });
+}
+
+if (comfyGpuMigrateCurrentBtn) {
+  comfyGpuMigrateCurrentBtn.addEventListener('click', async () => {
+    try {
+      comfyGpuMigrateCurrentBtn.disabled = true;
+      comfyGpuMigrateCurrentBtn.textContent = 'Migrating...';
+      setComfyError('');
+      await migrateComfyPodToSelectedGpu('');
+    } catch (err) {
+      const message = String(err?.message || 'GPU migration failed.').trim() || 'GPU migration failed.';
+      pushComfyLog(`GPU migration failed: ${message}`, 'error');
+      setComfyError(message);
+    } finally {
+      comfyGpuMigrateCurrentBtn.disabled = false;
+      comfyGpuMigrateCurrentBtn.textContent = 'Migrate Current';
+    }
+  });
+}
+
+if (comfyLogClearBtn) {
+  comfyLogClearBtn.addEventListener('click', () => {
+    comfyLogs.length = 0;
+    if (comfyLogBox) comfyLogBox.innerHTML = '<div class="small">No events yet.</div>';
+  });
+}
+
+if (comfyLogCopyBtn) {
+  comfyLogCopyBtn.addEventListener('click', async () => {
+    const text = comfyLogs.length
+      ? comfyLogs
+          .slice()
+          .reverse()
+          .map((entry) => `[${entry.ts}] ${entry.text}`)
+          .join('\n')
+      : 'No diagnostics yet.';
+    let copied = false;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        copied = true;
+      }
+    } catch (_err) {}
+    if (!copied) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        copied = document.execCommand('copy');
+        ta.remove();
+      } catch (_err) {}
+    }
+    if (copied) {
+      pushComfyLog('Diagnostics copied to clipboard.');
+    } else {
+      pushComfyLog('Could not copy diagnostics to clipboard.', 'error');
+    }
+  });
+}
+
+if (comfyLogToggleBtn) {
+  comfyLogToggleBtn.addEventListener('click', () => {
+    const currentlyCollapsed = comfyLogBox?.style?.display === 'none';
+    applyComfyLogCollapsedState(!currentlyCollapsed);
+  });
+  try {
+    const collapsed = localStorage.getItem(COMFY_LOG_COLLAPSED_KEY) === '1';
+    applyComfyLogCollapsedState(collapsed);
+  } catch (_err) {
+    applyComfyLogCollapsedState(false);
+  }
+}
+
+if (comfyRuntimeLogsRefreshBtn) {
+  comfyRuntimeLogsRefreshBtn.addEventListener('click', () => {
+    loadComfyRuntimeLogs({ silent: false }).catch((err) => {
+      if (comfyRuntimeLogsMeta) comfyRuntimeLogsMeta.textContent = String(err?.message || 'Could not refresh runtime logs.').trim();
+    });
+  });
+}
+
+if (comfyTerminalCopyBtn) {
+  comfyTerminalCopyBtn.addEventListener('click', async () => {
+    const text = String(comfyTerminalStreamBox?.textContent || '').trim() || 'No terminal output yet.';
+    const copied = await copyTextToClipboardSafe(text);
+    if (copied) pushComfyLog('ComfyUI terminal output copied.');
+    else pushComfyLog('Could not copy ComfyUI terminal output.', 'error');
+  });
+}
+
+if (comfyTerminalClearBtn) {
+  comfyTerminalClearBtn.addEventListener('click', () => {
+    comfyRuntimeLogsLastText = '';
+    comfyRuntimeLogsLastStderr = '';
+    comfyTerminalIoText = '';
+    comfyTerminalIoCount = 0;
+    comfyTerminalLastUpdateAt = Date.now();
+    renderComfyTerminalStream();
+    pushComfyLog('ComfyUI terminal panel cleared.');
+  });
+}
+
+setComfyTimelineState('idle');
+updateComfyRuntimeDetails({
+  ssh: {
+    keyPath: String(localStorage.getItem(RUNPOD_SSH_KEY_PATH_KEY) || '~/.ssh/id_ed25519').trim() || '~/.ssh/id_ed25519'
+  },
+  comfyPort: 8188
+});
+setComfyWorkflowSourceMeta('Source: connect ComfyUI to load API templates.');
+setComfyWorkflowEditorMeta("Visual editor: edit a normal Comfy workflow, then save the open editor graph as the app's API workflow.");
+setComfyWorkflowLoadingState(false);
+try {
+  const collapsed = localStorage.getItem(COMFY_ADVANCED_PANEL_COLLAPSED_KEY) !== '0';
+  applyComfyAdvancedPanelCollapsedState(collapsed, { persist: false });
+} catch (_err) {
+  applyComfyAdvancedPanelCollapsedState(true, { persist: false });
+}
+updateComfyRuntimeHero();
+
 
 const loraLabInputs = [
   loraCharacterNameInput,
@@ -38723,13 +51404,86 @@ window.addEventListener('keydown', (event) => {
 
 if (loraRunpodRememberToggle) {
   loraRunpodRememberToggle.addEventListener('change', () => {
+    if (rememberRunpodCheckbox) rememberRunpodCheckbox.checked = !!loraRunpodRememberToggle.checked;
     persistRunpodKey();
+    syncLoraWizardSetupFieldsFromMain();
   });
 }
 
 if (loraRunpodApiKeyInput) {
   loraRunpodApiKeyInput.addEventListener('input', () => {
+    currentRunpodApiKey = String(loraRunpodApiKeyInput.value || '').trim();
+    if (runpodKeyInput) runpodKeyInput.value = String(loraRunpodApiKeyInput.value || '').trim();
     persistRunpodKey();
+    syncLoraWizardSetupFieldsFromMain();
+    if (isComfyView()) {
+      loadComfyPods().catch((err) => setComfyError(err?.message || 'Failed to load pods.'));
+    }
+  });
+}
+
+if (runpodKeyInput) {
+  runpodKeyInput.addEventListener('input', () => {
+    const key = String(runpodKeyInput.value || '').trim();
+    currentRunpodApiKey = key;
+    if (loraRunpodApiKeyInput) loraRunpodApiKeyInput.value = key;
+    persistRunpodKey();
+    syncLoraWizardSetupFieldsFromMain();
+    if (isComfyView()) {
+      loadComfyPods().catch((err) => setComfyError(err?.message || 'Failed to load pods.'));
+    }
+  });
+}
+
+if (loraWizardRunpodRememberToggle) {
+  loraWizardRunpodRememberToggle.addEventListener('change', () => {
+    syncLoraMainFieldsFromWizard();
+    persistRunpodKey();
+    persistLoraLabState();
+  });
+}
+
+if (loraWizardRunpodApiKeyInput) {
+  loraWizardRunpodApiKeyInput.addEventListener('input', () => {
+    syncLoraMainFieldsFromWizard();
+    persistRunpodKey();
+    persistLoraLabState();
+  });
+}
+
+if (loraWizardPodNameInput) {
+  loraWizardPodNameInput.addEventListener('input', () => {
+    syncLoraMainFieldsFromWizard();
+    persistLoraLabState();
+  });
+}
+
+if (loraWizardImageInput) {
+  loraWizardImageInput.addEventListener('input', () => {
+    syncLoraMainFieldsFromWizard();
+    persistLoraLabState();
+  });
+}
+
+if (loraWizardSshKeyPathInput) {
+  loraWizardSshKeyPathInput.addEventListener('input', () => {
+    syncLoraMainFieldsFromWizard();
+    persistRunpodKey();
+    persistLoraLabState();
+  });
+}
+
+if (loraRunpodPodNameInput) {
+  loraRunpodPodNameInput.addEventListener('input', () => {
+    persistLoraLabState();
+    syncLoraWizardSetupFieldsFromMain();
+  });
+}
+
+if (loraRunpodImageInput) {
+  loraRunpodImageInput.addEventListener('input', () => {
+    persistLoraLabState();
+    syncLoraWizardSetupFieldsFromMain();
   });
 }
 
@@ -38746,6 +51500,121 @@ if (loraRunpodToolkitUrlInput) {
   loraRunpodToolkitUrlInput.addEventListener('input', () => {
     persistLoraLabState();
   });
+}
+
+if (loraRunpodSshKeyPathInput) {
+  loraRunpodSshKeyPathInput.addEventListener('input', () => {
+    persistRunpodKey();
+    persistLoraLabState();
+    syncLoraWizardSetupFieldsFromMain();
+  });
+}
+
+const runLoraWizardCreatePodAction = async () => {
+  loraWizardPendingAction = 'create';
+  renderLoraWizardActionButtons();
+  syncLoraMainFieldsFromWizard();
+  persistRunpodKey();
+  persistLoraLabState();
+  try {
+    await createRunpodPodFromLora();
+  } finally {
+    loraWizardPendingAction = '';
+    renderLoraWizardActionButtons();
+  }
+};
+
+const runLoraWizardLoadPodsAction = async () => {
+  loraWizardPendingAction = 'load';
+  renderLoraWizardActionButtons();
+  syncLoraMainFieldsFromWizard();
+  persistRunpodKey();
+  persistLoraLabState();
+  try {
+    await fetchRunpodPodsForLora();
+  } finally {
+    loraWizardPendingAction = '';
+    renderLoraWizardActionButtons();
+  }
+};
+
+if (loraWizardLoadPodsBtn) {
+  loraWizardLoadPodsBtn.addEventListener('click', runLoraWizardLoadPodsAction);
+}
+
+if (loraWizardCreatePodBtn) {
+  loraWizardCreatePodBtn.addEventListener('click', runLoraWizardCreatePodAction);
+}
+
+if (loraWizardApiKeyHelpBtn) {
+  loraWizardApiKeyHelpBtn.addEventListener('click', async () => {
+    if (window.electronAPI?.openExternalUrl) {
+      await window.electronAPI.openExternalUrl({ url: RUNPOD_API_KEYS_URL });
+      setLoraRunpodStatus('Opened RunPod settings for API key creation.');
+      return;
+    }
+    window.open(RUNPOD_API_KEYS_URL, '_blank', 'noopener,noreferrer');
+    setLoraRunpodStatus('Opened RunPod settings for API key creation.');
+  });
+}
+
+if (loraWizardOpenBillingBtn) {
+  loraWizardOpenBillingBtn.addEventListener('click', async () => {
+    if (window.electronAPI?.openExternalUrl) {
+      await window.electronAPI.openExternalUrl({ url: RUNPOD_BILLING_URL });
+      setLoraRunpodStatus('Opened RunPod billing. Add funds, then retry create pod.');
+      return;
+    }
+    window.open(RUNPOD_BILLING_URL, '_blank', 'noopener,noreferrer');
+    setLoraRunpodStatus('Opened RunPod billing. Add funds, then retry create pod.');
+  });
+}
+
+if (loraWizardRetryCreateBtn) {
+  loraWizardRetryCreateBtn.addEventListener('click', runLoraWizardCreatePodAction);
+}
+
+if (loraWizardStep2LoadPodsBtn) {
+  loraWizardStep2LoadPodsBtn.addEventListener('click', runLoraWizardLoadPodsAction);
+}
+
+if (loraWizardStep2RefreshPodBtn) {
+  loraWizardStep2RefreshPodBtn.addEventListener('click', async () => {
+    syncLoraMainFieldsFromWizard();
+    persistRunpodKey();
+    persistLoraLabState();
+    await refreshSelectedRunpodPodForLora();
+  });
+}
+
+if (loraWizardStep2StartPodBtn) {
+  loraWizardStep2StartPodBtn.addEventListener('click', async () => {
+    syncLoraMainFieldsFromWizard();
+    persistRunpodKey();
+    persistLoraLabState();
+    await startSelectedRunpodPodForLora();
+  });
+}
+
+if (loraWizardStep2ValidateBtn) {
+  loraWizardStep2ValidateBtn.addEventListener('click', async () => {
+    syncLoraMainFieldsFromWizard();
+    persistRunpodKey();
+    persistLoraLabState();
+    await validateLoraRunpodConnection();
+  });
+}
+
+if (loraRunpodCreatePodBtn) {
+  loraRunpodCreatePodBtn.addEventListener('click', createRunpodPodFromLora);
+}
+
+if (loraRunpodStartPodBtn) {
+  loraRunpodStartPodBtn.addEventListener('click', startSelectedRunpodPodForLora);
+}
+
+if (loraRunpodStopPodBtn) {
+  loraRunpodStopPodBtn.addEventListener('click', stopSelectedRunpodPodForLora);
 }
 
 if (loraRunpodLoadPodsBtn) {
@@ -38768,6 +51637,39 @@ if (loraRunpodOpenExternalBtn) {
   loraRunpodOpenExternalBtn.addEventListener('click', openLoraToolkitExternally);
 }
 
+if (loraRunpodInstallToolkitBtn) {
+  loraRunpodInstallToolkitBtn.addEventListener('click', async () => {
+    await startLoraRunpodRemoteTask({
+      label: 'install-ai-toolkit',
+      command: buildLoraRemoteInstallCommand()
+    });
+  });
+}
+
+if (loraRunpodStartToolkitBtn) {
+  loraRunpodStartToolkitBtn.addEventListener('click', async () => {
+    await startLoraRunpodRemoteTask({
+      label: 'start-toolkit-ui',
+      command: buildLoraRemoteStartToolkitCommand()
+    });
+  });
+}
+
+if (loraRunpodStartTrainingBtn) {
+  loraRunpodStartTrainingBtn.addEventListener('click', async () => {
+    const training = buildLoraRemoteStartTrainingCommand();
+    appendLoraRunpodTaskLog(`Preparing config ${training.configName}.yml and starting training.`);
+    await startLoraRunpodRemoteTask({
+      label: 'start-wan22-training',
+      command: training.command
+    });
+  });
+}
+
+if (loraRunpodStopTaskBtn) {
+  loraRunpodStopTaskBtn.addEventListener('click', stopLoraRunpodRemoteTask);
+}
+
 if (loraToolkitFrame) {
   loraToolkitFrame.addEventListener('load', () => {
     const loadedUrl = sanitizeLoraToolkitUrl(loraToolkitFrame.src || '');
@@ -38780,6 +51682,10 @@ if (loraToolkitFrame) {
   loraToolkitFrame.addEventListener('error', () => {
     setLoraRunpodStatus('AI Toolkit frame failed to load. Try Open in browser.', true);
   });
+}
+
+if (window.electronAPI?.onRunpodRemoteTaskEvent) {
+  window.electronAPI.onRunpodRemoteTaskEvent(handleRunpodRemoteTaskEvent);
 }
 
 applySideNavCollapsedState(window.matchMedia('(max-width: 980px)').matches);
@@ -38827,11 +51733,28 @@ const ensureTikTokAvatarSelectedAtStart = () => {
   resetClothesSelection(useClothesToggle?.checked ?? false);
 };
 
-const startTikTokCreation = (event) => {
+const closeShortFormEntryInline = () => {
+  if (!shortFormEntryInline) return;
+  shortFormEntryInline.classList.add('hidden');
+};
+
+const openShortFormEntryInline = () => {
+  if (!shortFormEntryInline) return;
+  shortFormEntryInline.classList.remove('hidden');
+};
+
+const toggleShortFormEntryInline = () => {
+  if (!shortFormEntryInline) return;
+  shortFormEntryInline.classList.toggle('hidden');
+};
+
+const startTikTokCreation = (event, { mode = 'manual', singleVideo = false } = {}) => {
   if (event) {
     event.preventDefault();
     event.stopPropagation();
   }
+  const selectedMode = mode === 'automatic' ? 'automatic' : 'manual';
+  closeShortFormEntryInline();
   captureActiveSaveState();
   currentCreateView = 'tiktok';
   createUntitledSave('tiktok', { skipCapture: true });
@@ -38840,7 +51763,12 @@ const startTikTokCreation = (event) => {
   window.setTimeout(() => {
     try {
       resetTikTokBuilder();
+      tiktokWizardStepIndex = 0;
+      tiktokWizardMaxVisibleStepIndex = 0;
+      if (singleVideo && tiktokCountInput) tiktokCountInput.value = '1';
+      updateTikTokVariationStepperState();
       ensureTikTokAvatarSelectedAtStart();
+      setTikTokAutomationMode(selectedMode);
     } catch (err) {
       console.error('[short-form] failed to initialize builder', err);
       setStatus(err?.message || 'Failed to open Short-Form Studio.', true);
@@ -38857,7 +51785,23 @@ if (goObject) {
 }
 
 if (goTikTok) {
-  goTikTok.addEventListener('click', startTikTokCreation);
+  goTikTok.addEventListener('click', (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    toggleShortFormEntryInline();
+  });
+}
+
+if (shortFormCreateManualBtn) {
+  shortFormCreateManualBtn.addEventListener('click', (event) => {
+    startTikTokCreation(event, { mode: 'manual', singleVideo: true });
+  });
+}
+
+if (shortFormCreateAutomatedBtn) {
+  shortFormCreateAutomatedBtn.addEventListener('click', (event) => {
+    startTikTokCreation(event, { mode: 'automatic', singleVideo: false });
+  });
 }
 
 if (createNewAvatarBtn) {
@@ -38872,6 +51816,7 @@ if (goImage) {
   goImage.addEventListener('click', (event) => {
     event.preventDefault();
     event.stopPropagation();
+    closeShortFormEntryInline();
     captureActiveSaveState();
     resetImageBuilder();
     currentCreateView = 'image';
@@ -38885,6 +51830,7 @@ if (goVideo) {
   goVideo.addEventListener('click', (event) => {
     event.preventDefault();
     event.stopPropagation();
+    closeShortFormEntryInline();
     captureActiveSaveState();
     resetVideoBuilder();
     currentCreateView = 'video';
@@ -38894,10 +51840,53 @@ if (goVideo) {
   });
 }
 
+if (goKlingMotion) {
+  goKlingMotion.addEventListener('click', (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    closeShortFormEntryInline();
+    captureActiveSaveState();
+    resetKlingMotionBuilder();
+    currentCreateView = 'klingmotion';
+    createUntitledSave('klingmotion', { skipCapture: true });
+    setActiveView('builder', { force: true, reason: 'new-kling-motion' });
+    setCreateView('klingmotion');
+  });
+}
+
+if (goKlingOnly) {
+  goKlingOnly.addEventListener('click', (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    closeShortFormEntryInline();
+    captureActiveSaveState();
+    resetKlingMotionBuilder();
+    currentCreateView = 'klingonly';
+    createUntitledSave('klingonly', { skipCapture: true });
+    setActiveView('builder', { force: true, reason: 'new-kling-only' });
+    setCreateView('klingonly');
+  });
+}
+
+if (goPipeline) {
+  goPipeline.addEventListener('click', (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    closeShortFormEntryInline();
+    captureActiveSaveState();
+    resetPipelineBuilder();
+    currentCreateView = 'pipeline';
+    createUntitledSave('pipeline', { skipCapture: true });
+    setActiveView('builder', { force: true, reason: 'new-pipeline' });
+    setCreateView('pipeline');
+  });
+}
+
 if (goBatch) {
   goBatch.addEventListener('click', (event) => {
     event.preventDefault();
     event.stopPropagation();
+    closeShortFormEntryInline();
     captureActiveSaveState();
     resetBatchBuilder();
     currentCreateView = 'batch';
@@ -38975,6 +51964,10 @@ if (creatorPanelClose) {
 
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
+  if (shortFormEntryInline && !shortFormEntryInline.classList.contains('hidden')) {
+    closeShortFormEntryInline();
+    return;
+  }
   if (creatorPanel?.classList.contains('show')) {
     if (creatorPanelCloseBlocked()) return;
     closeCreatorPanel();
@@ -39098,6 +52091,35 @@ if (tiktokAvatarSelect) {
     applyAvatarReservedScenes().then(() => syncStep6DownloadQueueFromStoryboard());
   });
 }
+
+if (tiktokAvatarPickerBtn) {
+  tiktokAvatarPickerBtn.addEventListener('click', (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    const shouldOpen = !!tiktokAvatarPickerMenu?.classList.contains('hidden');
+    renderTikTokAvatarPickerOptions();
+    setTikTokAvatarPickerOpen(shouldOpen);
+  });
+}
+
+if (tiktokAvatarPickerMenu) {
+  tiktokAvatarPickerMenu.addEventListener('click', (event) => {
+    event.stopPropagation();
+  });
+}
+
+document.addEventListener('click', (event) => {
+  if (!tiktokAvatarPicker || !tiktokAvatarPickerMenu || tiktokAvatarPickerMenu.classList.contains('hidden')) return;
+  if (tiktokAvatarPicker.contains(event.target)) return;
+  setTikTokAvatarPickerOpen(false);
+});
+
+window.addEventListener('keydown', (event) => {
+  if (!event || event.defaultPrevented) return;
+  if (event.key !== 'Escape') return;
+  if (!tiktokAvatarPickerMenu || tiktokAvatarPickerMenu.classList.contains('hidden')) return;
+  setTikTokAvatarPickerOpen(false);
+});
 
 if (tiktokAvatarProcessingSelect) {
   tiktokAvatarProcessingSelect.addEventListener('change', (e) => {
@@ -39421,6 +52443,30 @@ if (tiktokModeAutomaticBtn) {
   });
 }
 
+if (tiktokWizardBackBtn) {
+  tiktokWizardBackBtn.addEventListener('click', () => {
+    if (tiktokWizardBusy) return;
+    goToTikTokWizardStep(tiktokWizardStepIndex - 1);
+  });
+}
+
+if (tiktokWizardNextBtn) {
+  tiktokWizardNextBtn.addEventListener('click', () => {
+    runTikTokWizardNext().catch(() => {});
+  });
+}
+
+if (tiktokStep1ContinueBtn) {
+  tiktokStep1ContinueBtn.addEventListener('click', () => {
+    if (tiktokWizardBusy) return;
+    if (!isTikTokWizardStepReadyToAdvance(tiktokWizardStepIndex)) return;
+    const sections = getTikTokWizardStepSections();
+    const lastIndex = Math.max(0, sections.length - 1);
+    if (tiktokWizardStepIndex >= lastIndex) return;
+    goToTikTokWizardStep(tiktokWizardStepIndex + 1);
+  });
+}
+
 [
   tiktokAutomationWorkspaceInput,
   tiktokAutomationProfileInput,
@@ -39489,6 +52535,12 @@ if (tiktokAutomationPauseBtn) {
 if (tiktokAutomationGenerateBtn) {
   tiktokAutomationGenerateBtn.addEventListener('click', () => {
     generateNextTikTokAutomationIdea({ reason: 'manual-trigger' }).catch(() => {});
+  });
+}
+
+if (tiktokAutomationCatProfessorBtn) {
+  tiktokAutomationCatProfessorBtn.addEventListener('click', () => {
+    applyCatProfessorAutomationPreset();
   });
 }
 
@@ -39650,8 +52702,57 @@ if (tiktokStyleInput) {
   tiktokStyleInput.addEventListener('input', scheduleSave);
 }
 
+const clampTikTokVariationCount = (value) => {
+  const min = Number(tiktokCountInput?.min || 1) || 1;
+  const max = Number(tiktokCountInput?.max || 6) || 6;
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed)) return min;
+  return Math.max(min, Math.min(max, Math.round(parsed)));
+};
+
+const updateTikTokVariationStepperState = () => {
+  if (!tiktokCountInput) return;
+  const value = clampTikTokVariationCount(tiktokCountInput.value);
+  const min = Number(tiktokCountInput.min || 1) || 1;
+  const max = Number(tiktokCountInput.max || 6) || 6;
+  if (tiktokCountDecrementBtn) tiktokCountDecrementBtn.disabled = value <= min;
+  if (tiktokCountIncrementBtn) tiktokCountIncrementBtn.disabled = value >= max;
+};
+
+const setTikTokVariationCount = (nextValue, { animate = '' } = {}) => {
+  if (!tiktokCountInput) return;
+  const clamped = clampTikTokVariationCount(nextValue);
+  const previous = clampTikTokVariationCount(tiktokCountInput.value);
+  tiktokCountInput.value = String(clamped);
+  if (animate && clamped !== previous) {
+    tiktokCountInput.classList.remove('bump-up', 'bump-down');
+    void tiktokCountInput.offsetWidth;
+    tiktokCountInput.classList.add(animate === 'down' ? 'bump-down' : 'bump-up');
+  }
+  updateTikTokVariationStepperState();
+  if (clamped !== previous) scheduleSave();
+};
+
 if (tiktokCountInput) {
-  tiktokCountInput.addEventListener('change', scheduleSave);
+  tiktokCountInput.addEventListener('change', () => {
+    setTikTokVariationCount(tiktokCountInput.value);
+  });
+  tiktokCountInput.addEventListener('input', () => {
+    updateTikTokVariationStepperState();
+  });
+  updateTikTokVariationStepperState();
+}
+
+if (tiktokCountDecrementBtn) {
+  tiktokCountDecrementBtn.addEventListener('click', () => {
+    setTikTokVariationCount((Number(tiktokCountInput?.value || 1) || 1) - 1, { animate: 'down' });
+  });
+}
+
+if (tiktokCountIncrementBtn) {
+  tiktokCountIncrementBtn.addEventListener('click', () => {
+    setTikTokVariationCount((Number(tiktokCountInput?.value || 1) || 1) + 1, { animate: 'up' });
+  });
 }
 
 if (tiktokScriptSelect) {
@@ -39693,7 +52794,7 @@ if (tiktokTtsModelInput) {
 }
 
 if (tiktokStoryboardBtn) {
-  tiktokStoryboardBtn.addEventListener('click', generateTikTokStoryboard);
+  tiktokStoryboardBtn.addEventListener('click', runShortFormStoryboardStage);
 }
 
 if (tiktokStoryboardCopyBtn) {
@@ -39740,7 +52841,7 @@ if (tiktokStoryboardJsonBtn) {
 }
 
 if (tiktokTtsBtn) {
-  tiktokTtsBtn.addEventListener('click', generateTikTokTtsAudio);
+  tiktokTtsBtn.addEventListener('click', runShortFormAudioStage);
 }
 
 if (tiktokTtsClearBtn) {
@@ -39788,7 +52889,7 @@ if (tiktokAssetsToggle) {
 }
 
 if (tiktokClipSearchAllBtn) {
-  tiktokClipSearchAllBtn.addEventListener('click', searchAllTikTokClips);
+  tiktokClipSearchAllBtn.addEventListener('click', runShortFormAssetSearchStage);
 }
 
 if (tiktokStickyStopBtn) {
@@ -39812,7 +52913,7 @@ if (tiktokClipRegenerateBtn) {
 }
 
 if (tiktokClipAutoPickBtn) {
-  tiktokClipAutoPickBtn.addEventListener('click', autoPickClips);
+  tiktokClipAutoPickBtn.addEventListener('click', runShortFormAssetAutoPickStage);
 }
 
 if (tiktokAiSuggestBtn) {
@@ -39828,7 +52929,7 @@ if (tiktokAvatarCompressBtn) {
 }
 
 if (tiktokAvatarGenerateBtn) {
-  tiktokAvatarGenerateBtn.addEventListener('click', startAvatarVideoGenerationWorkflow);
+  tiktokAvatarGenerateBtn.addEventListener('click', runShortFormAvatarStage);
 }
 
 if (tiktokAvatarCancelBtn) {
@@ -39875,7 +52976,7 @@ if (tiktokSendTimelineBtn) {
 }
 
 if (tiktokExportBtn) {
-  tiktokExportBtn.addEventListener('click', exportTikTokTimeline);
+  tiktokExportBtn.addEventListener('click', runShortFormTimelineExportStage);
 }
 
 if (tiktokExportResetBtn) {
@@ -39883,7 +52984,7 @@ if (tiktokExportResetBtn) {
 }
 
 if (tiktokFinalRenderBtn) {
-  tiktokFinalRenderBtn.addEventListener('click', renderTikTokFinalOutput);
+  tiktokFinalRenderBtn.addEventListener('click', runShortFormFinalRenderStage);
 }
 
 if (tiktokCaptionGenerateBtn) {
@@ -40645,6 +53746,12 @@ if (window.electronAPI?.onKieLogsScrapeProgress) {
   });
 }
 
+if (window.electronAPI?.onRunpodComfyProgress) {
+  window.electronAPI.onRunpodComfyProgress((data) => {
+    applyComfyProgressEvent(data || {});
+  });
+}
+
 if (batchDraftBtn) {
   batchDraftBtn.addEventListener('click', draftBatchPlan);
 }
@@ -41341,6 +54448,33 @@ if (previewModal) {
   });
 }
 
+if (projectGuideBtn) {
+  projectGuideBtn.addEventListener('click', () => {
+    openProjectGuideModal();
+  });
+}
+
+if (projectGuideCloseBtn) {
+  projectGuideCloseBtn.addEventListener('click', () => {
+    closeProjectGuideModal();
+  });
+}
+
+if (projectGuideModal) {
+  projectGuideModal.addEventListener('click', (event) => {
+    if (event.target === projectGuideModal) {
+      closeProjectGuideModal();
+    }
+  });
+}
+
+window.addEventListener('keydown', (event) => {
+  if (!event || event.defaultPrevented) return;
+  if (event.key !== 'Escape') return;
+  if (!projectGuideModal?.classList.contains('show')) return;
+  closeProjectGuideModal();
+});
+
 if (previewZoomSlider) {
   previewZoomSlider.addEventListener('input', () => {
     const next = clampPreviewNumber(previewZoomSlider.value, PREVIEW_ZOOM_MIN, PREVIEW_ZOOM_MAX);
@@ -41570,15 +54704,18 @@ setStatus('Enter your API key to continue', true);
 setKeyStatus('Locked — enter your API key to continue.');
 updateKeyBadges();
 initializeThemeMode();
+initializeBranding();
 renderBatchPlan();
 renderSavedBatches();
 loadStoredKey();
 const initialLoraState = loadLoraLabState();
 applyLoraLabState(initialLoraState);
 loadStoredRunpodKey();
+initializeRepoKeyring().catch(() => {});
 renderLoraRunpodPodOptions(String(initialLoraState.runpodPodId || '').trim());
 renderLoraLab();
 renderLoraWizard();
+renderLoraWizardActionButtons();
 const initialLoraToolkitUrl = sanitizeLoraToolkitUrl(initialLoraState.runpodToolkitUrl || '');
 if (initialLoraToolkitUrl) {
   setLoraToolkitFrameUrl(initialLoraToolkitUrl);
@@ -41710,8 +54847,14 @@ if (batchTypeSelect) {
 }
 const applySaveRecordByType = (save) => {
   if (!save) return;
-  if (save.type === 'batch') applyBatchState(save.data || {});
+  if (save.type === 'comfy') {
+    applyComfyProjectState(save.data || {});
+    activateComfySavedView(save.data || {}, 'save-open');
+  }
+  else if (save.type === 'batch') applyBatchState(save.data || {});
   else if (save.type === 'video') applyVideoState(save.data || {});
+  else if (save.type === 'klingmotion' || save.type === 'klingonly') applyKlingMotionState(save.data || {});
+  else if (save.type === 'pipeline') applyPipelineState(save.data || {});
   else if (save.type === 'tiktok') applyTikTokState(save.data || {});
   else applyState(save.data || {});
 };
@@ -41762,7 +54905,10 @@ if (!restoredActiveProject) {
 }
 if (saveTick) saveTick.classList.remove('hidden');
 updateTaskVisibility();
-renderResults([]);
+if (!restoredActiveProject) {
+  renderResults([]);
+  renderKlingResults([]);
+}
 if (activityDownloadPrefixInput) {
   activityDownloadPrefixInput.value = sanitizeDownloadPrefix(activityDownloadPrefix);
 }
@@ -41770,6 +54916,7 @@ resetActivityLoadingVisualizer();
 updateActivityAuthUi();
 setActivityStatus('Idle.');
 setActivityRefreshUi(false);
+installAccessPanelPasswordToggles();
 renderImages();
 setAlignmentView(alignmentView);
 setTikTokStoryboardView(storyboardView);
