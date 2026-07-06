@@ -23,7 +23,6 @@ const runpodKeyInput = document.getElementById('runpodKey');
 const rememberRunpodCheckbox = document.getElementById('rememberRunpod');
 const saveKeyBtn = document.getElementById('saveKeyBtn');
 const keyStatus = document.getElementById('keyStatus');
-const openAccessPanelBtn = document.getElementById('openAccessPanelBtn');
 const accessPanel = document.getElementById('accessPanel');
 const accessPanelBackdrop = document.getElementById('accessPanelBackdrop');
 const accessPanelClose = document.getElementById('accessPanelClose');
@@ -84,10 +83,17 @@ const views = {
   avatars: document.getElementById('view-avatars'),
   objects: document.getElementById('view-objects'),
   prompts: document.getElementById('view-prompts'),
-  comfy: document.getElementById('view-comfy'),
-  'comfy-video': document.getElementById('view-comfy-video'),
-  'comfy-image': document.getElementById('view-comfy-image'),
   lora: document.getElementById('view-lora')
+};
+
+const mountAccessPanelInline = () => {
+  if (!accessPanel || !views.auth) return;
+  if (accessPanel.parentElement !== views.auth) {
+    views.auth.appendChild(accessPanel);
+  }
+  accessPanel.classList.remove('side-panel', 'show');
+  accessPanel.classList.add('access-page-content');
+  document.body.classList.remove('panel-open');
 };
 const modelInput = document.getElementById('model');
 const aspectRatioSelect = document.getElementById('aspectRatio');
@@ -160,6 +166,10 @@ const avatarList = document.getElementById('avatarList');
 const avatarThumbSizeSlider = document.getElementById('avatarThumbSizeSlider');
 const avatarThumbSizeValue = document.getElementById('avatarThumbSizeValue');
 const createChooser = document.getElementById('createChooser');
+const createProviderBar = document.getElementById('createProviderBar');
+const createProviderSelect = document.getElementById('createProviderSelect');
+const createProviderLabel = document.getElementById('createProviderLabel');
+const createProviderStatus = document.getElementById('createProviderStatus');
 const tiktokModeManualBtn = document.getElementById('tiktokModeManualBtn');
 const tiktokModeAutomaticBtn = document.getElementById('tiktokModeAutomaticBtn');
 const tiktokModeHeroTitle = document.getElementById('tiktokModeHeroTitle');
@@ -793,7 +803,7 @@ const comfyWorkflowEditorMeta = document.getElementById('comfyWorkflowEditorMeta
 const comfyWorkflowStatusDot = document.getElementById('comfyWorkflowStatusDot');
 const comfyVideoWorkflowAssetStatus = document.getElementById('comfyVideoWorkflowAssetStatus');
 const comfyVideoWorkflowAssetDetail = document.getElementById('comfyVideoWorkflowAssetDetail');
-const comfyVideoAssetBypassToggle = document.getElementById('comfyVideoAssetBypassToggle');
+const comfyVideoWorkflowCheckAssetsBtn = document.getElementById('comfyVideoWorkflowCheckAssetsBtn');
 const comfyVideoAssetProgressWrap = document.getElementById('comfyVideoAssetProgressWrap');
 const comfyVideoAssetProgressLabel = document.getElementById('comfyVideoAssetProgressLabel');
 const comfyVideoAssetProgressPct = document.getElementById('comfyVideoAssetProgressPct');
@@ -834,15 +844,13 @@ const comfyImageConnectBtn = document.getElementById('comfyImageConnectBtn');
 const comfyImageOpenComfyBtn = document.getElementById('comfyImageOpenComfyBtn');
 const comfyImageRunpodKeyBtn = document.getElementById('comfyImageRunpodKeyBtn');
 const comfyImagePageStatus = document.getElementById('comfyImagePageStatus');
-const comfyGoImagePageBtn = document.getElementById('comfyGoImagePageBtn');
-const comfyGoVideoPageBtn = document.getElementById('comfyGoVideoPageBtn');
 const comfyImageWorkflowOpenBtn = document.getElementById('comfyImageWorkflowOpenBtn');
 const comfyImageWorkflowSaveApiBtn = document.getElementById('comfyImageWorkflowSaveApiBtn');
 const comfyImageWorkflowSelect = document.getElementById('comfyImageWorkflowSelect');
 const comfyImageWorkflowMeta = document.getElementById('comfyImageWorkflowMeta');
 const comfyImageWorkflowAssetStatus = document.getElementById('comfyImageWorkflowAssetStatus');
 const comfyImageWorkflowAssetDetail = document.getElementById('comfyImageWorkflowAssetDetail');
-const comfyImageAssetBypassToggle = document.getElementById('comfyImageAssetBypassToggle');
+const comfyImageWorkflowCheckAssetsBtn = document.getElementById('comfyImageWorkflowCheckAssetsBtn');
 const comfyImageAssetProgressWrap = document.getElementById('comfyImageAssetProgressWrap');
 const comfyImageAssetProgressLabel = document.getElementById('comfyImageAssetProgressLabel');
 const comfyImageAssetProgressPct = document.getElementById('comfyImageAssetProgressPct');
@@ -892,6 +900,7 @@ const comfyRuntimeHeroDot = document.getElementById('comfyRuntimeHeroDot');
 const comfyRuntimeHeroTitle = document.getElementById('comfyRuntimeHeroTitle');
 const comfyRuntimeHeroHint = document.getElementById('comfyRuntimeHeroHint');
 const comfyRuntimeHeroBadge = document.getElementById('comfyRuntimeHeroBadge');
+const comfyRuntimeHeroProgressFill = document.getElementById('comfyRuntimeHeroProgressFill');
 const comfyTruthCard = document.getElementById('comfyTruthCard');
 const comfyTruthBadge = document.getElementById('comfyTruthBadge');
 const comfyTruthChecks = document.getElementById('comfyTruthChecks');
@@ -903,6 +912,13 @@ const comfyAdvancedCard = document.querySelector('#comfyAdvancedSide .comfy-adva
 const comfyOpenRunpodKeyBtn = document.getElementById('comfyOpenRunpodKeyBtn');
 const comfyTimelineStrip = document.getElementById('comfyTimelineStrip');
 const comfyTimelineHint = document.getElementById('comfyTimelineHint');
+const comfyLaunchProgress = document.getElementById('comfyLaunchProgress');
+const comfyLaunchProgressFill = document.getElementById('comfyLaunchProgressFill');
+const comfyLaunchProgressPercent = document.getElementById('comfyLaunchProgressPercent');
+const comfyLaunchProgressPhase = document.getElementById('comfyLaunchProgressPhase');
+const comfyLaunchProgressDetail = document.getElementById('comfyLaunchProgressDetail');
+const comfyLaunchProgressElapsed = document.getElementById('comfyLaunchProgressElapsed');
+const comfyLaunchSteps = document.getElementById('comfyLaunchSteps');
 const comfyRuntimeSummary = document.getElementById('comfyRuntimeSummary');
 const comfyRuntimePod = document.getElementById('comfyRuntimePod');
 const comfyRuntimeRunpodStatus = document.getElementById('comfyRuntimeRunpodStatus');
@@ -918,6 +934,10 @@ const comfyRuntimeLogsMeta = document.getElementById('comfyRuntimeLogsMeta');
 const comfyRuntimeLogsRefreshBtn = document.getElementById('comfyRuntimeLogsRefreshBtn');
 const comfyTerminalStreamBox = document.getElementById('comfyTerminalStreamBox');
 const comfyTerminalStreamMeta = document.getElementById('comfyTerminalStreamMeta');
+const comfyLaunchTerminalBox = document.getElementById('comfyLaunchTerminalBox');
+const comfyLaunchTerminalMeta = document.getElementById('comfyLaunchTerminalMeta');
+const comfyLaunchTerminalCopyBtn = document.getElementById('comfyLaunchTerminalCopyBtn');
+const comfyLaunchTerminalClearBtn = document.getElementById('comfyLaunchTerminalClearBtn');
 const comfyTerminalCopyBtn = document.getElementById('comfyTerminalCopyBtn');
 const comfyTerminalClearBtn = document.getElementById('comfyTerminalClearBtn');
 const comfyChecksGrid = document.getElementById('comfyChecksGrid');
@@ -1406,6 +1426,7 @@ let objectEnvironmentSource = null;
 let pendingObjectEnvironment = null;
 const localWebpConversionCache = new Map();
 let currentCreateView = 'image';
+let lastExplicitCreateView = String(localStorage.getItem(LAST_CREATE_VIEW_KEY) || '').trim().toLowerCase() === 'video' ? 'video' : 'image';
 let generations = [];
 let thumbSize = Number(localStorage.getItem('nb_thumb_size')) || 72;
 let avatarThumbSize = Number(localStorage.getItem('nb_avatar_thumb_size')) || 72;
@@ -2192,7 +2213,6 @@ const hasAnyRepoCredentialValues = () => {
     elevenlabsKeyInput?.value,
     elevenlabsVoiceInput?.value,
     runpodKeyInput?.value,
-    loraRunpodSshKeyPathInput?.value,
     tiktokPublishTikTokToken?.value,
     tiktokPublishTikTokOpenId?.value,
     tiktokPublishInstagramToken?.value,
@@ -2201,6 +2221,13 @@ const hasAnyRepoCredentialValues = () => {
     tiktokPublishFacebookPageId?.value
   ];
   return values.some((value) => !!String(value || '').trim());
+};
+
+const repoCredentialPayloadHasValues = (payload = {}) => {
+  const access = payload?.accessKeys && typeof payload.accessKeys === 'object' ? payload.accessKeys : {};
+  const automation = payload?.automation && typeof payload.automation === 'object' ? payload.automation : {};
+  const { runpodSshKeyPath: _runpodSshKeyPath, ...credentialAccess } = access;
+  return Object.values({ ...credentialAccess, ...automation }).some((value) => !!String(value || '').trim());
 };
 
 const buildRepoCredentialPayload = () => ({
@@ -2377,7 +2404,12 @@ const saveRepoCredentials = async ({ silent = false } = {}) => {
     return false;
   }
   try {
-    const res = await window.electronAPI.repoKeyringSave({ payload: buildRepoCredentialPayload() });
+    const payload = buildRepoCredentialPayload();
+    if (!repoCredentialPayloadHasValues(payload)) {
+      if (!silent) setRepoUnlockStatus('No key values are filled in, so the shared key file was not updated.', true);
+      return false;
+    }
+    const res = await window.electronAPI.repoKeyringSave({ payload });
     if (!res?.success) throw new Error(res?.error || 'Could not save shared keys.');
     const updatedAt = res?.updatedAt ? new Date(res.updatedAt).toLocaleString() : 'just now';
     if (!silent) setRepoUnlockStatus(`Shared keys saved to the repo file at ${updatedAt}.`);
@@ -2397,7 +2429,7 @@ const unlockRepoKeyring = async ({ code = '', silent = false } = {}) => {
     const res = await window.electronAPI.repoKeyringUnlock({ code });
     if (!res?.success) throw new Error(res?.error || 'Incorrect code.');
     repoKeyringUnlocked = true;
-    if (res?.payload && typeof res.payload === 'object') {
+    if (res?.payload && typeof res.payload === 'object' && repoCredentialPayloadHasValues(res.payload)) {
       applyRepoCredentialPayload(res.payload);
       const updatedAt = res?.updatedAt ? new Date(res.updatedAt).toLocaleString() : 'the repo file';
       if (!silent) setRepoUnlockStatus(`Shared keys loaded from ${updatedAt}.`);
@@ -2427,6 +2459,16 @@ const initializeRepoKeyring = async () => {
     }
     repoKeyringUnlocked = !!status?.unlocked;
     if (repoKeyringUnlocked) {
+      if (status?.payload && typeof status.payload === 'object' && repoCredentialPayloadHasValues(status.payload)) {
+        applyRepoCredentialPayload(status.payload);
+        const updatedAt = status?.updatedAt ? new Date(status.updatedAt).toLocaleString() : 'the repo file';
+        setRepoUnlockStatus(`Shared keys loaded from ${updatedAt}.`);
+      } else if (hasAnyRepoCredentialValues()) {
+        await saveRepoCredentials({ silent: true });
+        setRepoUnlockStatus('Unlocked. Current local keys were saved into the repo file.');
+      } else {
+        setRepoUnlockStatus('Unlocked. No saved key values were found in the repo file.');
+      }
       hideRepoUnlockModal();
       return;
     }
@@ -3975,18 +4017,23 @@ const activateSaveRecord = (record, { session = false, reason = 'tab' } = {}) =>
     return;
   }
   if (type === 'batch') {
+    setCreateProviderMode('kie');
     applyBatchState(record.data || {});
     setCreateView('batch');
   } else if (type === 'video') {
+    setCreateProviderMode('kie');
     applyVideoState(record.data || {});
     setCreateView('video');
   } else if (type === 'klingmotion' || type === 'klingonly') {
+    setCreateProviderMode('kie');
     applyKlingMotionState(record.data || {});
     setCreateView(type === 'klingonly' ? 'klingonly' : 'klingmotion');
   } else if (type === 'pipeline') {
+    setCreateProviderMode('kie');
     applyPipelineState(record.data || {});
     setCreateView('pipeline');
   } else if (type === 'tiktok') {
+    setCreateProviderMode('kie');
     saveRestoreInProgress = true;
     let usedFallback = false;
     try {
@@ -4033,6 +4080,7 @@ const activateSaveRecord = (record, { session = false, reason = 'tab' } = {}) =>
     }
     return;
   } else {
+    setCreateProviderMode('kie');
     applyState(record.data || {});
     setCreateView('image');
   }
@@ -4204,6 +4252,56 @@ const renderOpenTabs = () => {
     tab.addEventListener('click', () => activateSaveRecord(save, { session: true, reason: 'tab-click' }));
     openTabsEl.appendChild(tab);
   });
+  const forceClose = document.createElement('button');
+  forceClose.type = 'button';
+  forceClose.className = 'tab-strip__force-close';
+  forceClose.textContent = 'Force close all';
+  forceClose.title = 'Close all open saves without saving changes';
+  forceClose.addEventListener('click', (e) => {
+    e.stopPropagation();
+    forceCloseAllSessionTabs();
+  });
+  openTabsEl.appendChild(forceClose);
+};
+
+const cancelPendingSessionSaveWrites = () => {
+  if (saveDebounce) {
+    clearTimeout(saveDebounce);
+    saveDebounce = null;
+  }
+  stopAutosave();
+};
+
+const forceCloseAllSessionTabs = () => {
+  const count = Array.isArray(sessionSaves) ? sessionSaves.length : 0;
+  if (!count) return;
+  const label = count === 1 ? 'open save' : 'open saves';
+  const confirmed = window.confirm(`Force close ${count} ${label} without saving?\n\nUnsaved changes in these open tabs will be discarded.`);
+  if (!confirmed) return;
+  cancelPendingSessionSaveWrites();
+  pendingTabClose = null;
+  pendingCloseMode = 'tab';
+  appCloseQueue = [];
+  appCloseActive = false;
+  sessionSaves = [];
+  persistSessionSaves([]);
+  activeSaveName = '';
+  activeSaveIsSession = false;
+  localStorage.removeItem(ACTIVE_SAVE_KEY);
+  localStorage.removeItem(LAST_ACTIVE_PROJECT_KEY);
+  sessionStorage.removeItem(ACTIVE_SESSION_SAVE_KEY);
+  setActiveSaveDisplay();
+  if (saveStatusText) saveStatusText.textContent = 'Not saved yet';
+  if (saveSpinner) saveSpinner.classList.remove('active');
+  if (saveTick) saveTick.classList.remove('show');
+  closeTabCloseModal();
+  setActiveView('create', { force: true, reason: 'force-close-all-tabs' });
+  setCreateView('chooser');
+  renderOpenTabs();
+  renderSavesList();
+  updateTaskVisibility();
+  setStatus(`Force closed ${count} ${label} without saving.`, true);
+  log(`Force closed ${count} open session save(s) without saving.`);
 };
 
 const closeSessionTab = (record) => {
@@ -4898,10 +4996,11 @@ const serializeTikTokState = () => ({
 });
 
 const serializeComfyProjectState = () => ({
+  createView: normalizeComfyCreateView(comfyCreateView),
   subView:
-    activeView === 'comfy-image' || activeView === 'comfy-video'
-      ? activeView
-      : 'comfy',
+    getComfyCreateTargetView(comfyCreateView) === 'comfy-image'
+      ? 'comfy-image'
+      : 'comfy-video',
   workflowSelectedId: String(comfyWorkflowSelectedId || '').trim(),
   workflowPinnedId: String(comfyWorkflowPinnedId || '').trim(),
   imageWorkflowSelectedId: String(comfyImageWorkflowSelectedId || '').trim(),
@@ -21044,8 +21143,8 @@ const updateKeyBadges = () => {
 
 const openAccessPanel = (target = '') => {
   if (!accessPanel) return;
-  accessPanel.classList.add('show');
-  document.body.classList.add('panel-open');
+  mountAccessPanelInline();
+  setActiveView('auth', { force: true, reason: target ? `access-${target}` : 'access' });
   let section = null;
   let input = null;
   if (target === 'kie') {
@@ -21077,10 +21176,10 @@ const openAccessPanel = (target = '') => {
     input = runpodKeyInput;
   }
   if (section) {
-    section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(() => section.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
   }
   if (input) {
-    setTimeout(() => input.focus(), 150);
+    setTimeout(() => input.focus(), 180);
   }
   if (target === 'elevenlabs' || target === '') {
     fetchElevenlabsVoices({ silent: true, force: true });
@@ -33180,9 +33279,234 @@ const updateBatchModeUI = () => {
   }
 };
 
+let createProviderMode = 'kie';
+let comfyCreateView = 'image';
+let comfyCreateRuntimeEnsureLastAt = 0;
+
+const isComfyCreateType = (view = currentCreateView) =>
+  ['image', 'video', 'klingmotion', 'klingonly', 'pipeline'].includes(String(view || '').trim());
+
+const normalizeComfyCreateView = (value = '') => {
+  const normalized = String(value || '').trim().toLowerCase();
+  return normalized === 'video' ? 'video' : 'image';
+};
+
+const getExplicitCreateView = (value = '') => {
+  const normalized = String(value || '').trim().toLowerCase();
+  return normalized === 'image' || normalized === 'video' ? normalized : '';
+};
+
+const rememberExplicitCreateView = (view = '') => {
+  const normalized = getExplicitCreateView(view);
+  if (!normalized) return lastExplicitCreateView;
+  lastExplicitCreateView = normalized;
+  return lastExplicitCreateView;
+};
+
+const getCurrentCreateProviderTargetView = () => {
+  if (builderImageTab?.classList.contains('active')) return 'image';
+  if (builderVideoTab?.classList.contains('active')) return 'video';
+  const explicitCurrent = getExplicitCreateView(currentCreateView);
+  if (explicitCurrent) return explicitCurrent;
+  return lastExplicitCreateView || 'image';
+};
+
+const getCreateProviderMode = () => {
+  const value = String(createProviderMode || 'kie').trim().toLowerCase();
+  return value === 'comfy' ? 'comfy' : 'kie';
+};
+
+const getComfyCreateTargetView = (view = comfyCreateView) =>
+  normalizeComfyCreateView(view) === 'image' ? 'comfy-image' : 'comfy-video';
+
+const getKieCreateSaveType = (view = currentCreateView) => {
+  const normalized = String(view || '').trim();
+  if (normalized === 'video') return 'video';
+  if (normalized === 'klingmotion') return 'klingmotion';
+  if (normalized === 'klingonly') return 'klingonly';
+  if (normalized === 'pipeline') return 'pipeline';
+  return 'image';
+};
+
+const updateActiveSaveType = (nextType = 'image') => {
+  const normalizedType = String(nextType || '').trim().toLowerCase() || 'image';
+  if (!activeSaveName) {
+    createUntitledSave(normalizedType, { skipCapture: true });
+    return;
+  }
+  const { save, session } = findSaveByName(activeSaveName, { preferSession: activeSaveIsSession });
+  const isSession = session || activeSaveIsSession;
+  const currentType = String(save?.type || '').trim().toLowerCase();
+  if (currentType === normalizedType) return;
+  let data = {};
+  try {
+    data = buildCurrentStateByType(normalizedType);
+  } catch (_err) {}
+  const record = {
+    id: isSession ? save?.id || generateSessionId() : undefined,
+    name: activeSaveName,
+    type: normalizedType,
+    data,
+    updatedAt: Date.now(),
+    createdAt: save?.createdAt || Date.now(),
+    session: !!isSession
+  };
+  if (isSession) {
+    const idx = record.id
+      ? sessionSaves.findIndex((entry) => entry.id === record.id)
+      : sessionSaves.findIndex((entry) => entry.name === activeSaveName);
+    if (idx >= 0) sessionSaves[idx] = record;
+    else sessionSaves.unshift(record);
+    persistSessionSaves(sessionSaves.slice(0, 50));
+  } else {
+    const idx = saves.findIndex((entry) => entry.name === activeSaveName);
+    if (idx >= 0) saves[idx] = record;
+    else saves.unshift(record);
+    persistSaves(saves.slice(0, 50));
+  }
+  persistLastActiveProject();
+  setActiveSaveDisplay();
+  renderOpenTabs();
+  if (activeView === 'history') renderSavesList();
+};
+
+const ensureCreateProviderProjectType = () => {
+  if (!(activeView === 'builder' && isComfyCreateType())) return;
+  const expectedType = getCreateProviderMode() === 'comfy' ? 'comfy' : getKieCreateSaveType();
+  updateActiveSaveType(expectedType);
+};
+
+const ensureComfyCreateSectionsMounted = () => {
+  const builder = document.getElementById('view-builder');
+  if (!builder) return;
+  const comfyImageSection = document.getElementById('view-comfy-image');
+  const comfyVideoSection = document.getElementById('view-comfy-video');
+  [comfyImageSection, comfyVideoSection].forEach((section) => {
+    if (!section || section.parentElement === builder) return;
+    builder.appendChild(section);
+  });
+};
+
+const setEmbeddedComfySectionVisible = (section, visible = false) => {
+  if (!section) return;
+  section.classList.toggle('active', !!visible);
+  section.classList.toggle('hidden', !visible);
+};
+
+const ensureComfyCreateRuntime = () => {
+  if (!(activeView === 'builder' && getCreateProviderMode() === 'comfy' && isComfyCreateType())) return;
+  const now = Date.now();
+  if (comfyStatusTimer && now - comfyCreateRuntimeEnsureLastAt < 2000) return;
+  comfyCreateRuntimeEnsureLastAt = now;
+  setComfyRunpodConnection({ connected: false, label: 'Checking RunPod...' });
+  refreshComfyStatus().catch((err) => setComfyError(err?.message || 'Failed to load ComfyUI status.'));
+  loadComfyPods().catch((err) => setComfyError(err?.message || 'Failed to load pods.'));
+  if (!comfyWorkflowCatalog.length) {
+    loadComfyApiWorkflows({ silent: true }).catch(() => {});
+  }
+  startComfyStatusPolling();
+  const isReadyNow = !!(comfyLastStatusSnapshot?.ready || Number(comfyLastStatusSnapshot?.healthStatus || 0) === 200);
+  if (!isReadyNow && !comfyConnectInFlight && (now - comfyAutoConnectLastAt) > COMFY_AUTO_CONNECT_COOLDOWN_MS) {
+    comfyAutoConnectLastAt = now;
+    setTimeout(() => {
+      if (!(activeView === 'builder' && getCreateProviderMode() === 'comfy' && isComfyCreateType())) return;
+      const stillNotReady = !!(!(comfyLastStatusSnapshot?.ready || Number(comfyLastStatusSnapshot?.healthStatus || 0) === 200));
+      if (!stillNotReady || comfyConnectInFlight) return;
+      runComfyConnectFlow({ source: 'auto-create-provider' }).catch(() => {});
+    }, 180);
+  }
+};
+
+const updateCreateProviderUi = () => {
+  ensureComfyCreateSectionsMounted();
+  const providerAvailable = activeView === 'builder' && isComfyCreateType();
+  const provider = providerAvailable ? getCreateProviderMode() : 'kie';
+  const comfyActive = providerAvailable && provider === 'comfy';
+  const targetComfyView = getComfyCreateTargetView(comfyCreateView);
+  const comfyDashboardPanel = document.getElementById('comfyDashboardPanel');
+  const comfyImageSection = document.getElementById('view-comfy-image');
+  const comfyVideoSection = document.getElementById('view-comfy-video');
+
+  if (createProviderBar) createProviderBar.classList.toggle('hidden', !providerAvailable);
+  if (comfyDashboardPanel) comfyDashboardPanel.classList.toggle('hidden', !comfyActive);
+  if (createProviderSelect) createProviderSelect.value = provider;
+  if (createProviderLabel) {
+    const providerLabelView = comfyActive
+      ? normalizeComfyCreateView(comfyCreateView)
+      : getCurrentCreateProviderTargetView();
+    createProviderLabel.textContent = normalizeComfyCreateView(providerLabelView) === 'image' ? 'Image provider' : 'Video provider';
+  }
+  if (createProviderStatus) {
+    createProviderStatus.textContent = comfyActive
+      ? `${targetComfyView === 'comfy-image' ? 'ComfyUI image' : 'ComfyUI video'} builder selected.`
+      : 'Kie.ai builder selected.';
+  }
+
+  setEmbeddedComfySectionVisible(comfyImageSection, comfyActive && targetComfyView === 'comfy-image');
+  setEmbeddedComfySectionVisible(comfyVideoSection, comfyActive && targetComfyView === 'comfy-video');
+  if (comfyActive) ensureComfyCreateRuntime();
+  else if (activeView === 'builder') stopComfyStatusPolling();
+  return comfyActive;
+};
+
+const isLegacyComfyHash = (hash = window.location.hash) => {
+  const normalized = String(hash || '').trim().toLowerCase();
+  return ['#/comfy', '#comfy', '#/comfy-image', '#comfy-image', '#/comfy-video', '#comfy-video'].includes(normalized);
+};
+
+const syncCreateProviderRouteHash = () => {
+  if (activeView !== 'builder') return;
+  try {
+    if (getCreateProviderMode() === 'comfy') {
+      const nextHash = getComfyCreateTargetView(comfyCreateView) === 'comfy-image' ? '#/comfy-image' : '#/comfy-video';
+      if (String(window.location.hash || '') !== nextHash) window.location.hash = nextHash;
+    } else if (isLegacyComfyHash()) {
+      window.location.hash = '#/builder';
+    }
+  } catch (_err) {}
+};
+
+const setCreateProviderMode = (mode = 'kie', { ensureRuntime = false, ensureProjectType = false, targetView = '' } = {}) => {
+  const nextMode = String(mode || '').trim().toLowerCase() === 'comfy' ? 'comfy' : 'kie';
+  const normalizedTargetView = String(targetView || '').trim() ? normalizeComfyCreateView(targetView) : '';
+  const previousMode = createProviderMode;
+  const previousComfyCreateView = comfyCreateView;
+  createProviderMode = nextMode;
+  if (createProviderMode === 'comfy') {
+    comfyCreateView = normalizedTargetView || getCurrentCreateProviderTargetView();
+    rememberExplicitCreateView(comfyCreateView);
+  }
+  if (createProviderSelect) createProviderSelect.value = createProviderMode;
+  syncCreateProviderRouteHash();
+  if (ensureProjectType) ensureCreateProviderProjectType();
+  updateTaskVisibility();
+  if (ensureRuntime && createProviderMode === 'comfy') ensureComfyCreateRuntime();
+  if (!saveRestoreInProgress && activeView === 'builder' && isComfyCreateType()) {
+    const providerChanged = previousMode !== createProviderMode;
+    const comfyTargetChanged = previousComfyCreateView !== comfyCreateView;
+    if (providerChanged || (createProviderMode === 'comfy' && comfyTargetChanged)) scheduleSave();
+  }
+};
+
+const openComfyCreateBuilder = (target = 'image', { reason = 'comfy-create' } = {}) => {
+  const createView = normalizeComfyCreateView(target);
+  comfyCreateView = createView;
+  rememberExplicitCreateView(createView);
+  if (!activeSaveName) createUntitledSave('comfy', { skipCapture: true });
+  setActiveView('builder', { force: true, reason });
+  setCreateView(createView);
+  setCreateProviderMode('comfy', { ensureRuntime: true, ensureProjectType: true, targetView: createView });
+};
+
 const setCreateView = (view, { skipTikTokInit = false } = {}) => {
   const normalized = ['chooser', 'image', 'video', 'klingmotion', 'klingonly', 'pipeline', 'batch', 'tiktok'].includes(view) ? view : 'image';
   currentCreateView = normalized;
+  if (normalized === 'image' || normalized === 'video') rememberExplicitCreateView(normalized);
+  if (!isComfyCreateType(normalized) && createProviderMode === 'comfy') {
+    createProviderMode = 'kie';
+    if (createProviderSelect) createProviderSelect.value = createProviderMode;
+    syncCreateProviderRouteHash();
+  }
   if (normalized) {
     localStorage.setItem(LAST_CREATE_VIEW_KEY, normalized);
   }
@@ -33308,13 +33632,17 @@ const getCurrentUiTypeForSave = () => {
 };
 
 const getComfySavedSubView = (data = {}) => {
+  const createView = getExplicitCreateView(data?.createView || '');
+  if (createView === 'image') return 'comfy-image';
+  if (createView === 'video') return 'comfy-video';
   const subView = String(data?.subView || '').trim();
   if (subView === 'comfy-image' || subView === 'comfy-video') return subView;
   return 'comfy';
 };
 
 const activateComfySavedView = (data = {}, reason = 'comfy-save') => {
-  setActiveView(getComfySavedSubView(data), { force: true, reason });
+  const subView = getComfySavedSubView(data);
+  openComfyCreateBuilder(subView === 'comfy-image' ? 'image' : subView === 'comfy-video' ? 'video' : lastExplicitCreateView || 'image', { reason });
 };
 
 const buildCurrentStateByType = (type = 'image') => {
@@ -33340,6 +33668,7 @@ const persistLastActiveProject = () => {
     name: activeSaveName,
     type,
     session: false,
+    sessionId: activeSaveIsSession ? String(save?.id || '').trim() : '',
     updatedAt: Date.now()
   };
   if (!activeSaveIsSession || persisted || !session) {
@@ -33529,26 +33858,32 @@ const finalizeSaveActivation = (name) => {
       applyComfyProjectState(existing.data || {});
       activateComfySavedView(existing.data || {}, 'save-open-existing');
     } else if (existing.type === 'batch') {
+      setCreateProviderMode('kie');
       applyBatchState(existing.data || {});
       setActiveView('builder');
       setCreateView('batch');
     } else if (existing.type === 'video') {
+      setCreateProviderMode('kie');
       applyVideoState(existing.data || {});
       setActiveView('builder');
       setCreateView('video');
     } else if (existing.type === 'klingmotion' || existing.type === 'klingonly') {
+      setCreateProviderMode('kie');
       applyKlingMotionState(existing.data || {});
       setActiveView('builder');
       setCreateView(existing.type === 'klingonly' ? 'klingonly' : 'klingmotion');
     } else if (existing.type === 'pipeline') {
+      setCreateProviderMode('kie');
       applyPipelineState(existing.data || {});
       setActiveView('builder');
       setCreateView('pipeline');
     } else if (existing.type === 'tiktok') {
+      setCreateProviderMode('kie');
       applyTikTokState(existing.data || {});
       setActiveView('builder');
       setCreateView('tiktok');
     } else {
+      setCreateProviderMode('kie');
       applyState(existing.data || {});
       setActiveView('builder');
       setCreateView('image');
@@ -33565,7 +33900,7 @@ const finalizeSaveActivation = (name) => {
   if (targetType === 'comfy') {
     const comfyData = existing?.data && typeof existing.data === 'object'
       ? existing.data
-      : { subView: isComfyView() ? activeView : 'comfy' };
+      : { subView: getComfyCreateTargetView() };
     activateComfySavedView(comfyData, 'save-finalize');
   }
   else setActiveView('create');
@@ -33924,47 +34259,48 @@ const updateTaskVisibility = () => {
   const inBuilder = activeView === 'builder';
   const inCreate = activeView === 'create';
   const inPipeline = currentCreateView === 'pipeline';
+  const comfyProviderActive = updateCreateProviderUi();
   // Always show chooser when on Create tab
   if (createChooser) createChooser.classList.toggle('hidden', !inCreate);
   if (imageView) {
-    imageView.classList.toggle('hidden', !(visible && inBuilder && (currentCreateView === 'image' || currentCreateView === 'pipeline')));
+    imageView.classList.toggle('hidden', comfyProviderActive || !(visible && inBuilder && (currentCreateView === 'image' || currentCreateView === 'pipeline')));
   }
-  if (videoView) videoView.classList.toggle('hidden', !(visible && inBuilder && currentCreateView === 'video'));
+  if (videoView) videoView.classList.toggle('hidden', comfyProviderActive || !(visible && inBuilder && currentCreateView === 'video'));
   if (klingMotionView) {
     klingMotionView.classList.toggle(
       'hidden',
-      !(visible && inBuilder && (currentCreateView === 'klingmotion' || currentCreateView === 'klingonly' || currentCreateView === 'pipeline'))
+      comfyProviderActive || !(visible && inBuilder && (currentCreateView === 'klingmotion' || currentCreateView === 'klingonly' || currentCreateView === 'pipeline'))
     );
   }
   if (pipelineView) {
-    pipelineView.classList.toggle('hidden', !(visible && inBuilder && currentCreateView === 'pipeline'));
+    pipelineView.classList.toggle('hidden', comfyProviderActive || !(visible && inBuilder && currentCreateView === 'pipeline'));
   }
   if (batchView) batchView.classList.toggle('hidden', !(visible && inBuilder && currentCreateView === 'batch'));
   if (tiktokView) tiktokView.classList.toggle('hidden', !(visible && inBuilder && currentCreateView === 'tiktok'));
-  const showStatusCard = visible && inBuilder && currentCreateView !== 'tiktok' && currentCreateView !== 'klingmotion' && currentCreateView !== 'klingonly';
-  const showResultsCard = visible && inBuilder && currentCreateView !== 'tiktok' && currentCreateView !== 'klingmotion' && currentCreateView !== 'klingonly';
+  const showStatusCard = !comfyProviderActive && visible && inBuilder && currentCreateView !== 'tiktok' && currentCreateView !== 'klingmotion' && currentCreateView !== 'klingonly';
+  const showResultsCard = !comfyProviderActive && visible && inBuilder && currentCreateView !== 'tiktok' && currentCreateView !== 'klingmotion' && currentCreateView !== 'klingonly';
   if (statusCard) statusCard.classList.toggle('hidden', !showStatusCard);
   if (resultsCard) resultsCard.classList.toggle('hidden', !showResultsCard);
-  if (visible && inBuilder && inPipeline) placeResultsCardForPipeline();
+  if (!comfyProviderActive && visible && inBuilder && inPipeline) placeResultsCardForPipeline();
   else restoreResultsCardHome();
   if (builderShared)
-    builderShared.classList.toggle('hidden', !(visible && inBuilder && (currentCreateView === 'image' || currentCreateView === 'batch' || currentCreateView === 'pipeline')));
+    builderShared.classList.toggle('hidden', comfyProviderActive || !(visible && inBuilder && (currentCreateView === 'image' || currentCreateView === 'batch' || currentCreateView === 'pipeline')));
   if (pipelineImageStepActions) {
-    pipelineImageStepActions.classList.toggle('hidden', !(visible && inBuilder && inPipeline));
+    pipelineImageStepActions.classList.toggle('hidden', comfyProviderActive || !(visible && inBuilder && inPipeline));
   }
   if (pipelineImagePushActions) {
     const hasSelection = aggregateResults.some((item) => item?.mediaType !== 'video' && !!item?.selected && isHttpUrl(item?.url));
-    pipelineImagePushActions.classList.toggle('hidden', !(visible && inBuilder && inPipeline && hasSelection));
+    pipelineImagePushActions.classList.toggle('hidden', comfyProviderActive || !(visible && inBuilder && inPipeline && hasSelection));
   }
   if (pipelineKlingStepActions) {
-    pipelineKlingStepActions.classList.toggle('hidden', !(visible && inBuilder && inPipeline));
+    pipelineKlingStepActions.classList.toggle('hidden', comfyProviderActive || !(visible && inBuilder && inPipeline));
   }
   if (pipelineSubmittedImagesWrap) {
     const hasItems = !!pipelineSubmittedImagesList?.children?.length;
-    pipelineSubmittedImagesWrap.classList.toggle('hidden', !(visible && inBuilder && inPipeline && hasItems));
+    pipelineSubmittedImagesWrap.classList.toggle('hidden', comfyProviderActive || !(visible && inBuilder && inPipeline && hasItems));
   }
   if (createTaskStickyBtn) {
-    createTaskStickyBtn.classList.toggle('hidden', inPipeline || !inBuilder);
+    createTaskStickyBtn.classList.toggle('hidden', comfyProviderActive || inPipeline || !inBuilder);
   }
   log(`Task visibility: ${visible && inBuilder ? 'shown' : 'hidden'} in view ${currentCreateView}`);
   scheduleTikTokStickyStepUpdate();
@@ -35047,6 +35383,8 @@ const loadComfyRuntimeLogs = async ({ silent = false } = {}) => {
     if (!text) comfyRuntimeLogsLastText = '__empty__ no log output';
     comfyTerminalLastUpdateAt = Date.now();
     renderComfyTerminalStream();
+    renderComfyLaunchLogChecks(comfyLastStatusSnapshot || {});
+    updateComfyLaunchProgress(comfyLastStatusSnapshot || {});
     mirrorComfyRuntimeTailToRunningSegment();
   } finally {
     comfyRuntimeLogsPollInFlight = false;
@@ -35091,6 +35429,11 @@ const renderComfyTerminalIo = (snapshot = {}) => {
   if (!list.length) {
     comfyTerminalIoText = '';
     if (comfyTerminalIoBox) comfyTerminalIoBox.innerHTML = '<div class="small">No remote terminal activity yet.</div>';
+    if (comfyLaunchTerminalBox) {
+      comfyLaunchTerminalBox.textContent =
+        'No launch command session yet. Auto Connect will run the ComfyUI launch command over SSH, equivalent to running it in a pod terminal.';
+    }
+    if (comfyLaunchTerminalMeta) comfyLaunchTerminalMeta.textContent = 'Waiting for launch command...';
     renderComfyTerminalStream();
     return;
   }
@@ -35127,6 +35470,15 @@ const renderComfyTerminalIo = (snapshot = {}) => {
     });
   comfyTerminalIoText = formattedBlocks.join('\n\n').trim();
   comfyTerminalLastUpdateAt = Date.now();
+  if (comfyLaunchTerminalBox) {
+    const stickBottom = shouldStickToBottom(comfyLaunchTerminalBox);
+    comfyLaunchTerminalBox.textContent = comfyTerminalIoText || 'No launch command session yet.';
+    if (stickBottom) comfyLaunchTerminalBox.scrollTop = comfyLaunchTerminalBox.scrollHeight;
+  }
+  if (comfyLaunchTerminalMeta) {
+    const ts = comfyTerminalLastUpdateAt > 0 ? new Date(comfyTerminalLastUpdateAt).toLocaleTimeString() : 'waiting';
+    comfyLaunchTerminalMeta.textContent = `Updated ${ts} • ${list.length} SSH event${list.length === 1 ? '' : 's'}`;
+  }
   renderComfyTerminalStream();
 };
 
@@ -35197,21 +35549,35 @@ const setComfyRunpodConnection = ({ connected = false, label = '' } = {}) => {
   }
 };
 
+const syncComfyConnectButtons = () => {
+  const label = comfyConnectInFlight ? 'Connecting...' : 'Auto Connect ComfyUI';
+  if (comfyConnectBtn) {
+    comfyConnectBtn.disabled = comfyConnectInFlight;
+    comfyConnectBtn.textContent = label;
+  }
+  if (comfyImageConnectBtn) {
+    comfyImageConnectBtn.disabled = comfyConnectInFlight;
+    comfyImageConnectBtn.textContent = label;
+  }
+};
+
 const runComfyConnectFlow = async ({ source = 'manual' } = {}) => {
   if (!window.electronAPI?.runpodComfyConnect) return;
   if (comfyConnectInFlight) return;
   try {
-    if (comfyConnectBtn) {
-      comfyConnectBtn.disabled = true;
-      comfyConnectBtn.textContent = 'Connecting...';
-    }
     setComfyError('');
     comfyLastStatusDetail = '';
     comfyLastMigrationSignature = '';
     comfyConnectInFlight = true;
+    syncComfyConnectButtons();
     comfyTimelineMaxReached = 0;
     comfyFrameLastLoadedSrc = '';
     setComfyStatus('starting');
+    updateComfyLaunchProgress({
+      podStatus: 'starting',
+      statusDetail: 'Starting pod and launch checks are running.',
+      lastStartedTime: Date.now()
+    });
     setComfyFrameOverlay({
       visible: true,
       title: 'Preparing ComfyUI…',
@@ -35227,7 +35593,7 @@ const runComfyConnectFlow = async ({ source = 'manual' } = {}) => {
     pushComfyLog(
       source === 'auto-view-open'
         ? 'Auto-running Comfy connect flow on page open.'
-        : 'Comfy connect flow v4: pod preflight checks, direct SSH-over-TCP launch, then Comfy health wait.'
+        : 'Comfy connect flow v5: quick health check, fast SSH launch, then Comfy health wait.'
     );
     setComfyTimelineState('starting');
     updateComfyRuntimeDetails({ ssh: { keyPath: sshKeyPath }, comfyPort: 8188 });
@@ -35249,6 +35615,10 @@ const runComfyConnectFlow = async ({ source = 'manual' } = {}) => {
         applyComfyStatusSnapshot(res || {});
         return;
       }
+      if (res?.cancelled) {
+        applyComfyStatusSnapshot(res || {});
+        return;
+      }
       applyComfyStatusSnapshot(res || {});
       if (res?.error) pushComfyLog(`Auto-connect failed: ${String(res.error).trim()}`, 'error');
       setComfyError(res?.error || 'Failed to connect to pod.');
@@ -35260,14 +35630,12 @@ const runComfyConnectFlow = async ({ source = 'manual' } = {}) => {
     applyComfyStatusSnapshot({ ...res, podStatus: String(res?.status || 'ready').trim() || 'ready', ready: true });
   } catch (err) {
     comfyConnectInFlight = false;
+    syncComfyConnectButtons();
     setComfyStatus('failed', true);
     setComfyTimelineState('failed', { hint: String(err?.message || 'Failed to connect to pod.').trim() });
     setComfyError(err?.message || 'Failed to connect to pod.');
   } finally {
-    if (comfyConnectBtn) {
-      comfyConnectBtn.disabled = false;
-      comfyConnectBtn.textContent = 'Auto Connect ComfyUI';
-    }
+    if (!comfyConnectInFlight) syncComfyConnectButtons();
   }
 };
 
@@ -35880,6 +36248,7 @@ const renderComfyWorkflowSelector = () => {
 
 const isComfyView = (view = activeView) => {
   const name = String(view || '').trim();
+  if (name === 'builder') return getCreateProviderMode() === 'comfy' && isComfyCreateType();
   return name === 'comfy' || name === 'comfy-video' || name === 'comfy-image';
 };
 
@@ -35901,22 +36270,17 @@ const updateComfyTestModeUi = () => {
 };
 
 const syncComfyAssetBypassUi = () => {
-  const enabled = normalizeComfyAssetCheckerBypass(comfyBypassAssetChecker);
-  comfyBypassAssetChecker = enabled;
-  if (comfyVideoAssetBypassToggle) comfyVideoAssetBypassToggle.checked = enabled;
-  if (comfyImageAssetBypassToggle) comfyImageAssetBypassToggle.checked = enabled;
+  comfyBypassAssetChecker = false;
 };
 
 const setComfyAssetCheckerBypass = (enabled = false, { announce = false } = {}) => {
-  comfyBypassAssetChecker = normalizeComfyAssetCheckerBypass(enabled);
+  comfyBypassAssetChecker = false;
   try {
-    localStorage.setItem(COMFY_BYPASS_ASSET_CHECKER_KEY, comfyBypassAssetChecker ? '1' : '0');
+    localStorage.setItem(COMFY_BYPASS_ASSET_CHECKER_KEY, '0');
   } catch (_err) {}
   syncComfyAssetBypassUi();
   if (announce) {
-    const message = comfyBypassAssetChecker
-      ? 'Comfy asset checker bypass enabled. Automatic workflow verification is now skipped.'
-      : 'Comfy asset checker bypass disabled. Automatic workflow verification is enabled again.';
+    const message = 'Workflow asset checks are manual now. Use Advanced Options to run them.';
     setComfyQuickStatus(message);
     setComfyImageStatus(message);
   }
@@ -36039,6 +36403,10 @@ const setComfyImageMeta = (text = '') => {
 
 const applyComfyProjectState = (state = {}) => {
   const next = state && typeof state === 'object' ? state : {};
+  comfyCreateView = normalizeComfyCreateView(
+    next.createView || (String(next.subView || '').trim() === 'comfy-image' ? 'image' : String(next.subView || '').trim() === 'comfy-video' ? 'video' : comfyCreateView)
+  );
+  rememberExplicitCreateView(comfyCreateView);
   const workflowSelectedId = String(next.workflowSelectedId || '').trim();
   const workflowPinnedId = String(next.workflowPinnedId || '').trim();
   comfyWorkflowSelectedId = workflowSelectedId;
@@ -37486,7 +37854,7 @@ const logComfyImageAssetReport = (res = null, { autoDownload = false } = {}) => 
 };
 
 const setComfyImageWorkflowAssetUi = ({
-  summary = 'Select an image API workflow to check required assets.',
+  summary = 'Select an image API workflow, then click Check Required Assets.',
   detail = 'Models, LoRAs, nodes, and related workflow requirements will be checked against persistent Comfy storage.',
   missing = false,
   canDownload = false
@@ -37511,7 +37879,7 @@ const setComfyImageWorkflowAssetUi = ({
 };
 
 const setComfyVideoWorkflowAssetUi = ({
-  summary = 'Select a video API workflow to check required assets.',
+  summary = 'Select a video API workflow, then click Check Required Assets.',
   detail = 'Models, LoRAs, nodes, and related workflow requirements will be checked against persistent Comfy storage.',
   missing = false,
   canDownload = false
@@ -37824,81 +38192,7 @@ const checkSelectedComfyImageWorkflowAssets = async ({ autoDownload = false, sil
 };
 
 const ensureComfyWorkflowAssetsReady = async ({ target = 'video', force = false } = {}) => {
-  if (comfyBypassAssetChecker) {
-    const isImage = String(target || '').trim().toLowerCase() === 'image';
-    const message = 'Asset checker bypass enabled. Skipping workflow asset verification.';
-    if (isImage) {
-      setComfyImageStatus(message);
-      appendComfyImageGenTerminal(message, 'warn');
-    } else {
-      setComfyQuickStatus(message);
-      pushComfyLog(message, 'warn');
-    }
-    return { success: true, skipped: true, bypassed: true };
-  }
-  if (String(target || '').trim().toLowerCase() === 'video') {
-    return checkSelectedComfyVideoWorkflowAssets({ autoDownload: false, silent: force !== true });
-  }
-  if (!window.electronAPI?.runpodComfyEnsureWorkflowAssets) return { success: true, skipped: true };
-  const proxyUrl = await resolveComfyProxyUrlForWorkflowUi();
-  if (!proxyUrl) throw new Error('Comfy proxy URL is unavailable. Connect ComfyUI first.');
-  const apiKey = getRunpodApiKey();
-  const sshKeyPath = String(localStorage.getItem(RUNPOD_SSH_KEY_PATH_KEY) || '~/.ssh/id_ed25519').trim() || '~/.ssh/id_ed25519';
-  const signature = JSON.stringify({
-    target: String(target || 'video').trim().toLowerCase(),
-    workflowId: String(comfyWorkflowSelectedId || comfyWorkflowPinnedId || '').trim(),
-    proxyUrl
-  });
-  if (!force && comfyWorkflowAssetCheckSignature === signature) return { success: true, cached: true };
-  const isImage = String(target || '').trim().toLowerCase() === 'image';
-  if (isImage) setComfyImageStatus('Checking workflow nodes and models...');
-  else setComfyQuickStatus('Checking workflow nodes and models...');
-  pushComfyLog(`Checking Comfy workflow assets (${isImage ? 'image' : 'video'}).`);
-  const res = await window.electronAPI.runpodComfyEnsureWorkflowAssets({
-    proxyUrl,
-    apiKey,
-    sshKeyPath,
-    target,
-    autoDownload: true
-  });
-  if (!res?.success) throw new Error(normalizeComfyAssetBridgeError(res?.error || 'Workflow asset check failed.'));
-  const unresolvedModels = Array.isArray(res.unresolvedModels) ? res.unresolvedModels : [];
-  const unresolvedNodes = Array.isArray(res.unresolvedNodes) ? res.unresolvedNodes : [];
-  const downloadErrors = Array.isArray(res.downloadErrors) ? res.downloadErrors : [];
-  const nodeErrors = Array.isArray(res.nodeInstallErrors) ? res.nodeInstallErrors : [];
-  const summary = summarizeComfyAssetCheck(res);
-  pushComfyLog(summary, unresolvedModels.length || unresolvedNodes.length || downloadErrors.length || nodeErrors.length ? 'warn' : 'info');
-  if (downloadErrors.length) {
-    downloadErrors.slice(0, 5).forEach((entry) => {
-      pushComfyLog(`Model download failed: ${String(entry?.name || 'model').trim()} • ${String(entry?.error || '').trim()}`, 'warn');
-    });
-  }
-  if (nodeErrors.length) {
-    nodeErrors.slice(0, 5).forEach((entry) => {
-      pushComfyLog(`Node install unresolved: ${String(entry?.nodeType || 'node').trim()} • ${String(entry?.error || '').trim()}`, 'warn');
-    });
-  }
-  if (unresolvedModels.length || unresolvedNodes.length) {
-    const modelList = unresolvedModels.slice(0, 8).map((entry) => String(entry?.name || '').trim()).filter(Boolean).join(', ');
-    const nodeList = unresolvedNodes.slice(0, 8).map((entry) => String(entry || '').trim()).filter(Boolean).join(', ');
-    throw new Error(
-      [
-        'Workflow asset check found unresolved requirements.',
-        modelList ? `Missing models without a download URL: ${modelList}.` : '',
-        nodeList ? `Missing nodes without an install match: ${nodeList}.` : ''
-      ]
-        .filter(Boolean)
-        .join(' ')
-    );
-  }
-  comfyWorkflowAssetCheckSignature = signature;
-  if (res.restartRequired) {
-    pushComfyLog('Workflow node pack installed. Restarting ComfyUI so the new nodes load.', 'warn');
-    await runComfyConnectFlow({ source: 'asset-install' });
-  }
-  if (isImage) setComfyImageStatus(summary);
-  else setComfyQuickStatus(summary);
-  return res;
+  return { success: true, skipped: true, manual: true };
 };
 
 const resolveComfyProxyUrlForWorkflowUi = async () => {
@@ -38020,9 +38314,10 @@ const renderComfyImageWorkflowSelector = () => {
     return id !== 'persisted://current';
   });
   if (!imageWorkflows.length) {
+    const hasProxy = !!String(comfyLastStatusSnapshot?.comfyUrl || comfyLastStatusSnapshot?.proxyUrl || comfyWorkflowCatalogProxy || '').trim();
     const option = document.createElement('option');
     option.value = '';
-    option.textContent = 'Connect pod to load image API workflows';
+    option.textContent = hasProxy ? 'No image API workflows found' : 'Connect pod to load image API workflows';
     comfyImageWorkflowSelect.appendChild(option);
     comfyImageWorkflowSelect.disabled = true;
     return;
@@ -38148,22 +38443,12 @@ const selectComfyApiWorkflow = async (workflowId = '', { silent = false } = {}) 
   }
   comfyWorkflowAssetCheckSignature = '';
   scheduleSave();
-  try {
-    if (comfyBypassAssetChecker) {
-      setComfyVideoWorkflowAssetUi({
-        summary: 'Video asset checker bypassed.',
-        detail: 'Automatic model/node verification is disabled. Turn off bypass to run the asset check.',
-        missing: false,
-        canDownload: false
-      });
-    } else {
-      await checkSelectedComfyVideoWorkflowAssets({ autoDownload: false });
-    }
-  } catch (assetErr) {
-    const message = String(assetErr?.message || 'Workflow asset check failed.').trim();
-    setComfyQuickStatus(message, true);
-    pushComfyLog(message, 'warn');
-  }
+  setComfyVideoWorkflowAssetUi({
+    summary: 'Video workflow selected. Click Check Required Assets when ready.',
+    detail: 'Models, LoRAs, nodes, and related workflow requirements can be checked manually from Advanced Options.',
+    missing: false,
+    canDownload: false
+  });
   handleComfyGenerationInputsChanged('Workflow changed. Existing generated videos were cleared.');
   updateComfyWorkflowDebugMeta('select-success');
   return {
@@ -38235,21 +38520,12 @@ const saveComfyVisualWorkflowAsApi = async ({ target = 'video', workflowName = '
     }
     setComfyImageStatus('Image workflow saved. Ready to generate.');
     pushComfyLog(`Saved image workflow as API: ${String(res?.workflowPath || '').trim() || 'saved image profile'}.`);
-    if (comfyBypassAssetChecker) {
-      setComfyImageWorkflowAssetUi({
-        summary: 'Image asset checker bypassed.',
-        detail: 'Automatic model/node verification is disabled. Turn off bypass to run the asset check.',
-        missing: false,
-        canDownload: false
-      });
-    } else {
-      try {
-        await checkSelectedComfyImageWorkflowAssets({ autoDownload: false, silent: true });
-      } catch (assetErr) {
-        const message = String(assetErr?.message || 'Could not check image workflow assets.').trim();
-        setComfyImageWorkflowAssetUi({ summary: 'Could not check image workflow assets.', detail: message, missing: true, canDownload: false });
-      }
-    }
+    setComfyImageWorkflowAssetUi({
+      summary: 'Image workflow saved. Click Check Required Assets when you want to verify it.',
+      detail: 'Models, LoRAs, nodes, and related workflow requirements can be checked manually from Advanced Options.',
+      missing: false,
+      canDownload: false
+    });
     return res;
   }
   comfyQuickWorkflowTemplate = null;
@@ -38282,6 +38558,12 @@ const saveComfyVisualWorkflowAsApi = async ({ target = 'video', workflowName = '
   setComfyWorkflowEditorMeta(`Saved visual editor graph as API workflow: ${String(res?.workflowName || '').trim() || 'workflow_api.json'}.`);
   setComfyQuickStatus(`Saved visual editor graph as API workflow: ${String(res?.workflowName || '').trim() || 'workflow_api.json'}.`);
   pushComfyLog(`Saved visual editor workflow as API: ${String(res?.workflowPath || '').trim() || 'saved profile'}.`);
+  setComfyVideoWorkflowAssetUi({
+    summary: 'Video workflow saved. Click Check Required Assets when you want to verify it.',
+    detail: 'Models, LoRAs, nodes, and related workflow requirements can be checked manually from Advanced Options.',
+    missing: false,
+    canDownload: false
+  });
   scheduleSave();
   return res;
 };
@@ -39302,6 +39584,113 @@ const formatComfyPortStates = (portStates = []) => {
     .join(' • ');
 };
 
+const getComfyPortStateEntry = (portStates = [], port = 0) => {
+  const target = Number(port || 0) || 0;
+  return (Array.isArray(portStates) ? portStates : []).find((entry) => Number(entry?.port || 0) === target) || null;
+};
+
+const getComfyRuntimePortEntry = (runtimePorts = [], port = 0) => {
+  const target = Number(port || 0) || 0;
+  return (Array.isArray(runtimePorts) ? runtimePorts : []).find((entry) => Number(entry?.privatePort || 0) === target || Number(entry?.publicPort || 0) === target) || null;
+};
+
+const createComfyPortCard = ({ name = '', badge = '', detail = '', state = 'waiting' } = {}) => {
+  const card = document.createElement('div');
+  const cleanState = /ready|error|waiting/.test(String(state || '').trim()) ? String(state).trim() : 'waiting';
+  card.className = `comfy-port-card is-${cleanState}`;
+  card.title = [name, badge, detail].map((part) => String(part || '').trim()).filter(Boolean).join(' - ');
+  const top = document.createElement('div');
+  top.className = 'comfy-port-card__top';
+  const title = document.createElement('div');
+  title.className = 'comfy-port-card__name';
+  title.textContent = String(name || '').trim() || 'Port';
+  const pill = document.createElement('span');
+  pill.className = 'comfy-port-card__badge';
+  pill.textContent = String(badge || '').trim() || 'Waiting';
+  const body = document.createElement('div');
+  body.className = 'comfy-port-card__detail';
+  body.textContent = String(detail || '').trim() || '-';
+  top.appendChild(title);
+  top.appendChild(pill);
+  card.appendChild(top);
+  card.appendChild(body);
+  return card;
+};
+
+const renderComfyPortCards = ({
+  runtimePorts = [],
+  portStates = [],
+  comfyPort = 8188,
+  ready = false,
+  sshAvailable = false,
+  sshEndpoint = '',
+  sshProxyAvailable = false,
+  sshAuth = null,
+  sshKeyPath = ''
+} = {}) => {
+  if (!comfyRuntimePorts) return;
+  comfyRuntimePorts.innerHTML = '';
+  comfyRuntimePorts.classList.add('comfy-port-grid');
+  const comfyState = getComfyPortStateEntry(portStates, comfyPort);
+  const comfyRuntime = getComfyRuntimePortEntry(runtimePorts, comfyPort);
+  const jupyterState = getComfyPortStateEntry(portStates, 8888);
+  const jupyterRuntime = getComfyRuntimePortEntry(runtimePorts, 8888);
+  const sshRuntime = getComfyRuntimePortEntry(runtimePorts, 22);
+  const describeProxy = (entry = null) => {
+    if (!entry) return 'proxy not checked yet';
+    const status = Number(entry?.status || 0) || 0;
+    const state = String(entry?.state || 'unknown').trim();
+    return `${state}${status ? ` HTTP ${status}` : ''}`;
+  };
+  const describeRuntime = (entry = null) => {
+    if (!entry) return 'not exposed by RunPod API yet';
+    const ip = String(entry?.ip || '').trim() || 'host?';
+    const pub = Number(entry?.publicPort || 0) || 0;
+    const priv = Number(entry?.privatePort || 0) || 0;
+    const type = String(entry?.type || '').trim() || 'port';
+    return `${type} ${ip} ${pub || '-'} -> ${priv || '-'}`;
+  };
+  const comfyStateRaw = ready || Number(comfyState?.status || 0) === 200 ? 'ready' : Number(comfyState?.status || 0) >= 400 && Number(comfyState?.status || 0) !== 502 && Number(comfyState?.status || 0) !== 404 ? 'error' : 'waiting';
+  const jupyterStateRaw = Number(jupyterState?.status || 0) === 200 ? 'ready' : Number(jupyterState?.status || 0) >= 400 && Number(jupyterState?.status || 0) !== 502 && Number(jupyterState?.status || 0) !== 404 ? 'error' : 'waiting';
+  const sshAuthStatus = String(sshAuth?.status || '').trim().toLowerCase();
+  const sshAuthMessage = String(sshAuth?.message || '').trim();
+  const sshAuthFailed = sshAuthStatus === 'failed' || /permission denied \(publickey\)|ssh exited with 255/i.test(sshAuthMessage);
+  const sshStateRaw = sshAuthFailed ? 'error' : sshAuthStatus === 'passed' || sshAvailable ? 'ready' : sshProxyAvailable || sshRuntime ? 'waiting' : 'error';
+  const sshDetail = sshAuthFailed
+    ? `RunPod rejected key ${String(sshAuth?.keyPath || sshKeyPath || '~/.ssh/id_ed25519').trim()}. Add its public key to RunPod or change the key path.`
+    : sshAuthStatus === 'passed'
+    ? `Authenticated via ${String(sshAuth?.mode || 'SSH').trim() || 'SSH'} using ${String(sshAuth?.keyPath || sshKeyPath || '~/.ssh/id_ed25519').trim()}.`
+    : sshAvailable
+    ? `TCP endpoint: ${sshEndpoint}`
+    : sshProxyAvailable
+    ? 'RunPod proxy SSH endpoint found; key auth not verified yet.'
+    : `Runtime: ${describeRuntime(sshRuntime)}`;
+  comfyRuntimePorts.appendChild(
+    createComfyPortCard({
+      name: `${comfyPort} ComfyUI`,
+      badge: comfyStateRaw === 'ready' ? 'Ready' : comfyStateRaw === 'error' ? 'Error' : 'Starting',
+      detail: `Proxy: ${describeProxy(comfyState)} | Runtime: ${describeRuntime(comfyRuntime)}`,
+      state: comfyStateRaw
+    })
+  );
+  comfyRuntimePorts.appendChild(
+    createComfyPortCard({
+      name: '8888 Jupyter',
+      badge: jupyterStateRaw === 'ready' ? 'Ready' : jupyterStateRaw === 'error' ? 'Error' : 'Starting',
+      detail: `Proxy: ${describeProxy(jupyterState)} | Runtime: ${describeRuntime(jupyterRuntime)}`,
+      state: jupyterStateRaw
+    })
+  );
+  comfyRuntimePorts.appendChild(
+    createComfyPortCard({
+      name: '22 SSH',
+      badge: sshStateRaw === 'ready' ? 'Ready' : sshAuthFailed ? 'Auth failed' : sshStateRaw === 'error' ? 'Missing' : 'Checking auth',
+      detail: sshDetail,
+      state: sshStateRaw
+    })
+  );
+};
+
 const normalizeComfyTimelineStatus = (status = '', snapshot = {}) => {
   const raw = String(status || '').trim().toLowerCase();
   if (snapshot?.ready) return 'ready';
@@ -39310,10 +39699,377 @@ const normalizeComfyTimelineStatus = (status = '', snapshot = {}) => {
   if (/launch|comfy/.test(raw)) return 'launching comfyui';
   if (/wait|health|proxy/.test(raw)) return 'waiting for comfyui';
   if (/migrat|redeploy|fallback/.test(raw)) return 'migrating';
-  if (/start|provision|pending|queue|pull|create|resume/.test(raw)) return 'starting';
+  if (/start|install|initializ|provision|pending|queue|pull|create|resume/.test(raw)) return 'starting';
   if (/run|active|ready/.test(raw)) return snapshot?.ready ? 'ready' : 'waiting for comfyui';
   if (/stop|exit|terminated|suspend|offline|idle/.test(raw)) return 'idle';
   return comfyConnectInFlight ? 'starting' : 'idle';
+};
+
+const getComfyCheckStatus = (checks = {}, id = '') =>
+  String(checks?.[id]?.status || 'idle').trim().toLowerCase();
+
+const formatComfyElapsed = (startedAt = 0, snapshot = {}) => {
+  const start = Number(startedAt || 0) || 0;
+  if (!start) return 'Elapsed: 0s';
+  const end = Number(snapshot?.ready ? snapshot?.updatedAt || Date.now() : Date.now()) || Date.now();
+  const sec = Math.max(0, Math.round((end - start) / 1000));
+  if (sec < 60) return `Elapsed: ${sec}s`;
+  const min = Math.floor(sec / 60);
+  const rem = sec % 60;
+  return `Elapsed: ${min}m ${rem}s`;
+};
+
+const getComfyElapsedSec = (startedAt = 0, snapshot = {}) => {
+  const start = Number(startedAt || 0) || 0;
+  if (!start) return 0;
+  const end = Number(snapshot?.ready ? snapshot?.updatedAt || Date.now() : Date.now()) || Date.now();
+  return Math.max(0, Math.round((end - start) / 1000));
+};
+
+const COMFY_LAUNCH_LOG_STAGES = [
+  {
+    id: 'command',
+    label: 'Launch Command',
+    waiting: 'Waiting for SSH handoff',
+    running: 'Remote command running',
+    passed: 'Launch command accepted',
+    patterns: [/Launch attempt \d+ in progress/i, /Running remote ComfyUI launch command/i, /ComfyUI launched/i, /Safe-mode ComfyUI launch completed/i]
+  },
+  {
+    id: 'python',
+    label: 'Python Runtime',
+    waiting: 'Waiting for Python output',
+    running: 'Python process starting',
+    passed: 'Python environment loaded',
+    patterns: [/Python version:/i, /Python executable:/i, /Using Python .*environment/i, /ComfyUI startup time:/i]
+  },
+  {
+    id: 'security',
+    label: 'Security Scan',
+    waiting: 'Waiting for scan',
+    running: 'Security scan running',
+    passed: 'Security scan complete',
+    patterns: [/\[START\]\s*Security scan/i, /\[DONE\]\s*Security scan/i]
+  },
+  {
+    id: 'manager',
+    label: 'ComfyUI Manager',
+    waiting: 'Waiting for manager',
+    running: 'Manager initializing',
+    passed: 'Manager initialized',
+    patterns: [/ComfyUI-Manager/i, /Using uv as Python module/i, /manager startup/i]
+  },
+  {
+    id: 'custom_nodes',
+    label: 'Custom Nodes',
+    waiting: 'Waiting for node imports',
+    running: 'Importing custom nodes',
+    passed: 'Node import phase reached',
+    patterns: [/Loading custom nodes/i, /Import times for custom nodes/i, /custom node/i]
+  },
+  {
+    id: 'runtime',
+    label: 'Torch/CUDA Runtime',
+    waiting: 'Waiting for GPU runtime',
+    running: 'Torch/CUDA initializing',
+    passed: 'Runtime initialized',
+    patterns: [/Total VRAM/i, /pytorch version/i, /Set vram state/i, /Device:/i, /xformers/i, /CUDA/i]
+  },
+  {
+    id: 'server',
+    label: 'HTTP Server',
+    waiting: 'Waiting for port 8188',
+    running: 'Binding HTTP server',
+    passed: 'ComfyUI server advertised',
+    patterns: [/Starting server/i, /To see the GUI go to/i, /http:\/\/0\.0\.0\.0:8188/i, /server running/i]
+  },
+  {
+    id: 'http_ready',
+    label: 'HTTP Health',
+    waiting: 'Waiting for HTTP 200',
+    running: 'Polling RunPod proxy',
+    passed: 'Port 8188 returned HTTP 200',
+    patterns: [/HTTP endpoint is live/i, /Port 8188 returned HTTP 200/i, /ComfyUI is reachable/i]
+  }
+];
+
+const COMFY_LAUNCH_LOG_FAILURES = [
+  { pattern: /Traceback \(most recent call last\)/i, label: 'Python traceback in ComfyUI startup log' },
+  { pattern: /ModuleNotFoundError|ImportError/i, label: 'Missing Python module during startup' },
+  { pattern: /CUDA out of memory|outofmemory/i, label: 'CUDA out of memory during startup' },
+  { pattern: /address already in use|Errno 98/i, label: 'Port 8188 is already in use' },
+  { pattern: /permission denied/i, label: 'Permission denied while launching or reading runtime files' },
+  { pattern: /database is locked|sqlite.*locked/i, label: 'ComfyUI database is locked' },
+  { pattern: /\bkilled\b|exit code 137|SIGKILL/i, label: 'ComfyUI process was killed' }
+];
+
+const normalizeComfyLaunchLogText = (snapshot = {}) => {
+  const remoteIoText = Array.isArray(snapshot?.remoteTerminalIo)
+    ? snapshot.remoteTerminalIo
+        .map((entry) => [entry?.result, entry?.stdout, entry?.stderr].map((part) => String(part || '').trim()).filter(Boolean).join('\n'))
+        .filter(Boolean)
+        .join('\n')
+    : '';
+  return [comfyRuntimeLogsLastText, comfyRuntimeLogsLastStderr, remoteIoText, snapshot?.statusDetail, snapshot?.lastError]
+    .map((part) => String(part || '').trim())
+    .filter(Boolean)
+    .join('\n');
+};
+
+const deriveComfyLaunchLogChecks = (snapshot = {}) => {
+  const status = normalizeComfyTimelineStatus(snapshot?.podStatus || snapshot?.status || 'idle', snapshot);
+  const logText = normalizeComfyLaunchLogText(snapshot);
+  const failed = COMFY_LAUNCH_LOG_FAILURES.find((entry) => entry.pattern.test(logText));
+  const ready = status === 'ready' || !!snapshot?.ready || Number(snapshot?.healthStatus || 0) === 200;
+  let lastPassedIndex = -1;
+  const checks = COMFY_LAUNCH_LOG_STAGES.map((stage, index) => {
+    const matched = ready || stage.patterns.some((pattern) => pattern.test(logText));
+    if (matched) lastPassedIndex = Math.max(lastPassedIndex, index);
+    return {
+      ...stage,
+      state: matched ? 'passed' : 'idle',
+      detail: matched ? stage.passed : stage.waiting
+    };
+  });
+  if (status === 'launching comfyui' || status === 'waiting for comfyui') {
+    const runningIndex = Math.min(checks.length - 1, Math.max(0, lastPassedIndex + 1));
+    if (checks[runningIndex]?.state !== 'passed') {
+      checks[runningIndex] = {
+        ...checks[runningIndex],
+        state: failed ? 'failed' : status === 'waiting for comfyui' && checks[runningIndex].id === 'http_ready' ? 'waiting' : 'running',
+        detail: failed ? failed.label : checks[runningIndex].running
+      };
+    }
+  }
+  if (failed && !ready) {
+    const firstUnpassed = Math.max(0, checks.findIndex((check) => check.state !== 'passed'));
+    const targetIndex = firstUnpassed >= 0 ? firstUnpassed : checks.length - 1;
+    checks[targetIndex] = { ...checks[targetIndex], state: 'failed', detail: failed.label };
+  }
+  const passedCount = checks.filter((check) => check.state === 'passed').length;
+  const percent = ready ? 100 : Math.round((passedCount / checks.length) * 100);
+  const active = checks.find((check) => check.state === 'failed') || checks.find((check) => check.state === 'running') || checks.find((check) => check.state === 'waiting') || checks[Math.min(checks.length - 1, passedCount)];
+  return { checks, percent, active, failed };
+};
+
+const renderComfyLaunchLogChecks = (snapshot = comfyLastStatusSnapshot || {}) => {
+  if (!comfyLaunchSteps) return;
+  const { checks } = deriveComfyLaunchLogChecks(snapshot || {});
+  comfyLaunchSteps.innerHTML = '';
+  checks.forEach((check) => {
+    const state = String(check.state || 'idle').trim() || 'idle';
+    const row = document.createElement('div');
+    row.className = `comfy-launch-step is-${state}`;
+    row.title = `${check.label}: ${check.detail}`;
+    const top = document.createElement('div');
+    top.className = 'comfy-launch-step__top';
+    const name = document.createElement('div');
+    name.className = 'comfy-launch-step__name';
+    name.textContent = check.label;
+    const badge = document.createElement('div');
+    badge.className = 'comfy-launch-step__state';
+    badge.textContent = state === 'idle' ? 'wait' : state;
+    const detail = document.createElement('div');
+    detail.className = 'comfy-launch-step__detail';
+    detail.textContent = check.detail;
+    top.appendChild(name);
+    top.appendChild(badge);
+    row.appendChild(top);
+    row.appendChild(detail);
+    comfyLaunchSteps.appendChild(row);
+  });
+};
+
+const deriveComfyStuckDiagnosis = ({ snapshot = {}, status = '', detail = '', comfyHttpStatus = 0, sshAuthStatus = '', checks = {} } = {}) => {
+  const elapsedSec = getComfyElapsedSec(snapshot?.lastStartedTime, snapshot);
+  if (status !== 'waiting for comfyui' || elapsedSec < 300 || snapshot?.ready) return null;
+  const normalizedDetail = String(detail || '').trim();
+  const checkFailed = (id) => getComfyCheckStatus(checks, id) === 'failed';
+  if (checkFailed('ssh_auth') || /permission denied \(publickey\)|ssh exited with 255|ssh authentication failed/i.test(normalizedDetail)) {
+    return {
+      phase: 'Stuck: SSH authentication failed',
+      detail: 'RunPod rejected the configured SSH key, so the app cannot inspect or relaunch ComfyUI. Add the matching public key in RunPod or change the private key path in Access Keys.'
+    };
+  }
+  if (/filesystem wait|network-volume|\/workspace|folio_wait|request_wait/i.test(normalizedDetail)) {
+    return {
+      phase: 'Stuck: RunPod workspace volume I/O',
+      detail: 'ComfyUI appears blocked on the /workspace network volume. Restarting may not fix it; migrate/recreate in another data center or keep ComfyUI on local container disk.'
+    };
+  }
+  if (/safe-mode|safe mode|custom nodes disabled/i.test(normalizedDetail)) {
+    return {
+      phase: 'Stuck: safe-mode ComfyUI still not ready',
+      detail: 'The app already disabled custom nodes and ComfyUI still has not opened port 8188. This points to CUDA/PyTorch startup, model storage, or volume I/O rather than a normal proxy delay.'
+    };
+  }
+  if (comfyHttpStatus === 502 || comfyHttpStatus === 404 || comfyHttpStatus === 524) {
+    return {
+      phase: `Stuck: RunPod proxy still returns HTTP ${comfyHttpStatus}`,
+      detail: `RunPod is reachable, but ComfyUI has not served HTTP 200 on port ${Number(snapshot?.comfyPort || 8188) || 8188}. The app will run diagnostics and fail instead of waiting indefinitely.`
+    };
+  }
+  if (/launch|relaunch|port 8188|health check|http status/i.test(normalizedDetail)) {
+    return {
+      phase: 'Stuck: ComfyUI process did not become healthy',
+      detail: normalizedDetail || 'The pod is running, but ComfyUI has not opened port 8188. Check the terminal/log panel for Python errors, missing dependencies, or custom-node startup hangs.'
+    };
+  }
+  return {
+    phase: 'Stuck: abnormal ComfyUI startup wait',
+    detail: normalizedDetail || 'The pod is running, but ComfyUI has not become reachable within the expected window. The flow should diagnose and fail rather than wait indefinitely.'
+  };
+};
+
+const deriveComfyLaunchProgress = (snapshot = {}) => {
+  const status = normalizeComfyTimelineStatus(snapshot?.podStatus || snapshot?.status || 'idle', snapshot);
+  const detail = String(snapshot?.lastError || snapshot?.error || snapshot?.statusDetail || COMFY_TIMELINE_HINTS[status] || '').trim();
+  const checks = normalizeComfyChecks(snapshot?.comfyChecks);
+  const portStates = Array.isArray(snapshot?.portStates) ? snapshot.portStates : [];
+  const comfyPort = Number(snapshot?.comfyPort || 8188) || 8188;
+  const comfyPortState = getComfyPortStateEntry(portStates, comfyPort);
+  const comfyHttpStatus = Number(comfyPortState?.status || snapshot?.healthStatus || 0) || 0;
+  const sshAuth = snapshot?.sshAuth && typeof snapshot.sshAuth === 'object'
+    ? snapshot.sshAuth
+    : snapshot?.ssh?.auth && typeof snapshot.ssh.auth === 'object'
+    ? snapshot.ssh.auth
+    : null;
+  const sshAuthStatus = String(sshAuth?.status || '').trim().toLowerCase();
+  const sshAuthFailed = sshAuthStatus === 'failed' || /permission denied \(publickey\)|ssh exited with 255/i.test(String(sshAuth?.message || detail).trim());
+  const checkPassed = (id) => getComfyCheckStatus(checks, id) === 'passed';
+  const checkRunning = (id) => getComfyCheckStatus(checks, id) === 'running';
+  const checkFailed = (id) => getComfyCheckStatus(checks, id) === 'failed';
+  const logChecks = deriveComfyLaunchLogChecks(snapshot);
+  const stuckDiagnosis = deriveComfyStuckDiagnosis({ snapshot, status, detail, comfyHttpStatus, sshAuthStatus, checks });
+
+  if (status === 'ready' || snapshot?.ready || comfyHttpStatus === 200) {
+    return {
+      percent: 100,
+      phase: 'Ready: ComfyUI HTTP endpoint is live',
+      detail: detail || 'Port 8188 returned HTTP 200 and the embedded UI can load.',
+      state: 'ready'
+    };
+  }
+  if (status === 'failed' || sshAuthFailed || COMFY_CHECK_ORDER.some((id) => checkFailed(id))) {
+    return {
+      percent: Math.max(8, Math.min(96, snapshot?.lastStartedTime ? 96 : 20)),
+      phase: logChecks.failed ? `Failed: ${String(logChecks.failed.label || '').trim()}` : sshAuthFailed ? 'Failed: SSH key rejected by RunPod' : 'Failed: launch flow stopped',
+      detail: detail || logChecks.active?.detail || 'Review the failed preflight check and terminal diagnostics below.',
+      state: 'failed'
+    };
+  }
+  if (status === 'idle') {
+    return {
+      percent: 0,
+      phase: 'Idle',
+      detail: 'Waiting to start. This bar advances by verified launch stages, not estimated time.',
+      state: 'idle'
+    };
+  }
+  if (stuckDiagnosis) {
+    return {
+      percent: 96,
+      phase: stuckDiagnosis.phase,
+      detail: stuckDiagnosis.detail,
+      state: 'stuck'
+    };
+  }
+
+  let percent = 6;
+  let phase = 'Selecting RunPod pod';
+  let progressDetail = detail || 'Validating RunPod API key and selecting the most recent pod.';
+
+  if (snapshot?.podId) {
+    percent = Math.max(percent, 14);
+    phase = 'Pod selected';
+    progressDetail = detail || `Using pod ${String(snapshot.podId).trim()}.`;
+  }
+  if (status === 'starting') {
+    percent = Math.max(percent, /running/i.test(String(snapshot?.runpodStatus || '')) ? 28 : 20);
+    phase = 'Starting RunPod pod';
+    progressDetail = detail || 'Waiting for RunPod to allocate GPU/container runtime.';
+  }
+  if (status === 'migrating') {
+    percent = Math.max(percent, 32);
+    phase = 'Migrating or recreating pod';
+    progressDetail = detail || 'RunPod is moving the workload while keeping the workspace volume.';
+  }
+  if (comfyHttpStatus > 0) {
+    percent = Math.max(percent, comfyHttpStatus === 502 || comfyHttpStatus === 404 ? 38 : 34);
+    phase = 'Checking RunPod proxy ports';
+    progressDetail = detail || `Port ${comfyPort} proxy returned HTTP ${comfyHttpStatus}.`;
+  }
+  if (checkPassed('pod_state')) {
+    percent = Math.max(percent, 42);
+    phase = 'Pod API check passed';
+  }
+  if (checkPassed('ssh_endpoint') || checkRunning('ssh_endpoint')) {
+    percent = Math.max(percent, checkPassed('ssh_endpoint') ? 50 : 46);
+    phase = 'Checking SSH endpoint';
+  }
+  if (checkPassed('ssh_auth') || sshAuthStatus === 'passed') {
+    percent = Math.max(percent, 60);
+    phase = 'SSH authenticated';
+    progressDetail = detail || 'The app can run commands on the pod.';
+  } else if (checkRunning('ssh_auth')) {
+    percent = Math.max(percent, 54);
+    phase = 'Validating SSH key';
+  }
+  if (checkPassed('workspace_paths')) {
+    percent = Math.max(percent, 68);
+    phase = 'Workspace paths verified';
+  }
+  if (checkPassed('runtime_diagnostics')) {
+    percent = Math.max(percent, 74);
+    phase = 'Runtime diagnostics checked';
+  }
+  if (checkRunning('launch_handoff')) {
+    percent = Math.max(percent, Math.max(80, Math.min(96, logChecks.percent || 0)));
+    phase = logChecks.active?.label ? `Launching: ${logChecks.active.label}` : 'Launching ComfyUI process';
+    progressDetail = logChecks.active?.detail || detail || 'Running the remote launch command inside the pod.';
+  }
+  if (checkPassed('launch_handoff')) {
+    percent = Math.max(percent, Math.max(86, Math.min(96, logChecks.percent || 0)));
+    phase = logChecks.active?.label ? `Launch check: ${logChecks.active.label}` : 'Launch handoff complete';
+    progressDetail = logChecks.active?.detail || detail || 'ComfyUI process was started. Waiting for HTTP readiness.';
+  }
+  if (status === 'waiting for comfyui') {
+    percent = Math.max(percent, Math.max(90, Math.min(98, logChecks.percent || 0)));
+    phase = logChecks.active?.label ? `Waiting: ${logChecks.active.label}` : 'Waiting for ComfyUI HTTP readiness';
+    progressDetail = logChecks.active?.detail || detail || `Waiting for port ${comfyPort} to return HTTP 200. PyTorch/CUDA startup can hold here.`;
+  }
+  if (/safe-mode|safe mode/i.test(detail)) {
+    phase = 'Waiting for safe-mode ComfyUI';
+    percent = Math.max(percent, 92);
+  }
+
+  return {
+    percent: Math.max(0, Math.min(99, Math.round(percent))),
+    phase,
+    detail: progressDetail,
+    state: 'progress'
+  };
+};
+
+const updateComfyLaunchProgress = (snapshot = {}) => {
+  if (!comfyLaunchProgress) return;
+  const progress = deriveComfyLaunchProgress(snapshot);
+  const percent = Math.max(0, Math.min(100, Number(progress.percent || 0) || 0));
+  comfyLaunchProgress.classList.toggle('is-ready', progress.state === 'ready');
+  comfyLaunchProgress.classList.toggle('is-failed', progress.state === 'failed');
+  comfyLaunchProgress.classList.toggle('is-stuck', progress.state === 'stuck');
+  if (comfyLaunchProgressFill) comfyLaunchProgressFill.style.width = `${percent}%`;
+  if (comfyRuntimeHeroProgressFill) comfyRuntimeHeroProgressFill.style.width = `${percent}%`;
+  if (comfyLaunchProgressPercent) comfyLaunchProgressPercent.textContent = `${Math.round(percent)}%`;
+  if (comfyLaunchProgressPhase) comfyLaunchProgressPhase.textContent = progress.phase || 'Runtime launch';
+  if (comfyLaunchProgressDetail) comfyLaunchProgressDetail.textContent = progress.detail || 'Waiting for runtime update.';
+  if (comfyLaunchProgressElapsed) comfyLaunchProgressElapsed.textContent = formatComfyElapsed(snapshot?.lastStartedTime, snapshot);
+  renderComfyLaunchLogChecks(snapshot);
+  const track = comfyLaunchProgress.querySelector('.comfy-launch-progress__track');
+  if (track) {
+    track.setAttribute('aria-valuenow', String(Math.round(percent)));
+    track.setAttribute('aria-valuetext', `${Math.round(percent)} percent: ${progress.phase || 'runtime launch'}`);
+  }
 };
 
 const setComfyTimelineState = (status = 'idle', { hint = '' } = {}) => {
@@ -39417,6 +40173,13 @@ const updateComfyRuntimeDetails = (snapshot = {}) => {
   const sshPort = Number(snapshot?.ssh?.port || (sshFromPod.available ? sshFromPod.port : 0)) || 0;
   const sshProxyHost = String(snapshot?.ssh?.proxyHost || '').trim();
   const sshProxyUser = String(snapshot?.ssh?.proxyUser || podId || '').trim();
+  const sshAuth = snapshot?.sshAuth && typeof snapshot.sshAuth === 'object'
+    ? snapshot.sshAuth
+    : snapshot?.ssh?.auth && typeof snapshot.ssh.auth === 'object'
+    ? snapshot.ssh.auth
+    : null;
+  const sshAuthStatus = String(sshAuth?.status || '').trim().toLowerCase();
+  const sshAuthFailed = sshAuthStatus === 'failed' || /permission denied \(publickey\)|ssh exited with 255/i.test(String(sshAuth?.message || snapshot?.lastError || '').trim());
   const sshAvailable = !!(sshHost && sshPort > 0);
   const sshProxyAvailable = !!(sshProxyHost && sshProxyUser);
   const sshCommand =
@@ -39424,26 +40187,50 @@ const updateComfyRuntimeDetails = (snapshot = {}) => {
     (sshProxyAvailable ? `ssh -i ${keyPath} ${sshProxyUser}@${sshProxyHost}` : '') ||
     (sshAvailable ? `ssh -i ${keyPath} root@${sshHost} -p ${sshPort}` : `ssh -i ${keyPath} root@HOST -p PORT`);
 
-  if (comfyRuntimePod) comfyRuntimePod.textContent = podId ? `${podName || podId} (${podId})` : '-';
-  if (comfyRuntimeRunpodStatus) comfyRuntimeRunpodStatus.textContent = runpodStatus;
+  if (comfyRuntimePod) {
+    comfyRuntimePod.textContent = podId ? `${podName || podId} (${podId})` : '-';
+    comfyRuntimePod.title = comfyRuntimePod.textContent;
+  }
+  if (comfyRuntimeRunpodStatus) {
+    comfyRuntimeRunpodStatus.textContent = runpodStatus;
+    comfyRuntimeRunpodStatus.title = runpodStatus;
+  }
   if (comfyRuntimeSshEndpoint) {
     comfyRuntimeSshEndpoint.textContent = sshAvailable
       ? `${sshHost}:${sshPort}`
+      : sshAuthFailed
+      ? `${sshProxyUser}@${sshProxyHost || 'ssh.runpod.io'} (auth failed)`
       : sshProxyAvailable
       ? `${sshProxyUser}@${sshProxyHost} (proxy SSH)`
       : 'Not available yet';
+    comfyRuntimeSshEndpoint.title = comfyRuntimeSshEndpoint.textContent;
   }
-  if (comfyRuntimeSshKeyPath) comfyRuntimeSshKeyPath.textContent = keyPath;
-  if (comfyRuntimeComfyBind) comfyRuntimeComfyBind.textContent = `0.0.0.0:${comfyPort}`;
+  if (comfyRuntimeSshKeyPath) {
+    comfyRuntimeSshKeyPath.textContent = keyPath;
+    comfyRuntimeSshKeyPath.title = keyPath;
+  }
+  if (comfyRuntimeComfyBind) {
+    comfyRuntimeComfyBind.textContent = `0.0.0.0:${comfyPort}`;
+    comfyRuntimeComfyBind.title = comfyRuntimeComfyBind.textContent;
+  }
   const snapshotVramMode = normalizeComfyVramMode(snapshot?.comfyVramMode || comfyVramMode);
   comfyVramMode = snapshotVramMode;
   if (comfyVramModeSelect && comfyVramModeSelect.value !== snapshotVramMode) comfyVramModeSelect.value = snapshotVramMode;
-  if (comfyRuntimePorts) {
-    const runtimeText = formatComfyRuntimePorts(runtimePorts);
-    const stateText = formatComfyPortStates(snapshot?.portStates);
-    comfyRuntimePorts.textContent = stateText ? `${stateText} • ${runtimeText}` : runtimeText;
+  renderComfyPortCards({
+    runtimePorts,
+    portStates: snapshot?.portStates,
+    comfyPort,
+    ready: !!snapshot?.ready,
+    sshAvailable,
+    sshEndpoint: sshAvailable ? `${sshHost}:${sshPort}` : '',
+    sshProxyAvailable,
+    sshAuth,
+    sshKeyPath: keyPath
+  });
+  if (comfyRuntimeSshCommand) {
+    comfyRuntimeSshCommand.textContent = sshCommand;
+    comfyRuntimeSshCommand.title = sshCommand;
   }
-  if (comfyRuntimeSshCommand) comfyRuntimeSshCommand.textContent = sshCommand;
   if (comfyRuntimeSummary) {
     const parts = [];
     if (podId) parts.push(`Pod ${podId}`);
@@ -39453,9 +40240,12 @@ const updateComfyRuntimeDetails = (snapshot = {}) => {
       parts.push(localPort > 0 ? `Local tunnel 127.0.0.1:${localPort}` : 'Local tunnel active');
     }
     if (sshAvailable) parts.push(`SSH ${sshHost}:${sshPort}`);
-    else if (sshProxyAvailable) parts.push('SSH proxy ready');
+    else if (sshAuthFailed) parts.push('SSH auth failed');
+    else if (sshProxyAvailable) parts.push('SSH proxy pending auth');
     comfyRuntimeSummary.textContent = parts.length ? parts.join(' • ') : 'No pod selected';
+    comfyRuntimeSummary.title = comfyRuntimeSummary.textContent;
   }
+  updateComfyLaunchProgress(snapshot);
 };
 
 const applyComfyStatusSnapshot = (snapshot = {}) => {
@@ -39473,6 +40263,8 @@ const applyComfyStatusSnapshot = (snapshot = {}) => {
   setComfyTimelineState(timelineStatus, { hint: snapshot?.lastError || snapshot?.error || statusDetail || '' });
   if (timelineStatus === 'ready') comfyConnectInFlight = false;
   if (timelineStatus === 'failed') comfyConnectInFlight = false;
+  if (timelineStatus === 'idle') comfyConnectInFlight = false;
+  syncComfyConnectButtons();
   if (statusDetail && statusDetail !== comfyLastStatusDetail) {
     pushComfyLog(statusDetail, 'info');
     comfyLastStatusDetail = statusDetail;
@@ -40301,20 +41093,27 @@ const stopComfyStatusPolling = () => {
 const restoreLastView = () => {
   const hash = String(window.location.hash || '').trim().toLowerCase();
   if (hash === '#/comfy' || hash === '#comfy') {
-    setActiveView('comfy', { force: true, reason: 'hash-route' });
+    openComfyCreateBuilder(lastExplicitCreateView || 'image', { reason: 'hash-route' });
     return true;
   }
   if (hash === '#/comfy-image' || hash === '#comfy-image') {
-    setActiveView('comfy-image', { force: true, reason: 'hash-route' });
+    openComfyCreateBuilder('image', { reason: 'hash-route' });
     return true;
   }
   if (hash === '#/comfy-video' || hash === '#comfy-video') {
-    setActiveView('comfy-video', { force: true, reason: 'hash-route' });
+    openComfyCreateBuilder('video', { reason: 'hash-route' });
     return true;
   }
   const lastView = localStorage.getItem(LAST_VIEW_KEY);
   const lastCreate = localStorage.getItem(LAST_CREATE_VIEW_KEY);
-  if (lastCreate) currentCreateView = lastCreate;
+  if (lastCreate) {
+    currentCreateView = lastCreate;
+    rememberExplicitCreateView(lastCreate);
+  }
+  if (lastView === 'comfy' || lastView === 'comfy-image' || lastView === 'comfy-video') {
+    openComfyCreateBuilder(lastView === 'comfy-image' ? 'image' : lastView === 'comfy-video' ? 'video' : lastExplicitCreateView || 'image', { reason: 'restore' });
+    return true;
+  }
   if (lastView && views[lastView]) {
     setActiveView(lastView, { force: true, reason: 'restore' });
     if (lastView === 'builder') {
@@ -40371,6 +41170,10 @@ const restoreWindowScrollY = ({ retries = 20, delayMs = 120 } = {}) => {
 
 const setActiveView = (name, { force = false, reason = '' } = {}) => {
   console.log('[ui] setActiveView', name, 'activeSave:', activeSaveName, reason ? `reason=${reason}` : '');
+  if (name === 'comfy' || name === 'comfy-image' || name === 'comfy-video') {
+    openComfyCreateBuilder(name === 'comfy-image' ? 'image' : name === 'comfy-video' ? 'video' : lastExplicitCreateView || 'image', { reason: reason || 'legacy-comfy-route' });
+    return;
+  }
   if (Date.now() < viewLockUntil && viewLockTarget && name !== viewLockTarget && !force) {
     debugTrace('ui.view.blocked', {
       requestedView: String(name || '').trim(),
@@ -40410,28 +41213,13 @@ const setActiveView = (name, { force = false, reason = '' } = {}) => {
   if (name && name !== 'auth') {
     localStorage.setItem(LAST_VIEW_KEY, name);
   }
-  if (isComfyView(name)) {
-    try {
-      const hashTarget = name === 'comfy-image'
-        ? '#/comfy-image'
-        : name === 'comfy-video'
-        ? '#/comfy-video'
-        : '#/comfy';
-      if (window.location.hash !== hashTarget) window.location.hash = hashTarget.slice(1);
-    } catch (_err) {}
-  }
-  const isComfySubView = activeView === 'comfy-image' || activeView === 'comfy-video';
   Object.entries(views).forEach(([key, el]) => {
-    const shouldShow =
-      key === activeView ||
-      (isComfySubView && key === 'comfy');
+    const shouldShow = key === activeView;
     el.classList.toggle('active', shouldShow);
   });
   navButtons.forEach((btn) => {
     const view = btn.getAttribute('data-view');
-    const isActive =
-      view === activeView ||
-      (view === 'comfy' && (activeView === 'comfy-image' || activeView === 'comfy-video'));
+    const isActive = view === activeView;
     btn.classList.toggle('active', isActive);
   });
   updateAppHeaderVisibility();
@@ -49435,10 +50223,6 @@ if (driveClientIdInput) {
   });
 }
 
-if (openAccessPanelBtn) {
-  openAccessPanelBtn.addEventListener('click', () => openAccessPanel());
-}
-
 if (tiktokSfxOpenTokenPanelBtn) {
   tiktokSfxOpenTokenPanelBtn.addEventListener('click', () => openAccessPanel('freesound'));
 }
@@ -50037,6 +50821,18 @@ if (cancelBtn) {
   cancelBtn.addEventListener('click', cancelPolling);
 }
 
+if (createProviderSelect) {
+  createProviderSelect.addEventListener('change', () => {
+    const nextProviderMode = String(createProviderSelect.value || '').trim().toLowerCase() === 'comfy' ? 'comfy' : 'kie';
+    const activeTargetView = getCurrentCreateProviderTargetView();
+    setCreateProviderMode(nextProviderMode, {
+      ensureRuntime: nextProviderMode === 'comfy',
+      ensureProjectType: true,
+      targetView: activeTargetView
+    });
+  });
+}
+
 navButtons.forEach((btn) => {
   btn.addEventListener('click', () => {
     const view = btn.getAttribute('data-view');
@@ -50131,18 +50927,14 @@ if (comfyImageWorkflowSelect) {
     try {
       comfyImageWorkflowSelect.disabled = true;
       await selectComfyImageApiWorkflow(workflowId);
-      if (comfyBypassAssetChecker) {
-        setComfyImageWorkflowAssetUi({
-          summary: 'Image asset checker bypassed.',
-          detail: 'Automatic model/node verification is disabled. Turn off bypass to run the asset check.',
-          missing: false,
-          canDownload: false
-        });
-        clearComfyImageAssetTerminal();
-        setComfyImageStatus('Image workflow selected. Asset checker bypass is enabled.');
-      } else {
-        await checkSelectedComfyImageWorkflowAssets({ autoDownload: false });
-      }
+      clearComfyImageAssetTerminal();
+      setComfyImageWorkflowAssetUi({
+        summary: 'Image workflow selected. Click Check Required Assets when ready.',
+        detail: 'Models, LoRAs, nodes, and related workflow requirements can be checked manually from Advanced Options.',
+        missing: false,
+        canDownload: false
+      });
+      setComfyImageStatus('Image workflow selected.');
     } catch (err) {
       const message = String(err?.message || 'Could not select image workflow.').trim();
       setComfyImageStatus(message, true);
@@ -50282,42 +51074,38 @@ if (comfyVideoWorkflowDownloadAssetsBtn) {
   });
 }
 
-if (comfyVideoAssetBypassToggle) {
-  comfyVideoAssetBypassToggle.addEventListener('change', () => {
-    setComfyAssetCheckerBypass(!!comfyVideoAssetBypassToggle.checked, { announce: true });
-    if (comfyBypassAssetChecker) {
-      setComfyVideoWorkflowAssetUi({
-        summary: 'Video asset checker bypassed.',
-        detail: 'Automatic model/node verification is disabled. Turn off bypass to run the asset check.',
-        missing: false,
-        canDownload: false
-      });
-      clearComfyVideoAssetTerminal();
-    } else if (String(comfyWorkflowSelectedId || comfyWorkflowPinnedId || '').trim()) {
-      checkSelectedComfyVideoWorkflowAssets({ autoDownload: false, silent: true }).catch((err) => {
-        const message = String(err?.message || 'Could not check video workflow assets.').trim();
-        setComfyVideoWorkflowAssetUi({ summary: 'Could not check video workflow assets.', detail: message, missing: true, canDownload: false });
-      });
+if (comfyVideoWorkflowCheckAssetsBtn) {
+  comfyVideoWorkflowCheckAssetsBtn.addEventListener('click', async () => {
+    try {
+      comfyVideoWorkflowCheckAssetsBtn.disabled = true;
+      comfyVideoWorkflowCheckAssetsBtn.textContent = 'Checking...';
+      await checkSelectedComfyVideoWorkflowAssets({ autoDownload: false });
+      setComfyQuickStatus('Video workflow asset check complete.');
+    } catch (err) {
+      const message = String(err?.message || 'Could not check video workflow assets.').trim();
+      setComfyQuickStatus(message, true);
+      setComfyVideoWorkflowAssetUi({ summary: 'Could not check video workflow assets.', detail: message, missing: true, canDownload: false });
+    } finally {
+      comfyVideoWorkflowCheckAssetsBtn.textContent = 'Check Required Assets';
+      comfyVideoWorkflowCheckAssetsBtn.disabled = false;
     }
   });
 }
 
-if (comfyImageAssetBypassToggle) {
-  comfyImageAssetBypassToggle.addEventListener('change', () => {
-    setComfyAssetCheckerBypass(!!comfyImageAssetBypassToggle.checked, { announce: true });
-    if (comfyBypassAssetChecker) {
-      setComfyImageWorkflowAssetUi({
-        summary: 'Image asset checker bypassed.',
-        detail: 'Automatic model/node verification is disabled. Turn off bypass to run the asset check.',
-        missing: false,
-        canDownload: false
-      });
-      clearComfyImageAssetTerminal();
-    } else if (String(comfyImageWorkflowSelectedId || '').trim()) {
-      checkSelectedComfyImageWorkflowAssets({ autoDownload: false, silent: true }).catch((err) => {
-        const message = String(err?.message || 'Could not check image workflow assets.').trim();
-        setComfyImageWorkflowAssetUi({ summary: 'Could not check image workflow assets.', detail: message, missing: true, canDownload: false });
-      });
+if (comfyImageWorkflowCheckAssetsBtn) {
+  comfyImageWorkflowCheckAssetsBtn.addEventListener('click', async () => {
+    try {
+      comfyImageWorkflowCheckAssetsBtn.disabled = true;
+      comfyImageWorkflowCheckAssetsBtn.textContent = 'Checking...';
+      await checkSelectedComfyImageWorkflowAssets({ autoDownload: false });
+      setComfyImageStatus('Image workflow asset check complete.');
+    } catch (err) {
+      const message = String(err?.message || 'Could not check image workflow assets.').trim();
+      setComfyImageStatus(message, true);
+      setComfyImageWorkflowAssetUi({ summary: 'Could not check image workflow assets.', detail: message, missing: true, canDownload: false });
+    } finally {
+      comfyImageWorkflowCheckAssetsBtn.textContent = 'Check Required Assets';
+      comfyImageWorkflowCheckAssetsBtn.disabled = false;
     }
   });
 }
@@ -50404,6 +51192,13 @@ if (comfyWorkflowSelect) {
       setComfyQuickStatus('Selecting workflow...');
       updateComfyWorkflowDebugMeta('change-selecting');
       await selectComfyApiWorkflow(workflowId);
+      setComfyVideoWorkflowAssetUi({
+        summary: 'Video workflow selected. Click Check Required Assets when ready.',
+        detail: 'Models, LoRAs, nodes, and related workflow requirements can be checked manually from Advanced Options.',
+        missing: false,
+        canDownload: false
+      });
+      clearComfyVideoAssetTerminal();
       scheduleSave();
     } catch (err) {
       setComfyQuickStatus(err?.message || 'Could not select workflow.', true);
@@ -50925,10 +51720,23 @@ const buildRunpodProxyUrl = (podId = '', port = 0) => {
   return `https://${normalizedPodId}-${normalizedPort}.proxy.runpod.net`;
 };
 
-const buildRunpodJupyterUrl = (podId = '') => {
-  const baseUrl = String(buildRunpodProxyUrl(podId, 8888)).trim();
+const extractRunpodProxyHostPrefix = (value = '') => {
+  const normalized = String(value || '').trim().replace(/^ssh\s+/i, '');
+  if (!normalized) return '';
+  const sshMatch = normalized.match(/^([a-z0-9]+)-[a-z0-9]+@ssh\.runpod\.io$/i);
+  if (sshMatch?.[1]) return String(sshMatch[1] || '').trim();
+  const userMatch = normalized.match(/^([a-z0-9]+)-[a-z0-9]+$/i);
+  if (userMatch?.[1]) return String(userMatch[1] || '').trim();
+  return '';
+};
+
+const buildRunpodJupyterUrl = ({ podId = '', proxyUser = '' } = {}) => {
+  const proxyPrefix = extractRunpodProxyHostPrefix(proxyUser);
+  const baseUrl = proxyPrefix
+    ? `https://${proxyPrefix}-8888.proxy.runpod.net`
+    : String(buildRunpodProxyUrl(podId, 8888)).trim();
   if (!baseUrl) return '';
-  return `${baseUrl}/lab`;
+  return `${baseUrl}/lab/workspaces/auto-X?reset`;
 };
 
 const openComfyJupyterExternally = async ({ refreshStatus = false } = {}) => {
@@ -50948,7 +51756,8 @@ const openComfyJupyterExternally = async ({ refreshStatus = false } = {}) => {
   if (!podId) {
     throw new Error('No active RunPod pod is selected yet.');
   }
-  const jupyterUrl = String(buildRunpodJupyterUrl(podId)).trim();
+  const proxyUser = String(snapshot?.ssh?.proxyUser || comfyLastStatusSnapshot?.ssh?.proxyUser || '').trim();
+  const jupyterUrl = String(buildRunpodJupyterUrl({ podId, proxyUser })).trim();
   if (!jupyterUrl) {
     throw new Error('No Jupyter URL is available for this pod.');
   }
@@ -51015,19 +51824,16 @@ if (comfyImageConnectBtn) {
   comfyImageConnectBtn.addEventListener('click', async () => {
     if (comfyImagePageStatus) comfyImagePageStatus.textContent = 'Connecting ComfyUI...';
     await runComfyConnectFlow({ source: 'manual' });
-    if (comfyImagePageStatus) comfyImagePageStatus.textContent = 'ComfyUI connect flow complete.';
-  });
-}
-
-if (comfyGoImagePageBtn) {
-  comfyGoImagePageBtn.addEventListener('click', () => {
-    setActiveView('comfy-image', { force: true, reason: 'comfy-dashboard' });
-  });
-}
-
-if (comfyGoVideoPageBtn) {
-  comfyGoVideoPageBtn.addEventListener('click', () => {
-    setActiveView('comfy-video', { force: true, reason: 'comfy-dashboard' });
+    if (comfyImagePageStatus) {
+      const snapshot = comfyLastStatusSnapshot && typeof comfyLastStatusSnapshot === 'object' ? comfyLastStatusSnapshot : {};
+      const status = normalizeComfyTimelineStatus(String(snapshot?.podStatus || snapshot?.status || '').trim(), snapshot);
+      comfyImagePageStatus.textContent =
+        status === 'ready'
+          ? 'ComfyUI connected.'
+          : status === 'idle'
+          ? 'ComfyUI connect cancelled.'
+          : String(snapshot?.lastError || snapshot?.error || 'ComfyUI connect failed.').trim() || 'ComfyUI connect failed.';
+    }
   });
 }
 
@@ -51036,6 +51842,7 @@ if (comfyStopBtn) {
     try {
       setComfyError('');
       comfyConnectInFlight = false;
+      syncComfyConnectButtons();
       const apiKey = getRunpodApiKey();
       const sshKeyPath = String(localStorage.getItem(RUNPOD_SSH_KEY_PATH_KEY) || '~/.ssh/id_ed25519').trim() || '~/.ssh/id_ed25519';
       const res = await window.electronAPI.runpodComfyStop({ apiKey });
@@ -51053,6 +51860,7 @@ if (comfyStopBtn) {
       });
     } catch (err) {
       comfyConnectInFlight = false;
+      syncComfyConnectButtons();
       setComfyStatus('failed', true);
       setComfyError(err?.message || 'Could not stop pod.');
     }
@@ -51081,8 +51889,8 @@ if (comfyImageOpenComfyBtn) {
 
 if (comfyRuntimeHero) {
   comfyRuntimeHero.addEventListener('click', () => {
-    if (activeView !== 'comfy-video') {
-      setActiveView('comfy-video', { force: true, reason: 'comfy-runtime-panel' });
+    if (!(activeView === 'builder' && getCreateProviderMode() === 'comfy' && isComfyCreateType())) {
+      openComfyCreateBuilder(lastExplicitCreateView || 'image', { reason: 'comfy-runtime-panel' });
       setTimeout(() => {
         applyComfyAdvancedPanelCollapsedState(false);
         updateComfyRuntimeHero();
@@ -51253,8 +52061,8 @@ if (comfyTerminalCopyBtn) {
   comfyTerminalCopyBtn.addEventListener('click', async () => {
     const text = String(comfyTerminalStreamBox?.textContent || '').trim() || 'No terminal output yet.';
     const copied = await copyTextToClipboardSafe(text);
-    if (copied) pushComfyLog('ComfyUI terminal output copied.');
-    else pushComfyLog('Could not copy ComfyUI terminal output.', 'error');
+    if (copied) pushComfyLog('ComfyUI runtime log output copied.');
+    else pushComfyLog('Could not copy ComfyUI runtime log output.', 'error');
   });
 }
 
@@ -51262,11 +52070,30 @@ if (comfyTerminalClearBtn) {
   comfyTerminalClearBtn.addEventListener('click', () => {
     comfyRuntimeLogsLastText = '';
     comfyRuntimeLogsLastStderr = '';
+    comfyTerminalLastUpdateAt = Date.now();
+    renderComfyTerminalStream();
+    pushComfyLog('ComfyUI runtime log panel cleared.');
+  });
+}
+
+if (comfyLaunchTerminalCopyBtn) {
+  comfyLaunchTerminalCopyBtn.addEventListener('click', async () => {
+    const text = String(comfyLaunchTerminalBox?.textContent || '').trim() || 'No launch command output yet.';
+    const copied = await copyTextToClipboardSafe(text);
+    if (copied) pushComfyLog('ComfyUI launch command terminal copied.');
+    else pushComfyLog('Could not copy ComfyUI launch command terminal.', 'error');
+  });
+}
+
+if (comfyLaunchTerminalClearBtn) {
+  comfyLaunchTerminalClearBtn.addEventListener('click', () => {
     comfyTerminalIoText = '';
     comfyTerminalIoCount = 0;
     comfyTerminalLastUpdateAt = Date.now();
+    if (comfyLaunchTerminalBox) comfyLaunchTerminalBox.textContent = 'Launch command terminal cleared. New SSH launch activity will appear here.';
+    if (comfyLaunchTerminalMeta) comfyLaunchTerminalMeta.textContent = 'Cleared';
     renderComfyTerminalStream();
-    pushComfyLog('ComfyUI terminal panel cleared.');
+    pushComfyLog('ComfyUI launch command terminal panel cleared.');
   });
 }
 
@@ -51823,6 +52650,7 @@ if (goImage) {
     createUntitledSave('image', { skipCapture: true });
     setActiveView('builder', { force: true, reason: 'new-image' });
     setCreateView('image');
+    setCreateProviderMode('kie');
   });
 }
 
@@ -51837,6 +52665,7 @@ if (goVideo) {
     createUntitledSave('video', { skipCapture: true });
     setActiveView('builder', { force: true, reason: 'new-video' });
     setCreateView('video');
+    setCreateProviderMode('kie');
   });
 }
 
@@ -51851,6 +52680,7 @@ if (goKlingMotion) {
     createUntitledSave('klingmotion', { skipCapture: true });
     setActiveView('builder', { force: true, reason: 'new-kling-motion' });
     setCreateView('klingmotion');
+    setCreateProviderMode('kie');
   });
 }
 
@@ -51865,6 +52695,7 @@ if (goKlingOnly) {
     createUntitledSave('klingonly', { skipCapture: true });
     setActiveView('builder', { force: true, reason: 'new-kling-only' });
     setCreateView('klingonly');
+    setCreateProviderMode('kie');
   });
 }
 
@@ -51879,6 +52710,7 @@ if (goPipeline) {
     createUntitledSave('pipeline', { skipCapture: true });
     setActiveView('builder', { force: true, reason: 'new-pipeline' });
     setCreateView('pipeline');
+    setCreateProviderMode('kie');
   });
 }
 
@@ -51893,17 +52725,26 @@ if (goBatch) {
     createUntitledSave('batch', { skipCapture: true });
     setActiveView('builder', { force: true, reason: 'new-batch' });
     setCreateView('batch');
+    setCreateProviderMode('kie');
   });
 }
 
 if (builderImageTab) {
   builderImageTab.addEventListener('click', () => {
+    if (getCreateProviderMode() === 'comfy') {
+      openComfyCreateBuilder('image', { reason: 'builder-tab-image' });
+      return;
+    }
     setCreateView('image');
   });
 }
 
 if (builderVideoTab) {
   builderVideoTab.addEventListener('click', () => {
+    if (getCreateProviderMode() === 'comfy') {
+      openComfyCreateBuilder('video', { reason: 'builder-tab-video' });
+      return;
+    }
     setCreateView('video');
   });
 }
@@ -54703,6 +55544,7 @@ setActiveView('auth');
 setStatus('Enter your API key to continue', true);
 setKeyStatus('Locked — enter your API key to continue.');
 updateKeyBadges();
+mountAccessPanelInline();
 initializeThemeMode();
 initializeBranding();
 renderBatchPlan();
@@ -54851,12 +55693,12 @@ const applySaveRecordByType = (save) => {
     applyComfyProjectState(save.data || {});
     activateComfySavedView(save.data || {}, 'save-open');
   }
-  else if (save.type === 'batch') applyBatchState(save.data || {});
-  else if (save.type === 'video') applyVideoState(save.data || {});
-  else if (save.type === 'klingmotion' || save.type === 'klingonly') applyKlingMotionState(save.data || {});
-  else if (save.type === 'pipeline') applyPipelineState(save.data || {});
-  else if (save.type === 'tiktok') applyTikTokState(save.data || {});
-  else applyState(save.data || {});
+  else if (save.type === 'batch') { setCreateProviderMode('kie'); applyBatchState(save.data || {}); }
+  else if (save.type === 'video') { setCreateProviderMode('kie'); applyVideoState(save.data || {}); }
+  else if (save.type === 'klingmotion' || save.type === 'klingonly') { setCreateProviderMode('kie'); applyKlingMotionState(save.data || {}); }
+  else if (save.type === 'pipeline') { setCreateProviderMode('kie'); applyPipelineState(save.data || {}); }
+  else if (save.type === 'tiktok') { setCreateProviderMode('kie'); applyTikTokState(save.data || {}); }
+  else { setCreateProviderMode('kie'); applyState(save.data || {}); }
 };
 let restoredActiveProject = false;
 const storedSessionActive = sessionStorage.getItem(ACTIVE_SESSION_SAVE_KEY) || '';
@@ -54879,15 +55721,21 @@ if (!restoredActiveProject) {
     const raw = localStorage.getItem(LAST_ACTIVE_PROJECT_KEY) || '';
     const parsed = raw ? JSON.parse(raw) : null;
     const name = String(parsed?.name || '').trim();
+    const sessionId = String(parsed?.sessionId || '').trim();
+    const type = String(parsed?.type || 'image').trim().toLowerCase() || 'image';
     const persisted = name ? saves.find((s) => s.name === name) : null;
     if (persisted) {
       setActiveSave(name, { session: false });
       applySaveRecordByType(persisted);
       restoredActiveProject = true;
     } else if (name && parsed?.session && parsed?.data) {
-      const type = parsed.type || 'image';
-      const record = {
-        id: generateSessionId(),
+      const existingSession = sessionSaves.find((entry) => {
+        if (!entry || typeof entry !== 'object') return false;
+        if (sessionId && String(entry.id || '').trim() === sessionId) return true;
+        return String(entry.name || '').trim() === name && String(entry.type || 'image').trim().toLowerCase() === type;
+      });
+      const record = existingSession || {
+        id: sessionId || generateSessionId(),
         name,
         type,
         data: parsed.data,
@@ -54895,9 +55743,11 @@ if (!restoredActiveProject) {
         updatedAt: Date.now(),
         session: true
       };
-      sessionSaves.unshift(record);
-      persistSessionSaves(sessionSaves.slice(0, 50));
-      setActiveSave(name, { session: true });
+      if (!existingSession) {
+        sessionSaves.unshift(record);
+        persistSessionSaves(sessionSaves.slice(0, 50));
+      }
+      setActiveSave(record.name, { session: true });
       applySaveRecordByType(record);
       restoredActiveProject = true;
     }

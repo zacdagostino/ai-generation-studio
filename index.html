@@ -29,6 +29,8 @@
       --header-badge-bg: linear-gradient(135deg, color-mix(in srgb, var(--accent-rich) 78%, transparent), color-mix(in srgb, var(--accent-rich-2) 82%, transparent));
       --border: rgba(255, 255, 255, 0.08);
       --error: #ff7a7a;
+      --success: #7ef29d;
+      --warning: #ffd166;
       --scroll-track: rgba(15, 24, 39, 0.75);
       --scroll-thumb: linear-gradient(180deg, color-mix(in srgb, var(--accent-rich-2) 92%, transparent), color-mix(in srgb, var(--accent-rich) 94%, transparent));
       --timeline-bg: #111827;
@@ -115,6 +117,8 @@
       --header-badge-bg: linear-gradient(135deg, color-mix(in srgb, var(--accent-rich) 78%, transparent), color-mix(in srgb, var(--accent-rich-2) 80%, transparent));
       --border: rgba(16, 26, 45, 0.16);
       --error: #ca3f3f;
+      --success: #1d8f58;
+      --warning: #a66a00;
       --scroll-track: rgba(212, 224, 246, 0.92);
       --scroll-thumb: linear-gradient(180deg, color-mix(in srgb, var(--accent-rich-2) 90%, transparent), color-mix(in srgb, var(--accent-rich) 92%, transparent));
       --timeline-bg: #eaf1fb;
@@ -606,6 +610,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
       gap: 10px;
       padding-bottom: 4px;
       border-bottom: 1px solid color-mix(in srgb, var(--border) 72%, transparent);
@@ -9074,6 +9079,7 @@
 
     .tab-strip {
       display: flex;
+      align-items: center;
       gap: 8px;
       padding: 8px 12px;
       border-radius: 12px;
@@ -9152,6 +9158,25 @@
       font-size: 14px;
       cursor: pointer;
       padding: 0 4px;
+    }
+
+    .tab-strip__force-close {
+      margin-left: auto;
+      flex: 0 0 auto;
+      border: 1px solid color-mix(in srgb, var(--error) 55%, var(--border));
+      background: color-mix(in srgb, var(--error) 12%, transparent);
+      color: color-mix(in srgb, var(--error) 82%, var(--text));
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .tab-strip__force-close:hover {
+      background: color-mix(in srgb, var(--error) 20%, transparent);
+      border-color: color-mix(in srgb, var(--error) 78%, var(--border));
     }
 
     .menu button {
@@ -9820,6 +9845,42 @@
       background: color-mix(in srgb, var(--surface-1) 78%, transparent);
     }
 
+    #accessPanel.access-page-content {
+      position: static;
+      inset: auto;
+      z-index: auto;
+      display: block;
+      margin-top: 14px;
+    }
+
+    #accessPanel.access-page-content .side-panel__backdrop,
+    #accessPanel.access-page-content .side-panel__close {
+      display: none;
+    }
+
+    #accessPanel.access-page-content .side-panel__panel {
+      position: static;
+      width: 100%;
+      height: auto;
+      transform: none;
+      transition: none;
+      border-left: 0;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: none;
+      overflow: visible;
+    }
+
+    #accessPanel.access-page-content .side-panel__header {
+      position: static;
+    }
+
+    #accessPanel.access-page-content .actions {
+      position: sticky;
+      bottom: 0;
+      z-index: 3;
+    }
+
     .branding-editor {
       display: grid;
       gap: 16px;
@@ -9994,8 +10055,9 @@
         radial-gradient(circle at top right, color-mix(in srgb, var(--accent-2) 16%, transparent), transparent 58%),
         linear-gradient(140deg, color-mix(in srgb, var(--surface-1) 94%, transparent), color-mix(in srgb, var(--surface-2) 92%, transparent));
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
+      flex-wrap: wrap;
       gap: 10px;
       width: 100%;
       color: var(--text);
@@ -10063,6 +10125,34 @@
       color: var(--muted);
       background: color-mix(in srgb, var(--surface-2) 82%, transparent);
       flex: 0 0 auto;
+      margin-left: auto;
+    }
+
+    .comfy-runtime-hero__progress {
+      order: 3;
+      flex: 1 0 100%;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid color-mix(in srgb, var(--border) 75%, transparent);
+      background: color-mix(in srgb, #000 26%, var(--surface-1));
+    }
+
+    .comfy-runtime-hero__progress-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width .32s ease, background .2s ease;
+    }
+
+    .comfy-runtime-hero.is-ready .comfy-runtime-hero__progress-fill {
+      background: linear-gradient(90deg, var(--success), color-mix(in srgb, var(--success) 70%, #fff));
+    }
+
+    .comfy-runtime-hero.is-failed .comfy-runtime-hero__progress-fill {
+      background: linear-gradient(90deg, var(--error), color-mix(in srgb, var(--error) 62%, #fff));
     }
 
     .comfy-runtime-hero.is-progress {
@@ -10254,6 +10344,184 @@
       font-size: 12px;
     }
 
+    .comfy-launch-progress {
+      margin-top: 10px;
+      border: 1px solid color-mix(in srgb, var(--border) 86%, transparent);
+      border-radius: 12px;
+      padding: 10px 12px;
+      background:
+        radial-gradient(circle at top right, color-mix(in srgb, var(--accent-2) 9%, transparent), transparent 46%),
+        color-mix(in srgb, var(--surface-2) 84%, transparent);
+      display: grid;
+      gap: 8px;
+    }
+
+    .comfy-launch-progress.is-ready {
+      border-color: color-mix(in srgb, var(--success) 50%, var(--border));
+    }
+
+    .comfy-launch-progress.is-failed {
+      border-color: color-mix(in srgb, var(--error) 58%, var(--border));
+      background:
+        radial-gradient(circle at top right, color-mix(in srgb, var(--error) 10%, transparent), transparent 46%),
+        color-mix(in srgb, var(--surface-2) 84%, transparent);
+    }
+
+    .comfy-launch-progress.is-stuck {
+      border-color: color-mix(in srgb, var(--warning) 64%, var(--border));
+      background:
+        radial-gradient(circle at top right, color-mix(in srgb, var(--warning) 12%, transparent), transparent 46%),
+        color-mix(in srgb, var(--surface-2) 86%, transparent);
+    }
+
+    .comfy-launch-progress__top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .comfy-launch-progress__title {
+      color: var(--text-strong);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .02em;
+    }
+
+    .comfy-launch-progress__percent {
+      color: var(--text-strong);
+      font-size: 12px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .comfy-launch-progress__track {
+      position: relative;
+      overflow: hidden;
+      height: 10px;
+      border-radius: 999px;
+      border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+      background: color-mix(in srgb, #000 26%, var(--surface-1));
+    }
+
+    .comfy-launch-progress__fill {
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width .32s ease, background .2s ease;
+    }
+
+    .comfy-launch-progress.is-failed .comfy-launch-progress__fill {
+      background: linear-gradient(90deg, var(--error), color-mix(in srgb, var(--error) 62%, #fff));
+    }
+
+    .comfy-launch-progress.is-ready .comfy-launch-progress__fill {
+      background: linear-gradient(90deg, var(--success), color-mix(in srgb, var(--success) 70%, #fff));
+    }
+
+    .comfy-launch-progress.is-stuck .comfy-launch-progress__fill {
+      background: linear-gradient(90deg, var(--warning), color-mix(in srgb, var(--warning) 68%, #fff));
+    }
+
+    .comfy-launch-progress__meta {
+      display: grid;
+      gap: 3px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.35;
+    }
+
+    .comfy-launch-progress__phase {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .comfy-launch-progress.is-stuck .comfy-launch-progress__phase {
+      color: color-mix(in srgb, var(--warning) 82%, #ffffff);
+    }
+
+    .comfy-launch-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 5px;
+    }
+
+    .comfy-launch-step {
+      border: 1px solid color-mix(in srgb, var(--border) 82%, transparent);
+      border-radius: 7px;
+      padding: 5px 6px;
+      background: color-mix(in srgb, var(--surface-1) 78%, transparent);
+      display: grid;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .comfy-launch-step__top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .comfy-launch-step__name {
+      color: var(--text-strong);
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1.15;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .comfy-launch-step__state {
+      border-radius: 999px;
+      border: 1px solid color-mix(in srgb, var(--border) 84%, transparent);
+      padding: 1px 5px;
+      color: var(--muted);
+      font-size: 8px;
+      font-weight: 800;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .comfy-launch-step__detail {
+      color: var(--muted);
+      font-size: 9px;
+      line-height: 1.2;
+      min-height: 1.2em;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .comfy-launch-step.is-passed .comfy-launch-step__state {
+      color: color-mix(in srgb, var(--success) 88%, #ffffff);
+      border-color: color-mix(in srgb, var(--success) 58%, var(--border));
+      background: color-mix(in srgb, var(--success) 14%, transparent);
+    }
+
+    .comfy-launch-step.is-running .comfy-launch-step__state {
+      color: color-mix(in srgb, var(--accent-2) 88%, #ffffff);
+      border-color: color-mix(in srgb, var(--accent-2) 58%, var(--border));
+      background: color-mix(in srgb, var(--accent-2) 14%, transparent);
+    }
+
+    .comfy-launch-step.is-failed .comfy-launch-step__state {
+      color: color-mix(in srgb, var(--error) 88%, #ffffff);
+      border-color: color-mix(in srgb, var(--error) 62%, var(--border));
+      background: color-mix(in srgb, var(--error) 14%, transparent);
+    }
+
+    .comfy-launch-step.is-waiting .comfy-launch-step__state {
+      color: color-mix(in srgb, var(--warning) 88%, #ffffff);
+      border-color: color-mix(in srgb, var(--warning) 60%, var(--border));
+      background: color-mix(in srgb, var(--warning) 14%, transparent);
+    }
+
     .comfy-timeline__step.is-done {
       color: color-mix(in srgb, var(--accent) 76%, var(--text));
     }
@@ -10287,10 +10555,41 @@
     .comfy-runtime {
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 10px 12px;
+      padding: 9px 10px;
       background: color-mix(in srgb, var(--surface-2) 84%, transparent);
       display: grid;
+      gap: 6px;
+    }
+
+    .comfy-runtime--primary {
+      padding: 8px 9px;
+      background:
+        radial-gradient(circle at top right, color-mix(in srgb, var(--accent-2) 10%, transparent), transparent 48%),
+        color-mix(in srgb, var(--surface-2) 88%, transparent);
+      border-color: color-mix(in srgb, var(--accent-2) 28%, var(--border));
+    }
+
+    .comfy-runtime__header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
       gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .comfy-runtime__eyebrow {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: color-mix(in srgb, var(--accent-2) 78%, var(--text));
+    }
+
+    .comfy-runtime__heading {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-strong);
+      line-height: 1.2;
     }
 
     .comfy-checks {
@@ -10379,46 +10678,136 @@
 
     .comfy-runtime__grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 8px;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 6px;
+      align-items: start;
     }
 
     .comfy-runtime__item {
       border: 1px solid color-mix(in srgb, var(--border) 86%, transparent);
-      border-radius: 10px;
-      padding: 8px 9px;
+      border-radius: 8px;
+      padding: 5px 7px;
       background: color-mix(in srgb, var(--surface-1) 84%, transparent);
       display: grid;
-      gap: 4px;
+      gap: 3px;
+      min-width: 0;
+      min-height: 0;
+      align-content: start;
     }
 
     .comfy-runtime__item .small {
-      font-size: 11px;
+      font-size: 10px;
+      line-height: 1.15;
     }
 
     .comfy-runtime__value {
-      font-size: 12px;
+      font-size: 11px;
+      line-height: 1.2;
       color: var(--text-strong);
       word-break: break-all;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
 
+    .comfy-runtime--primary .comfy-runtime__value {
+      max-height: 2.4em;
+      overflow: hidden;
+    }
+
+    .comfy-runtime__item--ports {
+      grid-column: 1 / -1;
+    }
+
+    .comfy-runtime__item--ports .comfy-runtime__value {
+      max-height: none;
+      overflow: visible;
+    }
+
+    .comfy-port-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 5px;
+    }
+
+    .comfy-port-card {
+      border: 1px solid color-mix(in srgb, var(--border) 84%, transparent);
+      border-radius: 7px;
+      padding: 5px 6px;
+      background: color-mix(in srgb, var(--surface-2) 72%, #000);
+      display: grid;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .comfy-port-card__top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .comfy-port-card__name {
+      font-size: 10px;
+      color: var(--text-strong);
+      font-weight: 700;
+      letter-spacing: .02em;
+    }
+
+    .comfy-port-card__badge {
+      border-radius: 999px;
+      border: 1px solid color-mix(in srgb, var(--border) 90%, transparent);
+      padding: 1px 5px;
+      font-size: 8px;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .comfy-port-card__detail {
+      color: var(--muted);
+      font-size: 9px;
+      line-height: 1.2;
+      word-break: break-word;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      max-height: 2.4em;
+      overflow: hidden;
+    }
+
+    .comfy-port-card.is-ready .comfy-port-card__badge {
+      color: color-mix(in srgb, var(--success) 88%, #ffffff);
+      border-color: color-mix(in srgb, var(--success) 60%, var(--border));
+      background: color-mix(in srgb, var(--success) 14%, transparent);
+    }
+
+    .comfy-port-card.is-waiting .comfy-port-card__badge {
+      color: color-mix(in srgb, var(--warning) 88%, #ffffff);
+      border-color: color-mix(in srgb, var(--warning) 60%, var(--border));
+      background: color-mix(in srgb, var(--warning) 14%, transparent);
+    }
+
+    .comfy-port-card.is-error .comfy-port-card__badge {
+      color: color-mix(in srgb, var(--error) 88%, #ffffff);
+      border-color: color-mix(in srgb, var(--error) 60%, var(--border));
+      background: color-mix(in srgb, var(--error) 14%, transparent);
+    }
+
     .comfy-runtime__command {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       align-items: center;
       flex-wrap: wrap;
     }
 
     .comfy-runtime__command code {
-      flex: 1 1 320px;
+      flex: 1 1 260px;
       min-width: 0;
-      padding: 7px 9px;
-      border-radius: 9px;
+      padding: 5px 7px;
+      border-radius: 7px;
       border: 1px solid color-mix(in srgb, var(--border) 86%, transparent);
       background: color-mix(in srgb, #000 20%, var(--surface-2));
       color: #d8e5ff;
-      font-size: 11px;
+      font-size: 10px;
+      line-height: 1.2;
       overflow-x: auto;
     }
 
@@ -12358,7 +12747,6 @@
           <button data-view="avatars"><span class="side-nav__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 19a7 7 0 0 1 14 0"/></svg></span><span class="nav-button__label">Avatars</span></button>
           <button data-view="objects"><span class="side-nav__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9Z"/><path d="m12 12 8-4.5"/><path d="m12 12-8-4.5"/><path d="M12 12v9"/></svg></span><span class="nav-button__label">Objects</span></button>
           <button data-view="prompts"><span class="side-nav__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4h10a2 2 0 0 1 2 2v12l-4-2-4 2-4-2-4 2V6a2 2 0 0 1 2-2h2"/><path d="M9 9h6"/><path d="M9 13h6"/></svg></span><span class="nav-button__label">Prompts</span></button>
-          <button data-view="comfy"><span class="side-nav__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"></rect><path d="M8 20h8"></path><path d="M12 18v2"></path></svg></span><span class="nav-button__label">Comfy</span></button>
           <button data-view="lora"><span class="side-nav__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m4 8 8-4 8 4-8 4-8-4Z"/><path d="M4 12l8 4 8-4"/><path d="M4 16l8 4 8-4"/></svg></span><span class="nav-button__label">LoRA Lab</span></button>
           <button id="localSoundsNavBtn" type="button"><span class="side-nav__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 14h2"></path><path d="M9 10h2"></path><path d="M13 7h2"></path><path d="M17 12h2"></path><path d="M5 18h14"></path></svg></span><span class="nav-button__label">Local Sounds</span></button>
         </div>
@@ -12384,12 +12772,9 @@
         </div>
         <div id="openTabs" class="tab-strip hidden"></div>
 
-    <section id="view-auth" class="view active card">
+    <section id="view-auth" class="view active">
       <div class="step">Access Key</div>
-      <div class="actions">
-        <button id="openAccessPanelBtn" class="secondary" type="button">Open access key panel</button>
-        <div class="small" id="keyStatus">Locked — enter your API key to continue.</div>
-      </div>
+      <div class="small" id="keyStatus">Locked — enter your API key to continue.</div>
     </section>
 
     <section id="view-create" class="view create-panel">
@@ -12519,6 +12904,54 @@
     </section>
 
     <section id="view-builder" class="view">
+      <section id="createProviderBar" class="card hidden" style="margin-bottom:12px;">
+        <div class="controls" style="grid-template-columns:minmax(220px, 320px) 1fr; align-items:end;">
+          <div>
+            <label id="createProviderLabel" for="createProviderSelect">Provider</label>
+            <select id="createProviderSelect">
+              <option value="kie">Kie.ai</option>
+              <option value="comfy">ComfyUI</option>
+            </select>
+          </div>
+          <div id="createProviderStatus" class="small">Kie.ai builder selected.</div>
+        </div>
+      </section>
+      <section id="comfyDashboardPanel" class="card comfy-panel hidden" style="margin-bottom:12px;">
+        <div class="step">ComfyUI</div>
+        <h3 class="section-title">Comfy Dashboard</h3>
+        <div class="actions comfy-panel__actions">
+          <button id="comfyConnectBtn" type="button">Auto Connect ComfyUI</button>
+          <button id="comfyStopBtn" class="secondary" type="button">Stop Pod</button>
+          <button id="comfyOpenComfyBtn" class="secondary" type="button">Open ComfyUI</button>
+          <button id="comfyOpenJupyterBtn" class="secondary" type="button">Open Jupyter</button>
+          <button id="comfySaveProjectBtn" class="secondary" type="button">Save As Project</button>
+          <button id="comfyOpenRunpodKeyBtn" class="secondary" type="button">RunPod Key</button>
+          <span id="comfyStatusPill" class="small">idle</span>
+          <span id="comfyRunpodConnection" class="small" style="display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:999px; border:1px solid var(--border);">
+            <span id="comfyRunpodConnectionDot" style="width:8px; height:8px; border-radius:999px; background:#ff7a7a; display:inline-block;"></span>
+            <span id="comfyRunpodConnectionText">RunPod disconnected</span>
+          </span>
+        </div>
+        <button
+          id="comfyRuntimeHero"
+          class="comfy-runtime-hero"
+          type="button"
+          aria-expanded="false"
+          aria-controls="comfyAdvancedSide"
+        >
+          <span class="comfy-runtime-hero__left">
+            <span id="comfyRuntimeHeroDot" class="comfy-runtime-hero__dot" aria-hidden="true"></span>
+            <span class="comfy-runtime-hero__copy">
+              <span id="comfyRuntimeHeroTitle" class="comfy-runtime-hero__title">ComfyUI runtime status: Idle</span>
+              <span id="comfyRuntimeHeroHint" class="comfy-runtime-hero__hint">Click to open timeline, diagnostics, pods, and iframe.</span>
+            </span>
+          </span>
+          <span id="comfyRuntimeHeroBadge" class="comfy-runtime-hero__badge">Idle</span>
+          <span class="comfy-runtime-hero__progress" aria-hidden="true">
+            <span id="comfyRuntimeHeroProgressFill" class="comfy-runtime-hero__progress-fill"></span>
+          </span>
+        </button>
+      </section>
       <section id="builderShared" class="card hidden">
         <h3 class="section-title">Image settings</h3>
 
@@ -14739,50 +15172,6 @@
       </div>
     </section>
 
-    <section id="view-comfy" class="view card comfy-panel">
-      <div class="step">ComfyUI</div>
-      <h3 class="section-title">Comfy Dashboard</h3>
-      <div class="actions comfy-panel__actions">
-        <button id="comfyConnectBtn" type="button">Auto Connect ComfyUI</button>
-        <button id="comfyStopBtn" class="secondary" type="button">Stop Pod</button>
-        <button id="comfyOpenComfyBtn" class="secondary" type="button">Open ComfyUI</button>
-        <button id="comfyOpenJupyterBtn" class="secondary" type="button">Open Jupyter</button>
-        <button id="comfySaveProjectBtn" class="secondary" type="button">Save As Project</button>
-        <button id="comfyOpenRunpodKeyBtn" class="secondary" type="button">RunPod Key</button>
-        <span id="comfyStatusPill" class="small">idle</span>
-        <span id="comfyRunpodConnection" class="small" style="display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:999px; border:1px solid var(--border);">
-          <span id="comfyRunpodConnectionDot" style="width:8px; height:8px; border-radius:999px; background:#ff7a7a; display:inline-block;"></span>
-          <span id="comfyRunpodConnectionText">RunPod disconnected</span>
-        </span>
-      </div>
-      <button
-        id="comfyRuntimeHero"
-        class="comfy-runtime-hero"
-        type="button"
-        aria-expanded="false"
-        aria-controls="comfyAdvancedSide"
-      >
-        <span class="comfy-runtime-hero__left">
-          <span id="comfyRuntimeHeroDot" class="comfy-runtime-hero__dot" aria-hidden="true"></span>
-          <span class="comfy-runtime-hero__copy">
-            <span id="comfyRuntimeHeroTitle" class="comfy-runtime-hero__title">ComfyUI runtime status: Idle</span>
-            <span id="comfyRuntimeHeroHint" class="comfy-runtime-hero__hint">Click to open timeline, diagnostics, pods, and iframe.</span>
-          </span>
-        </span>
-        <span id="comfyRuntimeHeroBadge" class="comfy-runtime-hero__badge">Idle</span>
-      </button>
-      <div class="comfy-quick">
-        <div class="comfy-quick__header">
-          <strong style="font-size:13px;">Choose generation mode</strong>
-          <span class="small">Image and video generation run on separate Comfy pages.</span>
-        </div>
-        <div class="comfy-quick__actions">
-          <button id="comfyGoImagePageBtn" type="button">Go to Image Generation</button>
-          <button id="comfyGoVideoPageBtn" class="secondary" type="button">Go to Video Generation</button>
-        </div>
-      </div>
-    </section>
-
     <section id="view-comfy-image" class="view card comfy-panel">
       <div class="step">ComfyUI</div>
       <h3 class="section-title">Comfy Image</h3>
@@ -14814,26 +15203,28 @@
               <button id="comfyImageWorkflowSaveApiBtn" class="secondary" type="button">Save Image Workflow as API</button>
               <span id="comfyImageWorkflowMeta" class="small">Open the workflow in Comfy, then save it as the image API workflow.</span>
             </div>
-            <div class="comfy-quick__actions" style="align-items:flex-start;">
-              <div style="display:flex; flex-direction:column; gap:6px; min-width:260px; flex:1 1 320px; padding:12px 14px; border-radius:16px; border:1px solid color-mix(in srgb, var(--border) 82%, transparent); background:color-mix(in srgb, var(--surface-2) 84%, transparent);">
-                <span id="comfyImageWorkflowAssetStatus" class="small" style="font-weight:700; color:var(--text-strong);">Select an image API workflow to check required assets.</span>
-                <span id="comfyImageWorkflowAssetDetail" class="small">Models, LoRAs, nodes, and related workflow requirements will be checked against persistent Comfy storage.</span>
-                <label class="remember" style="margin:0; display:inline-flex; align-items:center; gap:8px;">
-                  <input id="comfyImageAssetBypassToggle" type="checkbox" />
-                  <span>Bypass asset checker</span>
-                </label>
-                <div id="comfyImageAssetProgressWrap" class="hidden" style="margin-top:4px;">
-                  <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
-                    <span id="comfyImageAssetProgressLabel" class="small" style="color:var(--text-strong);">Preparing asset job…</span>
-                    <span id="comfyImageAssetProgressPct" class="small" style="font-variant-numeric:tabular-nums;">0%</span>
+            <details style="margin-top:10px;">
+              <summary class="small" style="cursor:pointer; font-weight:700; color:var(--text-strong);">Advanced Options</summary>
+              <div class="comfy-quick__actions" style="align-items:flex-start; margin-top:10px;">
+                <div style="display:flex; flex-direction:column; gap:6px; min-width:260px; flex:1 1 320px; padding:12px 14px; border-radius:16px; border:1px solid color-mix(in srgb, var(--border) 82%, transparent); background:color-mix(in srgb, var(--surface-2) 84%, transparent);">
+                  <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                    <button id="comfyImageWorkflowCheckAssetsBtn" class="secondary" type="button">Check Required Assets</button>
+                    <button id="comfyImageWorkflowDownloadAssetsBtn" class="secondary hidden" type="button">Download Missing Assets</button>
                   </div>
-                  <div class="progress" style="margin:8px 0 0 0;">
-                    <div id="comfyImageAssetProgressFill" class="progress-bar"></div>
+                  <span id="comfyImageWorkflowAssetStatus" class="small" style="font-weight:700; color:var(--text-strong);">Select an image API workflow, then click Check Required Assets.</span>
+                  <span id="comfyImageWorkflowAssetDetail" class="small">Models, LoRAs, nodes, and related workflow requirements will be checked against persistent Comfy storage.</span>
+                  <div id="comfyImageAssetProgressWrap" class="hidden" style="margin-top:4px;">
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+                      <span id="comfyImageAssetProgressLabel" class="small" style="color:var(--text-strong);">Preparing asset job…</span>
+                      <span id="comfyImageAssetProgressPct" class="small" style="font-variant-numeric:tabular-nums;">0%</span>
+                    </div>
+                    <div class="progress" style="margin:8px 0 0 0;">
+                      <div id="comfyImageAssetProgressFill" class="progress-bar"></div>
+                    </div>
                   </div>
                 </div>
               </div>
-              <button id="comfyImageWorkflowDownloadAssetsBtn" class="secondary hidden" type="button">Download Missing Assets</button>
-            </div>
+            </details>
             <div id="comfyImageAssetSummary" class="comfy-status-grid hidden" style="grid-template-columns:repeat(auto-fit, minmax(120px, 1fr)); margin-top:10px;"></div>
             <div id="comfyImageAssetTerminal" class="comfy-terminal hidden" style="margin-top:10px;">
               <div class="comfy-terminal__head">
@@ -15009,26 +15400,28 @@
                     Visual editor: edit a normal Comfy workflow, then save the open editor graph as the app's API workflow.
                   </div>
                 </div>
-                <div class="comfy-quick__actions" style="align-items:flex-start; margin-top:10px;">
-                  <div style="display:flex; flex-direction:column; gap:6px; min-width:260px; flex:1 1 320px; padding:12px 14px; border-radius:16px; border:1px solid color-mix(in srgb, var(--border) 82%, transparent); background:color-mix(in srgb, var(--surface-2) 84%, transparent);">
-                    <span id="comfyVideoWorkflowAssetStatus" class="small" style="font-weight:700; color:var(--text-strong);">Select a video API workflow to check required assets.</span>
-                    <span id="comfyVideoWorkflowAssetDetail" class="small">Models, LoRAs, nodes, and related workflow requirements will be checked against persistent Comfy storage.</span>
-                    <label class="remember" style="margin:0; display:inline-flex; align-items:center; gap:8px;">
-                      <input id="comfyVideoAssetBypassToggle" type="checkbox" />
-                      <span>Bypass asset checker</span>
-                    </label>
-                    <div id="comfyVideoAssetProgressWrap" class="hidden" style="margin-top:4px;">
-                      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
-                        <span id="comfyVideoAssetProgressLabel" class="small" style="color:var(--text-strong);">Preparing asset job…</span>
-                        <span id="comfyVideoAssetProgressPct" class="small" style="font-variant-numeric:tabular-nums;">0%</span>
+                <details style="margin-top:10px;">
+                  <summary class="small" style="cursor:pointer; font-weight:700; color:var(--text-strong);">Advanced Options</summary>
+                  <div class="comfy-quick__actions" style="align-items:flex-start; margin-top:10px;">
+                    <div style="display:flex; flex-direction:column; gap:6px; min-width:260px; flex:1 1 320px; padding:12px 14px; border-radius:16px; border:1px solid color-mix(in srgb, var(--border) 82%, transparent); background:color-mix(in srgb, var(--surface-2) 84%, transparent);">
+                      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                        <button id="comfyVideoWorkflowCheckAssetsBtn" class="secondary" type="button">Check Required Assets</button>
+                        <button id="comfyVideoWorkflowDownloadAssetsBtn" class="secondary hidden" type="button">Download Missing Assets</button>
                       </div>
-                      <div class="progress" style="margin:8px 0 0 0;">
-                        <div id="comfyVideoAssetProgressFill" class="progress-bar"></div>
+                      <span id="comfyVideoWorkflowAssetStatus" class="small" style="font-weight:700; color:var(--text-strong);">Select a video API workflow, then click Check Required Assets.</span>
+                      <span id="comfyVideoWorkflowAssetDetail" class="small">Models, LoRAs, nodes, and related workflow requirements will be checked against persistent Comfy storage.</span>
+                      <div id="comfyVideoAssetProgressWrap" class="hidden" style="margin-top:4px;">
+                        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+                          <span id="comfyVideoAssetProgressLabel" class="small" style="color:var(--text-strong);">Preparing asset job…</span>
+                          <span id="comfyVideoAssetProgressPct" class="small" style="font-variant-numeric:tabular-nums;">0%</span>
+                        </div>
+                        <div class="progress" style="margin:8px 0 0 0;">
+                          <div id="comfyVideoAssetProgressFill" class="progress-bar"></div>
+                        </div>
                       </div>
                     </div>
                   </div>
-                  <button id="comfyVideoWorkflowDownloadAssetsBtn" class="secondary hidden" type="button">Download Missing Assets</button>
-                </div>
+                </details>
                 <div id="comfyVideoAssetSummary" class="comfy-status-grid hidden" style="grid-template-columns:repeat(auto-fit, minmax(120px, 1fr)); margin-top:10px;"></div>
                 <div id="comfyVideoAssetTerminal" class="comfy-terminal hidden" style="margin-top:10px;">
                   <div class="comfy-terminal__head">
@@ -15096,83 +15489,12 @@
           <strong style="font-size:12px;">ComfyUI Runtime Panel</strong>
         </div>
         <div id="comfyAdvancedPanel" class="comfy-advanced__body">
-          <div class="comfy-timeline">
-            <div id="comfyTimelineStrip" class="comfy-timeline__strip">
-              <div class="comfy-timeline__step" data-status="idle"><div class="comfy-timeline__dot"></div><div class="comfy-timeline__label">Idle</div></div>
-              <div class="comfy-timeline__step" data-status="starting"><div class="comfy-timeline__dot"></div><div class="comfy-timeline__label">Starting Pod</div></div>
-              <div class="comfy-timeline__step" data-status="migrating"><div class="comfy-timeline__dot"></div><div class="comfy-timeline__label">Migrating</div></div>
-              <div class="comfy-timeline__step" data-status="launching comfyui"><div class="comfy-timeline__dot"></div><div class="comfy-timeline__label">Launching ComfyUI</div></div>
-              <div class="comfy-timeline__step" data-status="waiting for comfyui"><div class="comfy-timeline__dot"></div><div class="comfy-timeline__label">Waiting for ComfyUI</div></div>
-              <div class="comfy-timeline__step" data-status="ready"><div class="comfy-timeline__dot"></div><div class="comfy-timeline__label">Ready</div></div>
-              <div class="comfy-timeline__step" data-status="failed"><div class="comfy-timeline__dot"></div><div class="comfy-timeline__label">Failed</div></div>
-            </div>
-            <div id="comfyTimelineHint" class="comfy-timeline__hint">Idle. Click Auto Connect ComfyUI to begin.</div>
-          </div>
-          <div class="comfy-checks">
-            <div class="comfy-checks__header">
-              <strong style="font-size:12px;">Preflight Checks</strong>
-              <span id="comfyChecksSummary" class="small">Waiting to run checks</span>
-            </div>
-            <div id="comfyChecksGrid" class="comfy-checks__grid"></div>
-          </div>
-          <div style="margin-top:8px; border:1px solid var(--border); border-radius:10px; overflow:hidden; background:color-mix(in srgb, #000 20%, var(--surface-2));">
-            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border-bottom:1px solid var(--border);">
-              <strong style="font-size:12px;">Comfy Diagnostics</strong>
-              <div style="display:flex; gap:6px; align-items:center;">
-                <button id="comfyLogToggleBtn" class="secondary" type="button" style="padding:5px 8px; min-height:24px; font-size:11px;">Collapse</button>
-                <button id="comfyLogCopyBtn" class="secondary" type="button" style="padding:5px 8px; min-height:24px; font-size:11px;">Copy</button>
-                <button id="comfyLogClearBtn" class="secondary" type="button" style="padding:5px 8px; min-height:24px; font-size:11px;">Clear</button>
+          <div class="comfy-runtime comfy-runtime--primary">
+            <div class="comfy-runtime__header">
+              <div style="display:grid; gap:4px;">
+                <div class="comfy-runtime__eyebrow">Running Pod</div>
+                <div class="comfy-runtime__heading">Current ComfyUI runtime</div>
               </div>
-            </div>
-            <div id="comfyLogBox" style="max-height:160px; overflow:auto; padding:8px 10px; font-size:11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;">
-              <div class="small">No events yet.</div>
-            </div>
-          </div>
-          <div class="comfy-terminal">
-            <div class="comfy-terminal__head">
-              <strong style="font-size:12px;">ComfyUI Terminal</strong>
-              <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-                <button id="comfyRuntimeLogsRefreshBtn" class="secondary" type="button" style="padding:5px 8px; min-height:24px; font-size:11px;">Refresh</button>
-                <button id="comfyTerminalCopyBtn" class="secondary" type="button" style="padding:5px 8px; min-height:24px; font-size:11px;">Copy</button>
-                <button id="comfyTerminalClearBtn" class="secondary" type="button" style="padding:5px 8px; min-height:24px; font-size:11px;">Clear</button>
-                <span id="comfyTerminalStreamMeta" class="small">Waiting for terminal output…</span>
-              </div>
-            </div>
-            <pre id="comfyTerminalStreamBox" class="comfy-terminal__body">Waiting for ComfyUI terminal output...</pre>
-            <div id="comfyTerminalIoBox" style="display:none;"></div>
-            <pre id="comfyRuntimeLogsBox" style="display:none;"></pre>
-            <span id="comfyRuntimeLogsMeta" style="display:none;"></span>
-          </div>
-          <div class="comfy-panel__pods">
-            <div style="padding:10px 12px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
-              <strong style="font-size:13px;">My RunPods</strong>
-              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                <label for="comfyPodsSort" class="small">Sort</label>
-                <select id="comfyPodsSort" style="min-width:120px;">
-                  <option value="newest">Newest</option>
-                  <option value="oldest">Oldest</option>
-                  <option value="name">Name</option>
-                </select>
-                <label for="comfyGpuMigrateSelect" class="small">GPU</label>
-                <select id="comfyGpuMigrateSelect" style="min-width:210px;">
-                  <option value="NVIDIA GeForce RTX 4090">Loading GPUs...</option>
-                </select>
-                <button id="comfyGpuMigrateCurrentBtn" class="secondary" type="button" style="padding:6px 10px; min-height:30px; font-size:11px;">Migrate Current</button>
-                <span id="comfyGpuMigrateMeta" class="small">VRAM and host RAM details will appear after load.</span>
-                <span id="comfyPodsMeta" class="small">Loading...</span>
-              </div>
-            </div>
-            <div id="comfyGpuPriceList" style="display:grid; gap:6px; max-height:220px; overflow:auto; padding:10px 12px; border-bottom:1px solid var(--border);">
-              <div class="small">Loading GPU prices...</div>
-            </div>
-            <div id="comfyPodsList" style="display:grid; gap:8px; padding:10px 12px;">
-              <div class="small">Connecting to RunPod...</div>
-            </div>
-          </div>
-          <div id="comfyErrorBox" class="small hidden" style="margin-top:8px; color:#ffb2b2; border:1px solid rgba(255,122,122,0.5); background:rgba(255,122,122,0.08); padding:10px; border-radius:10px;"></div>
-          <div class="comfy-runtime">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-              <strong style="font-size:12px;">Connection Details</strong>
               <span id="comfyRuntimeSummary" class="small">No pod selected</span>
             </div>
             <div class="comfy-runtime__grid">
@@ -15204,7 +15526,7 @@
                   <option value="low">Low VRAM fallback</option>
                 </select>
               </div>
-              <div class="comfy-runtime__item">
+              <div class="comfy-runtime__item comfy-runtime__item--ports">
                 <div class="small">Runtime Ports</div>
                 <div id="comfyRuntimePorts" class="comfy-runtime__value">-</div>
               </div>
@@ -15213,8 +15535,108 @@
               <code id="comfyRuntimeSshCommand">ssh -i ~/.ssh/id_ed25519 root@HOST -p PORT</code>
               <button id="comfyCopySshBtn" class="secondary" type="button" style="padding:6px 10px; min-height:28px; font-size:11px;">Copy SSH</button>
             </div>
+            <div class="small" id="comfyProxyMeta">Proxy URL: not connected</div>
           </div>
-          <div class="small" id="comfyProxyMeta" style="margin-top:8px;">Proxy URL: not connected</div>
+          <div class="comfy-timeline">
+            <div id="comfyTimelineStrip" class="comfy-timeline__strip">
+              <div class="comfy-timeline__step" data-status="idle"><div class="comfy-timeline__dot"></div><div class="comfy-timeline__label">Idle</div></div>
+              <div class="comfy-timeline__step" data-status="starting"><div class="comfy-timeline__dot"></div><div class="comfy-timeline__label">Starting Pod</div></div>
+              <div class="comfy-timeline__step" data-status="migrating"><div class="comfy-timeline__dot"></div><div class="comfy-timeline__label">Migrating</div></div>
+              <div class="comfy-timeline__step" data-status="launching comfyui"><div class="comfy-timeline__dot"></div><div class="comfy-timeline__label">Launching ComfyUI</div></div>
+              <div class="comfy-timeline__step" data-status="waiting for comfyui"><div class="comfy-timeline__dot"></div><div class="comfy-timeline__label">Waiting for ComfyUI</div></div>
+              <div class="comfy-timeline__step" data-status="ready"><div class="comfy-timeline__dot"></div><div class="comfy-timeline__label">Ready</div></div>
+              <div class="comfy-timeline__step" data-status="failed"><div class="comfy-timeline__dot"></div><div class="comfy-timeline__label">Failed</div></div>
+            </div>
+            <div id="comfyTimelineHint" class="comfy-timeline__hint">Idle. Click Auto Connect ComfyUI to begin.</div>
+            <div id="comfyLaunchProgress" class="comfy-launch-progress" aria-live="polite">
+              <div class="comfy-launch-progress__top">
+                <div class="comfy-launch-progress__title">Runtime Launch Progress</div>
+                <div id="comfyLaunchProgressPercent" class="comfy-launch-progress__percent">0%</div>
+              </div>
+              <div class="comfy-launch-progress__track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <div id="comfyLaunchProgressFill" class="comfy-launch-progress__fill"></div>
+              </div>
+              <div class="comfy-launch-progress__meta">
+                <div id="comfyLaunchProgressPhase" class="comfy-launch-progress__phase">Idle</div>
+                <div id="comfyLaunchProgressDetail">Waiting to start. This bar advances by verified launch stages, not estimated time.</div>
+                <div id="comfyLaunchProgressElapsed">Elapsed: 0s</div>
+              </div>
+              <div id="comfyLaunchSteps" class="comfy-launch-steps" aria-label="ComfyUI launch command checks"></div>
+            </div>
+          </div>
+          <div class="comfy-checks">
+            <div class="comfy-checks__header">
+              <strong style="font-size:12px;">Preflight Checks</strong>
+              <span id="comfyChecksSummary" class="small">Waiting to run checks</span>
+            </div>
+            <div id="comfyChecksGrid" class="comfy-checks__grid"></div>
+          </div>
+          <div style="margin-top:8px; border:1px solid var(--border); border-radius:10px; overflow:hidden; background:color-mix(in srgb, #000 20%, var(--surface-2));">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border-bottom:1px solid var(--border);">
+              <strong style="font-size:12px;">Comfy Diagnostics</strong>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <button id="comfyLogToggleBtn" class="secondary" type="button" style="padding:5px 8px; min-height:24px; font-size:11px;">Collapse</button>
+                <button id="comfyLogCopyBtn" class="secondary" type="button" style="padding:5px 8px; min-height:24px; font-size:11px;">Copy</button>
+                <button id="comfyLogClearBtn" class="secondary" type="button" style="padding:5px 8px; min-height:24px; font-size:11px;">Clear</button>
+              </div>
+            </div>
+            <div id="comfyLogBox" style="max-height:160px; overflow:auto; padding:8px 10px; font-size:11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;">
+              <div class="small">No events yet.</div>
+            </div>
+          </div>
+          <div class="comfy-terminal">
+            <div class="comfy-terminal__head">
+              <strong style="font-size:12px;">ComfyUI Launch Command Terminal</strong>
+              <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                <button id="comfyLaunchTerminalCopyBtn" class="secondary" type="button" style="padding:5px 8px; min-height:24px; font-size:11px;">Copy</button>
+                <button id="comfyLaunchTerminalClearBtn" class="secondary" type="button" style="padding:5px 8px; min-height:24px; font-size:11px;">Clear</button>
+                <span id="comfyLaunchTerminalMeta" class="small">Waiting for launch command…</span>
+              </div>
+            </div>
+            <pre id="comfyLaunchTerminalBox" class="comfy-terminal__body">No launch command session yet. Auto Connect will run the ComfyUI launch command over SSH, equivalent to running it in a pod terminal.</pre>
+          </div>
+          <div class="comfy-terminal">
+            <div class="comfy-terminal__head">
+              <strong style="font-size:12px;">ComfyUI Runtime Log Stream</strong>
+              <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                <button id="comfyRuntimeLogsRefreshBtn" class="secondary" type="button" style="padding:5px 8px; min-height:24px; font-size:11px;">Refresh</button>
+                <button id="comfyTerminalCopyBtn" class="secondary" type="button" style="padding:5px 8px; min-height:24px; font-size:11px;">Copy</button>
+                <button id="comfyTerminalClearBtn" class="secondary" type="button" style="padding:5px 8px; min-height:24px; font-size:11px;">Clear</button>
+                <span id="comfyTerminalStreamMeta" class="small">Waiting for terminal output…</span>
+              </div>
+            </div>
+            <pre id="comfyTerminalStreamBox" class="comfy-terminal__body">Waiting for ComfyUI runtime log output...</pre>
+            <div id="comfyTerminalIoBox" style="display:none;"></div>
+            <pre id="comfyRuntimeLogsBox" style="display:none;"></pre>
+            <span id="comfyRuntimeLogsMeta" style="display:none;"></span>
+          </div>
+          <div class="comfy-panel__pods">
+            <div style="padding:10px 12px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+              <strong style="font-size:13px;">My RunPods</strong>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <label for="comfyPodsSort" class="small">Sort</label>
+                <select id="comfyPodsSort" style="min-width:120px;">
+                  <option value="newest">Newest</option>
+                  <option value="oldest">Oldest</option>
+                  <option value="name">Name</option>
+                </select>
+                <label for="comfyGpuMigrateSelect" class="small">GPU</label>
+                <select id="comfyGpuMigrateSelect" style="min-width:210px;">
+                  <option value="NVIDIA GeForce RTX 4090">Loading GPUs...</option>
+                </select>
+                <button id="comfyGpuMigrateCurrentBtn" class="secondary" type="button" style="padding:6px 10px; min-height:30px; font-size:11px;">Migrate Current</button>
+                <span id="comfyGpuMigrateMeta" class="small">VRAM and host RAM details will appear after load.</span>
+                <span id="comfyPodsMeta" class="small">Loading...</span>
+              </div>
+            </div>
+            <div id="comfyGpuPriceList" style="display:grid; gap:6px; max-height:220px; overflow:auto; padding:10px 12px; border-bottom:1px solid var(--border);">
+              <div class="small">Loading GPU prices...</div>
+            </div>
+            <div id="comfyPodsList" style="display:grid; gap:8px; padding:10px 12px;">
+              <div class="small">Connecting to RunPod...</div>
+            </div>
+          </div>
+          <div id="comfyErrorBox" class="small hidden" style="margin-top:8px; color:#ffb2b2; border:1px solid rgba(255,122,122,0.5); background:rgba(255,122,122,0.08); padding:10px; border-radius:10px;"></div>
         </div>
       </div>
         </aside>

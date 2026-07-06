@@ -43,6 +43,7 @@ const RUNPOD_COMFY_IMAGE_EDITABLE_WORKFLOW_FILE = path.join(app.getPath('userDat
 const BOREAL_QWEN_WORKFLOW_URL = 'https://huggingface.co/kudzueye/boreal-qwen-image/resolve/main/boreal-qwen-workflow-v1.json';
 const GOOGLE_DRIVE_AUTH_FILE = path.join(app.getPath('userData'), 'google_drive_auth_v1.json');
 const RUNPOD_COMFY_STATE_FILE = path.join(app.getPath('userData'), 'runpod_comfy_state_v1.json');
+const REPO_KEYRING_UNLOCK_STATE_FILE = path.join(app.getPath('userData'), 'repo_keyring_unlock_state_v1.json');
 const GOOGLE_DRIVE_OAUTH_SCOPE = 'https://www.googleapis.com/auth/drive.readonly';
 const REPO_KEYRING_FILE = path.join(process.cwd(), 'shared-keys.enc.json');
 const REPO_KEYRING_UNLOCK_CODE = 'Mojo2026';
@@ -70,6 +71,7 @@ const activeTikTokExports = new Map();
 const activeRunpodRemoteTasks = new Map();
 let activeComfyTunnel = null;
 let runpodComfyConnectInFlight = false;
+let runpodComfyConnectAbortRequested = false;
 let comfyWorkflowEditorWindow = null;
 let googleDriveAuthState = {
   clientId: '',
@@ -80,6 +82,33 @@ let googleDriveAuthState = {
 };
 let repoKeyringUnlocked = false;
 const CAPTION_RENDER_PIPELINE_VERSION = 'caption-render-2026-02-09m';
+
+const persistRepoKeyringUnlockState = (unlocked = false) => {
+  try {
+    if (!unlocked) {
+      if (fs.existsSync(REPO_KEYRING_UNLOCK_STATE_FILE)) fs.unlinkSync(REPO_KEYRING_UNLOCK_STATE_FILE);
+      return;
+    }
+    const payload = {
+      unlocked: true,
+      version: 1,
+      repoKeyringFile: REPO_KEYRING_FILE,
+      updatedAt: new Date().toISOString()
+    };
+    fs.writeFileSync(REPO_KEYRING_UNLOCK_STATE_FILE, JSON.stringify(payload, null, 2), 'utf8');
+  } catch (_err) {}
+};
+
+const loadRepoKeyringUnlockState = () => {
+  try {
+    if (!fs.existsSync(REPO_KEYRING_UNLOCK_STATE_FILE)) return false;
+    const raw = fs.readFileSync(REPO_KEYRING_UNLOCK_STATE_FILE, 'utf8');
+    const parsed = JSON.parse(raw);
+    return !!parsed?.unlocked;
+  } catch (_err) {
+    return false;
+  }
+};
 
 const persistGoogleDriveAuthState = () => {
   try {
@@ -111,6 +140,7 @@ const loadGoogleDriveAuthState = () => {
 };
 
 loadGoogleDriveAuthState();
+repoKeyringUnlocked = loadRepoKeyringUnlockState();
 
 const createRepoKeyringKey = (code = '') =>
   crypto.scryptSync(String(code || ''), 'content-studio-repo-keyring-v1', 32);
@@ -1045,6 +1075,14 @@ const buildSshFailureMessage = ({ code = null, stdout = '', stderr = '', fallbac
   return `${codePart} ${detailParts.join(' ')}`.trim();
 };
 
+const RUNPOD_COMFY_CONNECT_ABORTED = '__RUNPOD_COMFY_CONNECT_ABORTED__';
+
+const assertRunpodComfyConnectNotAborted = () => {
+  if (runpodComfyConnectAbortRequested) throw new Error(RUNPOD_COMFY_CONNECT_ABORTED);
+};
+
+const isRunpodComfyConnectAbortedError = (message = '') => String(message || '').includes(RUNPOD_COMFY_CONNECT_ABORTED);
+
 const isSshEndpointNotReadyError = (message = '') =>
   /connection refused|operation timed out|timed out|connection reset|no route to host|network is unreachable|connection closed/i.test(
     String(message || '')
@@ -1074,6 +1112,18 @@ const normalizeComfyChecks = (value = null) => {
   return base;
 };
 
+const normalizeComfySshAuth = (value = null) => {
+  const raw = value && typeof value === 'object' ? value : {};
+  const status = String(raw?.status || 'unknown').trim().toLowerCase();
+  return {
+    status: ['passed', 'failed', 'unknown'].includes(status) ? status : 'unknown',
+    message: String(raw?.message || '').trim(),
+    keyPath: String(raw?.keyPath || '').trim(),
+    mode: String(raw?.mode || '').trim(),
+    checkedAt: Number(raw?.checkedAt || 0) || 0
+  };
+};
+
 const withComfyCheck = (checks = null, stepId = '', status = 'idle', message = '') => {
   const id = String(stepId || '').trim();
   const next = normalizeComfyChecks(checks);
@@ -1101,6 +1151,9 @@ const loadRunpodComfyState = () => {
         lastStartedTime: 0,
         migrationReport: null,
         remoteTerminalIo: [],
+        safeModeRequired: false,
+        lastLaunchMode: '',
+        sshAuth: normalizeComfySshAuth(),
         comfyChecks: createDefaultComfyChecks()
       };
     }
@@ -1119,6 +1172,9 @@ const loadRunpodComfyState = () => {
       lastStartedTime: Number(parsed?.lastStartedTime || 0) || 0,
       migrationReport: parsed?.migrationReport && typeof parsed.migrationReport === 'object' ? parsed.migrationReport : null,
       remoteTerminalIo: Array.isArray(parsed?.remoteTerminalIo) ? parsed.remoteTerminalIo.filter((entry) => entry && typeof entry === 'object').slice(-80) : [],
+      safeModeRequired: !!parsed?.safeModeRequired,
+      lastLaunchMode: String(parsed?.lastLaunchMode || '').trim(),
+      sshAuth: normalizeComfySshAuth(parsed?.sshAuth),
       comfyChecks: normalizeComfyChecks(parsed?.comfyChecks)
     };
   } catch (_err) {
@@ -1135,6 +1191,9 @@ const loadRunpodComfyState = () => {
       lastStartedTime: 0,
       migrationReport: null,
       remoteTerminalIo: [],
+      safeModeRequired: false,
+      lastLaunchMode: '',
+      sshAuth: normalizeComfySshAuth(),
       comfyChecks: createDefaultComfyChecks()
     };
   }
@@ -1172,6 +1231,9 @@ const saveRunpodComfyState = (patch = {}) => {
         : Array.isArray(prev.remoteTerminalIo)
         ? prev.remoteTerminalIo.slice(-80)
         : [],
+    safeModeRequired: Object.prototype.hasOwnProperty.call(patch || {}, 'safeModeRequired') ? !!patch?.safeModeRequired : !!prev.safeModeRequired,
+    lastLaunchMode: String(patch?.lastLaunchMode ?? (prev.lastLaunchMode || '')).trim(),
+    sshAuth: normalizeComfySshAuth(patch?.sshAuth ?? prev.sshAuth),
     comfyChecks: normalizeComfyChecks(patch?.comfyChecks ?? prev.comfyChecks),
     updatedAt: Date.now()
   };
@@ -1200,7 +1262,12 @@ const pushRunpodTerminalIo = (entry = {}) => {
   return list;
 };
 
-const isRunpodPodRunning = (pod = null) => /run|active|ready/i.test(String(pod?.desiredStatus || '').trim());
+const isRunpodPodRunning = (pod = null) => {
+  const status = String(pod?.desiredStatus || pod?.status || '').trim().toLowerCase();
+  if (!status) return false;
+  if (/(install|initializ|start|queue|provision|create|stop|exit|terminat|suspend|offline|idle|fail|error)/i.test(status)) return false;
+  return /^(running|active|ready)$/i.test(status) || /\brunning\b/i.test(status);
+};
 const buildComfyProxyUrl = (podId = '', port = 8188) => {
   const cleanId = String(podId || '').trim();
   const cleanPort = Math.max(1, Number(port || 8188) || 8188);
@@ -5763,7 +5830,7 @@ const runSshCommand = async ({ sshArgs = [], timeoutMs = 60_000, timeoutMessage 
         });
       }
       reject(new Error(timeoutMessage));
-    }, Math.max(10_000, Number(timeoutMs || 60_000)));
+    }, Math.max(3_000, Number(timeoutMs || 60_000)));
     child.stdout.on('data', (chunk) => {
       stdout += chunk.toString();
     });
@@ -5840,6 +5907,8 @@ const runSshViaRunpodProxyCommand = async ({ pod = null, keyPath = '', command =
       'UserKnownHostsFile=/dev/null',
       '-o',
       'ServerAliveInterval=30',
+      '-o',
+      'ConnectTimeout=5',
       '-tt',
       '-i',
       keyPath,
@@ -5863,7 +5932,7 @@ const runSshViaRunpodProxyCommand = async ({ pod = null, keyPath = '', command =
             child.kill('SIGTERM');
           } catch (_err) {}
           reject(new Error('SSH command timed out while launching ComfyUI via RunPod proxy.'));
-        }, Math.max(10_000, Number(timeoutMs || 60_000)));
+        }, Math.max(3_000, Number(timeoutMs || 60_000)));
         const writeCommands = () => {
           if (hasWrittenCommand) return;
           hasWrittenCommand = true;
@@ -5988,6 +6057,8 @@ const runSshExposedTcpCommand = async ({ pod = null, sshKeyPath = '', command = 
     'UserKnownHostsFile=/dev/null',
     '-o',
     'ServerAliveInterval=30',
+    '-o',
+    'ConnectTimeout=5',
     '-i',
     keyPath,
     `root@${endpointHost}`,
@@ -6051,7 +6122,51 @@ const runComfySshPreflightChecks = async ({
     const endpointHost = String(endpoint?.host || '').trim();
     const endpointPort = Number(endpoint?.port || 0) || 0;
     if (!endpointHost || endpointPort <= 0) {
-      throw new Error('Pod SSH-over-TCP endpoint is unavailable. Expose TCP port 22 on this pod and retry.');
+      emitProgress({
+        step: 'ssh_endpoint',
+        status: 'running',
+        message: 'Preflight 2/6: SSH-over-TCP endpoint is not exposed yet. Trying RunPod proxy SSH fallback...'
+      });
+      try {
+        const proxyProbe = await runSshViaRunpodProxyCommand({
+          pod,
+          keyPath,
+          command: 'echo __ssh_ok__',
+          timeoutMs: fast ? 4_000 : Math.min(25_000, Math.max(10_000, Number(timeoutMs || 0) || 30_000))
+        });
+        if (!String(proxyProbe?.stdout || '').includes('__ssh_ok__')) {
+          throw new Error('RunPod proxy SSH did not return the expected probe response.');
+        }
+        emitProgress({
+          step: 'ssh_endpoint',
+          status: 'passed',
+          message: 'Preflight 2/6 passed: TCP 22 is not exposed, but RunPod proxy SSH is available.'
+        });
+        emitProgress({
+          step: 'ssh_auth',
+          status: 'passed',
+          message: 'Preflight 3/6 passed: SSH command execution is working via RunPod proxy SSH fallback.'
+        });
+        emitProgress({
+          step: 'runtime_diagnostics',
+          status: 'idle',
+          message: fast
+            ? 'Preflight 5/6 skipped in fast mode; launching through RunPod proxy SSH.'
+            : 'Preflight 5/6 skipped because TCP 22 is not exposed; launching through RunPod proxy SSH.'
+        });
+        emitProgress({
+          step: 'launch_handoff',
+          status: 'passed',
+          message: 'Preflight 6/6 complete: proxy SSH launch handoff ready.'
+        });
+        return { endpointHost: '', endpointPort: 0, keyPath, sshMode: 'proxy' };
+      } catch (proxyErr) {
+        throw new Error(
+          `Pod SSH-over-TCP endpoint is unavailable and RunPod proxy SSH fallback failed: ${
+            String(proxyErr?.message || 'unknown error').trim() || 'unknown error'
+          }`
+        );
+      }
     }
     emitProgress({
       step: 'ssh_endpoint',
@@ -6067,6 +6182,8 @@ const runComfySshPreflightChecks = async ({
       'UserKnownHostsFile=/dev/null',
       '-o',
       'ServerAliveInterval=30',
+      '-o',
+      'ConnectTimeout=5',
       '-i',
       keyPath,
       `root@${String(host || '').trim()}`,
@@ -6085,7 +6202,7 @@ const runComfySshPreflightChecks = async ({
     let resolvedPort = endpointPort;
     let sshMode = 'tcp';
     const authStart = Date.now();
-    const authTimeoutMs = fast ? Math.min(10_000, Math.max(5_000, Number(timeoutMs || 0) || 10_000)) : Math.max(12_000, Number(timeoutMs || 0) || 30_000);
+    const authTimeoutMs = fast ? Math.min(6_000, Math.max(4_000, Number(timeoutMs || 0) || 6_000)) : Math.max(12_000, Number(timeoutMs || 0) || 30_000);
     while (Date.now() - authStart < authTimeoutMs) {
       if (apiKey && podId && Date.now() - authStart > 2000) {
         try {
@@ -6131,7 +6248,7 @@ const runComfySshPreflightChecks = async ({
           pod,
           keyPath,
           command: 'echo __ssh_ok__',
-          timeoutMs: fast ? 7_000 : Math.min(20_000, Math.max(8_000, Number(timeoutMs || 0) || 30_000))
+          timeoutMs: fast ? 4_000 : Math.min(20_000, Math.max(8_000, Number(timeoutMs || 0) || 30_000))
         });
         if (String(proxyProbe?.stdout || '').includes('__ssh_ok__')) {
           sshMode = 'proxy';
@@ -6245,7 +6362,9 @@ elif command -v ss >/dev/null 2>&1; then
 fi
 MAIN_PID="$(pgrep -f "python main.py" | head -n1 || true)"
 echo "__diag__ port8188=\${PORT_PID:-none} comfyMain=\${MAIN_PID:-none}"
-if [ -f /workspace/ComfyUI/comfyui.log ]; then
+if [ -f /tmp/comfyui.log ]; then
+  echo "__log_tail__ $(tail -n 2 /tmp/comfyui.log | tr '\\n' '|' | sed 's/|$//')"
+elif [ -f /workspace/ComfyUI/comfyui.log ]; then
   echo "__log_tail__ $(tail -n 2 /workspace/ComfyUI/comfyui.log | tr '\\n' '|' | sed 's/|$//')"
 else
   echo "__log_tail__ none"
@@ -6301,9 +6420,48 @@ const getComfyVramLaunchArg = (mode = 'normal') => {
   return '';
 };
 
-const buildComfyLaunchCommand = (port = 8188, vramMode = 'normal') => {
+const buildComfyLaunchCommand = (port = 8188, vramMode = 'normal', { safeMode = false } = {}) => {
   const vramArg = getComfyVramLaunchArg(vramMode);
   const vramLabel = normalizeComfyVramMode(vramMode);
+  const runtimeDir = safeMode ? '/tmp/ComfyUI-runtime' : '/workspace/ComfyUI';
+  const userDir = safeMode ? '/tmp/comfyui-runtime-user' : '';
+  const dbPath = safeMode ? `${userDir}/comfyui.db` : '';
+  const logPath = safeMode ? '/tmp/comfyui.log' : '/workspace/ComfyUI/comfyui.log';
+  const pidPath = safeMode ? '/tmp/comfyui.pid' : '/workspace/ComfyUI/comfyui.pid';
+  const safeArgs = safeMode
+    ? `--disable-all-custom-nodes --disable-manager-ui --disable-cuda-malloc --disable-async-offload --disable-pinned-memory --user-directory ${userDir} --database-url sqlite:///${dbPath}`
+    : '--enable-manager';
+  const launchLabel = safeMode ? 'safe mode, custom nodes disabled' : 'normal mode';
+  const safeModePrep = safeMode
+    ? `
+rm -rf /tmp/ComfyUI-runtime /tmp/comfyui-runtime-user /tmp/comfy-pycache
+mkdir -p /tmp/ComfyUI-runtime /tmp/comfyui-runtime-user
+cd /workspace/ComfyUI
+ROOT_FILES="$(find . -maxdepth 1 -type f \\( -name '*.py' -o -name '*.ini' -o -name '*.toml' -o -name '*.yaml' -o -name '*.yml' -o -name '*.txt' -o -name '*.json' -o -name 'openapi.yaml' -o -name 'LICENSE' -o -name 'README.md' \\) -printf '%P\\n')"
+tar \
+  --exclude='*/__pycache__' \
+  --exclude='*/.pytest_cache' \
+  --exclude='*.pyc' \
+  -cf - \
+  $ROOT_FILES \
+  alembic_db api_server app comfy comfy_api comfy_api_nodes comfy_config comfy_execution comfy_extras middleware utils web \
+  2>/tmp/comfyui-runtime-copy.err | tar -xf - -C /tmp/ComfyUI-runtime
+mkdir -p /tmp/ComfyUI-runtime/models /tmp/ComfyUI-runtime/input /tmp/ComfyUI-runtime/output /tmp/ComfyUI-runtime/user /tmp/ComfyUI-runtime/custom_nodes
+if [ -d /workspace/ComfyUI/models ]; then
+  rm -rf /tmp/ComfyUI-runtime/models
+  ln -s /workspace/ComfyUI/models /tmp/ComfyUI-runtime/models
+fi
+mkdir -p /tmp/comfyui-runtime-user/default
+if [ -d /workspace/ComfyUI/user/default/workflows ]; then
+  rm -rf /tmp/comfyui-runtime-user/default/workflows
+  ln -s /workspace/ComfyUI/user/default/workflows /tmp/comfyui-runtime-user/default/workflows
+fi
+if [ -f /workspace/ComfyUI/user/default/comfy.settings.json ] && [ ! -f /tmp/comfyui-runtime-user/default/comfy.settings.json ]; then
+  cp -a /workspace/ComfyUI/user/default/comfy.settings.json /tmp/comfyui-runtime-user/default/comfy.settings.json 2>/dev/null || true
+fi
+`
+    : '';
+  const pythonEnv = safeMode ? 'PYTHONDONTWRITEBYTECODE=1 PYTHONPYCACHEPREFIX=/tmp/comfy-pycache ' : '';
   return `
 set -e
 if [ ! -d /workspace/ComfyUI ]; then
@@ -6314,24 +6472,43 @@ if [ ! -x /workspace/venvs/comfyui/bin/python ]; then
   echo "Missing /workspace/venvs/comfyui/bin/python"
   exit 3
 fi
-# Avoid pkill -f here: over SSH inline command mode it can match and kill the shell command itself.
+# Stop stale ComfyUI processes too. A hung main.py can exist without binding ${Number(port || 8188)}, which made
+# the app think launch succeeded while the HTTP server never started.
+EXISTING_PIDS="$(pgrep -f '^python main.py' | tr '\n' ' ')"
+for pid in $EXISTING_PIDS; do
+  if [ "$pid" != "$$" ]; then
+    kill "$pid" 2>/dev/null || true
+  fi
+done
+sleep 1
+EXISTING_PIDS="$(pgrep -f '^python main.py' | tr '\n' ' ')"
+for pid in $EXISTING_PIDS; do
+  if [ "$pid" != "$$" ]; then
+    kill -9 "$pid" 2>/dev/null || true
+  fi
+done
 if command -v fuser >/dev/null 2>&1; then
   fuser -k ${Number(port || 8188)}/tcp || true
 fi
 if command -v lsof >/dev/null 2>&1; then
   lsof -ti tcp:${Number(port || 8188)} 2>/dev/null | xargs -r kill -9 || true
 fi
-cd /workspace/ComfyUI
+${safeModePrep}
+cd ${runtimeDir}
 source /workspace/venvs/comfyui/bin/activate
-echo "Launching ComfyUI with VRAM mode: ${vramLabel}${vramArg ? ` (${vramArg})` : ' (default scheduler)'}"
-nohup python main.py --listen 0.0.0.0 --port ${Number(port || 8188)} --enable-manager ${vramArg} > /workspace/ComfyUI/comfyui.log 2>&1 &
+${safeMode ? `rm -f ${dbPath} ${dbPath}-journal ${dbPath}-wal ${dbPath}-shm ${logPath} 2>/dev/null || true` : ''}
+echo "Launching ComfyUI (${launchLabel}) with VRAM mode: ${vramLabel}${vramArg ? ` (${vramArg})` : ' (default scheduler)'}"
+${pythonEnv}nohup python main.py --listen 0.0.0.0 --port ${Number(port || 8188)} --disable-auto-launch ${safeArgs} ${vramArg} > ${logPath} 2>&1 &
+COMFY_PID="$!"
+echo "$COMFY_PID" > ${pidPath}
+${safeMode ? `echo "$COMFY_PID" > /workspace/ComfyUI/comfyui.pid 2>/dev/null || true` : ''}
 sleep 2
-if ! pgrep -f "python main.py" >/dev/null 2>&1; then
+if ! kill -0 "$COMFY_PID" >/dev/null 2>&1; then
   echo "ComfyUI process did not stay running"
-  tail -n 80 /workspace/ComfyUI/comfyui.log || true
+  tail -n 80 ${logPath} || true
   exit 4
 fi
-echo "ComfyUI launch command completed"
+echo "ComfyUI launch command completed; pid=$COMFY_PID"
 `.trim();
 };
 
@@ -8533,6 +8710,38 @@ const COMFY_EDITOR_CAPTURE_WORKFLOW_SCRIPT = `
 })()
 `;
 
+const waitForEditorStep = async (windowRef, action, { timeoutMs = 30_000, abortMessage = 'Comfy workflow editor was closed.' } = {}) => {
+  if (!windowRef || windowRef.isDestroyed()) throw new Error(abortMessage);
+  return await new Promise((resolve, reject) => {
+    let settled = false;
+    const cleanup = () => {
+      if (typeof timer !== 'undefined' && timer) clearTimeout(timer);
+      if (windowRef && !windowRef.isDestroyed()) windowRef.removeListener('closed', onClosed);
+    };
+    const finishResolve = (value) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      resolve(value);
+    };
+    const finishReject = (error) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      reject(error instanceof Error ? error : new Error(String(error || abortMessage).trim() || abortMessage));
+    };
+    const onClosed = () => finishReject(new Error(abortMessage));
+    const timer = setTimeout(() => {
+      finishReject(new Error('Timed out while opening the Comfy workflow editor.'));
+    }, Math.max(1_000, Number(timeoutMs) || 30_000));
+    windowRef.once('closed', onClosed);
+    Promise.resolve()
+      .then(action)
+      .then(finishResolve)
+      .catch(finishReject);
+  });
+};
+
 const openComfyWorkflowEditorWindow = async ({ proxyUrl = '', loadSavedEditable = true, target = 'video', workflowUrl = '' } = {}) => {
   const base = sanitizeComfyProxyUrl(proxyUrl);
   if (!base) throw new Error('Comfy proxy URL is unavailable. Connect ComfyUI first.');
@@ -8567,15 +8776,23 @@ const openComfyWorkflowEditorWindow = async ({ proxyUrl = '', loadSavedEditable 
   comfyWorkflowEditorWindow.focus();
   const currentUrl = String(comfyWorkflowEditorWindow.webContents.getURL() || '').trim().replace(/\/+$/g, '');
   if (currentUrl !== base.replace(/\/+$/g, '')) {
-    await comfyWorkflowEditorWindow.loadURL(base);
+    await waitForEditorStep(
+      comfyWorkflowEditorWindow,
+      () => comfyWorkflowEditorWindow.loadURL(base),
+      { abortMessage: 'Comfy workflow editor was closed before it finished opening.' }
+    );
   }
   if (workflowToLoad || (loadSavedEditable && created)) {
     const snapshot = workflowToLoad ? { workflow: workflowToLoad } : loadComfyEditableWorkflowSnapshot(target);
     if (snapshot?.workflow) {
       try {
-        const loadResult = await comfyWorkflowEditorWindow.webContents.executeJavaScript(
-          buildComfyEditorLoadWorkflowScript(snapshot.workflow),
-          true
+        const loadResult = await waitForEditorStep(
+          comfyWorkflowEditorWindow,
+          () => comfyWorkflowEditorWindow.webContents.executeJavaScript(
+            buildComfyEditorLoadWorkflowScript(snapshot.workflow),
+            true
+          ),
+          { abortMessage: 'Comfy workflow editor was closed before the workflow finished loading.' }
         );
         loadedEditable = !!loadResult?.loaded;
         loadWarning = loadedEditable ? '' : String(loadResult?.error || 'Saved editable workflow could not be loaded.').trim();
@@ -9406,6 +9623,7 @@ const setComfyProgress = ({ podStatus = '', statusDetail = '', patch = {} } = {}
   });
 
 const connectRunpodComfy = async (payload = {}) => {
+  assertRunpodComfyConnectNotAborted();
   const env = getRunpodComfyEnv(payload);
   if (!env.apiKey) throw new Error('RUNPOD_API_KEY is missing.');
   await stopComfyTunnel();
@@ -9652,6 +9870,7 @@ query ContentStudioRunpodAuthProbe {
   let lastRunpodState = '';
   let lastRunpodLogAt = 0;
   while (Date.now() - startWait < runTimeoutMs) {
+    assertRunpodComfyConnectNotAborted();
     const snapshot = await findPodSnapshotById(env.apiKey, podId);
     const runpodState = String(snapshot?.desiredStatus || '').trim() || 'unknown';
     const now = Date.now();
@@ -9671,7 +9890,19 @@ query ContentStudioRunpodAuthProbe {
     await new Promise((resolve) => setTimeout(resolve, 1500));
   }
   if (!runningPodSnapshot || !isRunpodPodRunning(runningPodSnapshot)) {
-    throw new Error('Pod did not become running in time.');
+    const latestSnapshot = (await findPodSnapshotById(env.apiKey, podId)) || runningPodSnapshot || pod || null;
+    const latestState = String(latestSnapshot?.desiredStatus || latestSnapshot?.status || lastRunpodState || 'unknown').trim() || 'unknown';
+    const message =
+      `RunPod pod ${podId} did not become RUNNING within ${Math.round(runTimeoutMs / 60_000)} minutes. ` +
+      `Current RunPod state: ${latestState}. If it stays INSTALLING/INITIALIZING in the RunPod dashboard, the container/template startup is stuck before ComfyUI can be launched. Stop the pod and retry, or migrate/recreate the pod with the same volume/template.`;
+    saveRunpodComfyState({
+      podId,
+      proxyUrl: buildComfyProxyUrl(podId, env.comfyPort),
+      podStatus: 'failed',
+      statusDetail: 'RunPod pod did not finish starting.',
+      lastError: message
+    });
+    throw new Error(message);
   }
   const proxyUrl = buildComfyProxyUrl(podId, env.comfyPort);
   let comfyUrl = proxyUrl;
@@ -9684,13 +9915,15 @@ query ContentStudioRunpodAuthProbe {
   setComfyProgress({ podStatus: 'launching comfyui', statusDetail: `Checking ComfyUI endpoint at ${proxyUrl}...` });
   const waitForComfyReady = async ({ timeoutMs = 60_000 } = {}) => {
     const startedAt = Date.now();
+    const abnormalWaitMs = 5 * 60_000;
     let lastStatus = 0;
     let lastHealthLogAt = 0;
-    while (Date.now() - startedAt < Math.max(5_000, Number(timeoutMs || 60_000))) {
-      const probePrimary = await runpodProbeUrl(comfyUrl, { timeoutMs: 2500 });
+    while (Date.now() - startedAt < Math.max(1_500, Number(timeoutMs || 60_000))) {
+      assertRunpodComfyConnectNotAborted();
+      const probePrimary = await runpodProbeUrl(comfyUrl, { timeoutMs: 1200 });
       const primaryStatus = Number(probePrimary?.status || 0) || 0;
       if (probePrimary.success && primaryStatus === 200) return { ready: true, lastStatus: primaryStatus, readyUrl: comfyUrl, readyVia: 'primary' };
-      const probeProxy = comfyUrl === proxyUrl ? probePrimary : await runpodProbeUrl(proxyUrl, { timeoutMs: 2500 });
+      const probeProxy = comfyUrl === proxyUrl ? probePrimary : await runpodProbeUrl(proxyUrl, { timeoutMs: 1200 });
       lastStatus = Number(probeProxy?.status || 0) || primaryStatus;
       if (probeProxy.success && Number(probeProxy.status || 0) === 200) {
         return {
@@ -9703,9 +9936,12 @@ query ContentStudioRunpodAuthProbe {
       const now = Date.now();
       if (now - lastHealthLogAt >= 3000) {
         const elapsedSec = Math.max(0, Math.round((now - startedAt) / 1000));
+        const abnormal = now - startedAt >= abnormalWaitMs;
         setComfyProgress({
           podStatus: 'waiting for comfyui',
-          statusDetail: `Comfy health check pending... local/proxy HTTP status: ${lastStatus || 'no response'} (${elapsedSec}s)`
+          statusDetail: abnormal
+            ? `Abnormal wait: ComfyUI still has not returned HTTP 200 after ${elapsedSec}s. Last local/proxy HTTP status: ${lastStatus || 'no response'}. Diagnostics and fallback checks will run before this can wait indefinitely.`
+            : `Comfy health check pending... local/proxy HTTP status: ${lastStatus || 'no response'} (${elapsedSec}s)`
         });
         lastHealthLogAt = now;
       }
@@ -9717,7 +9953,7 @@ query ContentStudioRunpodAuthProbe {
 
   // First, trust the pod/template startup process before forcing a remote SSH relaunch.
   setComfyProgress({ podStatus: 'waiting for comfyui', statusDetail: `Waiting for ComfyUI health check (URL: ${comfyUrl || proxyUrl})...`, patch: { proxyUrl, lastError: '' } });
-  const initialHealth = await waitForComfyReady({ timeoutMs: 5_000 });
+  const initialHealth = await waitForComfyReady({ timeoutMs: 2_000 });
   if (initialHealth.ready && !env.forceRelaunch) {
     if (initialHealth.readyUrl) comfyUrl = initialHealth.readyUrl;
     const finalSnapshot = (await findPodSnapshotById(env.apiKey, podId)) || runningPodSnapshot || null;
@@ -9758,20 +9994,20 @@ query ContentStudioRunpodAuthProbe {
 
   setComfyProgress({
     podStatus: 'waiting for comfyui',
-    statusDetail: 'RunPod proxy ports are still initializing. Waiting before SSH preflight...',
+    statusDetail: 'Taking a quick RunPod port snapshot before SSH launch...',
     patch: { proxyUrl, lastError: '' }
   });
   const bootstrapReady = await waitForRunpodComfyBootstrap({
     apiKey: env.apiKey,
     podId,
     comfyPort: env.comfyPort,
-    timeoutMs: 90_000,
+    timeoutMs: 8_000,
     onProgress: ({ snapshot = null, portStates = [], detail = '' } = {}) => {
       if (snapshot && isRunpodPodRunning(snapshot)) runningPodSnapshot = snapshot;
       bootstrapPortStates = Array.isArray(portStates) ? portStates : bootstrapPortStates;
       setComfyProgress({
         podStatus: 'waiting for comfyui',
-        statusDetail: String(detail || 'Waiting for RunPod ports to initialize...').trim(),
+        statusDetail: String(detail || 'Checking RunPod ports before SSH launch...').trim(),
         patch: { proxyUrl, lastError: '' }
       });
     }
@@ -9827,12 +10063,14 @@ query ContentStudioRunpodAuthProbe {
     podStatus: 'launching comfyui',
     statusDetail: 'Preflight: verifying SSH-over-TCP access and /workspace ComfyUI paths...'
   });
+  let launchSafeModeFirst = !!state.safeModeRequired || /safe mode|custom nodes disabled/i.test(String(state.statusDetail || state.lastLaunchMode || ''));
   const preflightSnapshot = ((await findPodSnapshotById(env.apiKey, podId)) || runningPodSnapshot || null);
   const preflightPod = (await hydratePodForSsh(env.apiKey, preflightSnapshot)) || preflightSnapshot;
   let sshPreflightBlockedLaunch = false;
   let sshPreflightError = '';
+  let sshPreflightResult = null;
   try {
-    await runComfySshPreflightChecks({
+    sshPreflightResult = await runComfySshPreflightChecks({
       pod: preflightPod,
       sshKeyPath: env.sshKeyPath,
       timeoutMs: 20_000,
@@ -9854,8 +10092,48 @@ query ContentStudioRunpodAuthProbe {
         });
       }
     });
+    setComfyProgress({
+      podStatus: 'launching comfyui',
+      statusDetail: 'SSH auth verified. Remote launch can run commands on the pod.',
+      patch: {
+        sshAuth: {
+          status: 'passed',
+          message: `SSH auth verified using ${path.basename(String(sshPreflightResult?.keyPath || env.sshKeyPath || '~/.ssh/id_ed25519'))}.`,
+          keyPath: String(sshPreflightResult?.keyPath || env.sshKeyPath || '').trim(),
+          mode: String(sshPreflightResult?.sshMode || '').trim(),
+          checkedAt: Date.now()
+        },
+        comfyChecks: comfyChecksState
+      }
+    });
   } catch (preflightErr) {
     sshPreflightError = String(preflightErr?.message || 'SSH preflight failed.').trim() || 'SSH preflight failed.';
+    const keyPath = path.resolve(expandHomePath(String(env.sshKeyPath || '').trim() || '~/.ssh/id_ed25519'));
+    const publicKeyDenied = /permission denied \(publickey\)/i.test(sshPreflightError);
+    if (publicKeyDenied) {
+      comfyChecksState = withComfyCheck(
+        comfyChecksState,
+        'ssh_auth',
+        'failed',
+        `RunPod rejected ${path.basename(keyPath)}. Add the matching public key to RunPod or change the private key path.`
+      );
+      setComfyProgress({
+        podStatus: 'failed',
+        statusDetail: 'SSH authentication failed. RunPod rejected the configured private key.',
+        patch: {
+          comfyChecks: comfyChecksState,
+          sshAuth: {
+            status: 'failed',
+            message: sshPreflightError,
+            keyPath,
+            mode: 'unknown',
+            checkedAt: Date.now()
+          },
+          lastError: sshPreflightError
+        }
+      });
+      throw preflightErr;
+    }
     if (!isRecoverableComfySshPreflightError(sshPreflightError)) {
       throw preflightErr;
     }
@@ -9865,10 +10143,17 @@ query ContentStudioRunpodAuthProbe {
       statusDetail: `SSH preflight unavailable. Waiting for template startup on ${comfyUrl || proxyUrl} instead...`,
       patch: {
         comfyChecks: comfyChecksState,
+        sshAuth: {
+          status: 'failed',
+          message: sshPreflightError,
+          keyPath,
+          mode: 'unknown',
+          checkedAt: Date.now()
+        },
         lastError: sshPreflightError
       }
     });
-    const delayedHealth = await waitForComfyReady({ timeoutMs: 45_000 });
+    const delayedHealth = await waitForComfyReady({ timeoutMs: 60_000 });
     if (delayedHealth.ready) {
       if (delayedHealth.readyUrl) comfyUrl = delayedHealth.readyUrl;
       const finalSnapshot = (await findPodSnapshotById(env.apiKey, podId)) || runningPodSnapshot || null;
@@ -9900,8 +10185,103 @@ query ContentStudioRunpodAuthProbe {
       };
     }
   }
+  if (!sshPreflightBlockedLaunch) {
+    const existingDiag = await collectComfyLocalDiagnostics({
+      apiKey: env.apiKey,
+      pod: (await findPodSnapshotById(env.apiKey, podId)) || runningPodSnapshot || null,
+      podId,
+      sshKeyPath: env.sshKeyPath,
+      comfyPort: env.comfyPort,
+      tailLines: 80
+    });
+    if (existingDiag?.localHttpReady && !env.forceRelaunch) {
+      try {
+        const tunnel = await ensureComfyTunnel({
+          pod: existingDiag.pod || ((await findPodSnapshotById(env.apiKey, podId)) || runningPodSnapshot || null),
+          sshKeyPath: env.sshKeyPath,
+          comfyPort: env.comfyPort
+        });
+        if (tunnel?.localUrl) {
+          comfyUrl = String(tunnel.localUrl || '').trim() || comfyUrl;
+          tunnelWarning = `Existing ComfyUI is healthy locally; using local SSH tunnel (${comfyUrl}).`;
+        }
+      } catch (_tunnelErr) {}
+      const finalSnapshot = (await findPodSnapshotById(env.apiKey, podId)) || runningPodSnapshot || null;
+      const ssh = buildRunpodSshMeta({ pod: finalSnapshot, sshKeyPath: env.sshKeyPath });
+      const runtimePorts = getRunpodPodRuntimePorts(finalSnapshot);
+      state = saveRunpodComfyState({
+        podId,
+        proxyUrl,
+        podStatus: 'ready',
+        statusDetail: 'Existing ComfyUI process is reachable. Loading embedded UI...',
+        lastError: '',
+        safeModeRequired: !!existingDiag.safeModeProcess || !!state.safeModeRequired,
+        lastLaunchMode: existingDiag.safeModeProcess ? 'safe' : state.lastLaunchMode
+      });
+      return {
+        podId,
+        proxyUrl,
+        status: state.podStatus,
+        statusDetail: String(state.statusDetail || '').trim(),
+        podName: String(finalSnapshot?.name || '').trim(),
+        runpodStatus: String(finalSnapshot?.desiredStatus || '').trim(),
+        runtimePorts,
+        ssh,
+        comfyPort: Number(env.comfyPort || 8188) || 8188,
+        comfyUrl,
+        tunnelWarning,
+        portStates: bootstrapPortStates,
+        migrationReport: state.migrationReport || null,
+        comfyVramMode: normalizeComfyVramMode(env.comfyVramMode),
+        remoteTerminalIo: Array.isArray(state.remoteTerminalIo) ? state.remoteTerminalIo : [],
+        comfyChecks: normalizeComfyChecks(state.comfyChecks)
+      };
+    }
+    if (existingDiag?.safeModeProcess && !env.forceRelaunch) {
+      launchSafeModeFirst = true;
+      setComfyProgress({
+        podStatus: 'waiting for comfyui',
+        statusDetail: `Existing safe-mode ComfyUI process is still starting (${existingDiag.mainState || 'unknown'}/${existingDiag.mainWchan || 'unknown'}). Waiting instead of killing it...`,
+        patch: { safeModeRequired: true, lastLaunchMode: 'safe', lastError: '' }
+      });
+      const existingSafeHealth = await waitForComfyReady({ timeoutMs: 8 * 60_000 });
+      if (existingSafeHealth.ready) {
+        if (existingSafeHealth.readyUrl) comfyUrl = existingSafeHealth.readyUrl;
+        const finalSnapshot = (await findPodSnapshotById(env.apiKey, podId)) || runningPodSnapshot || null;
+        const ssh = buildRunpodSshMeta({ pod: finalSnapshot, sshKeyPath: env.sshKeyPath });
+        const runtimePorts = getRunpodPodRuntimePorts(finalSnapshot);
+        state = saveRunpodComfyState({
+          podId,
+          proxyUrl,
+          podStatus: 'ready',
+          statusDetail: 'Safe-mode ComfyUI is reachable. Loading embedded UI...',
+          lastError: '',
+          safeModeRequired: true,
+          lastLaunchMode: 'safe'
+        });
+        return {
+          podId,
+          proxyUrl,
+          status: state.podStatus,
+          statusDetail: String(state.statusDetail || '').trim(),
+          podName: String(finalSnapshot?.name || '').trim(),
+          runpodStatus: String(finalSnapshot?.desiredStatus || '').trim(),
+          runtimePorts,
+          ssh,
+          comfyPort: Number(env.comfyPort || 8188) || 8188,
+          comfyUrl,
+          tunnelWarning: 'Reused existing safe-mode ComfyUI process.',
+          portStates: bootstrapPortStates,
+          migrationReport: state.migrationReport || null,
+          comfyVramMode: normalizeComfyVramMode(env.comfyVramMode),
+          remoteTerminalIo: Array.isArray(state.remoteTerminalIo) ? state.remoteTerminalIo : [],
+          comfyChecks: normalizeComfyChecks(state.comfyChecks)
+        };
+      }
+    }
+  }
   if (sshPreflightBlockedLaunch) {
-    const waitMsg = `ComfyUI not reachable yet. SSH preflight also failed: ${sshPreflightError}. Template startup may not have launched ComfyUI, or SSH/TCP 22 is still unavailable.`;
+    const waitMsg = `ComfyUI not reachable after extended template startup wait. SSH preflight also failed: ${sshPreflightError}. Template startup may not have launched ComfyUI, or SSH/TCP 22/proxy SSH is still unavailable.`;
     saveRunpodComfyState({
       podId,
       proxyUrl,
@@ -9918,6 +10298,7 @@ query ContentStudioRunpodAuthProbe {
   let launchAttempts = 0;
   while (Date.now() - launchStart < launchTimeoutMs) {
     try {
+      assertRunpodComfyConnectNotAborted();
       launchAttempts += 1;
       const elapsedSec = Math.max(0, Math.round((Date.now() - launchStart) / 1000));
       comfyChecksState = withComfyCheck(comfyChecksState, 'launch_handoff', 'running', `Launch attempt ${launchAttempts} in progress...`);
@@ -9928,20 +10309,22 @@ query ContentStudioRunpodAuthProbe {
       });
       const latest = (await findPodSnapshotById(env.apiKey, podId)) || runningPodSnapshot;
       const sshPod = (await hydratePodForSsh(env.apiKey, latest)) || latest;
+      const launchCommand = buildComfyLaunchCommand(env.comfyPort, comfyVramMode, { safeMode: launchSafeModeFirst });
+      const launchCommandTimeoutMs = launchSafeModeFirst ? 3 * 60_000 : 25_000;
       try {
         await runSshExposedTcpCommand({
           pod: sshPod,
           sshKeyPath: env.sshKeyPath,
-          command: buildComfyLaunchCommand(env.comfyPort, comfyVramMode),
-          timeoutMs: 25_000
+          command: launchCommand,
+          timeoutMs: launchCommandTimeoutMs
         });
       } catch (tcpErr) {
         const keyPath = path.resolve(expandHomePath(String(env.sshKeyPath || '').trim() || '~/.ssh/id_ed25519'));
         await runSshViaRunpodProxyCommand({
           pod: sshPod,
           keyPath,
-          command: buildComfyLaunchCommand(env.comfyPort, comfyVramMode),
-          timeoutMs: 25_000
+          command: launchCommand,
+          timeoutMs: launchCommandTimeoutMs
         });
       }
       launchError = '';
@@ -9960,8 +10343,14 @@ query ContentStudioRunpodAuthProbe {
   if (launchError) {
     throw new Error(`${launchError} Ensure your SSH public key is added in RunPod account settings and the private key path is correct.`);
   }
-  setComfyProgress({ podStatus: 'waiting for comfyui', statusDetail: `ComfyUI launched. Re-checking health at ${comfyUrl || proxyUrl}...`, patch: { proxyUrl, lastError: '' } });
-  const finalHealth = await waitForComfyReady({ timeoutMs: 90_000 });
+  setComfyProgress({
+    podStatus: 'waiting for comfyui',
+    statusDetail: launchSafeModeFirst
+      ? `Safe-mode ComfyUI launched. Waiting for port ${env.comfyPort} while PyTorch/CUDA finishes startup...`
+      : `ComfyUI launched. Re-checking health at ${comfyUrl || proxyUrl}...`,
+    patch: { proxyUrl, lastError: '', safeModeRequired: launchSafeModeFirst ? true : state.safeModeRequired, lastLaunchMode: launchSafeModeFirst ? 'safe' : 'normal' }
+  });
+  const finalHealth = await waitForComfyReady({ timeoutMs: launchSafeModeFirst ? 8 * 60_000 : 2 * 60_000 });
   if (finalHealth.ready) {
     if (finalHealth.readyUrl) comfyUrl = finalHealth.readyUrl;
     const finalSnapshot = (await findPodSnapshotById(env.apiKey, podId)) || runningPodSnapshot || null;
@@ -9972,7 +10361,9 @@ query ContentStudioRunpodAuthProbe {
       proxyUrl,
       podStatus: 'ready',
       statusDetail: 'ComfyUI is reachable. Loading embedded UI...',
-      lastError: ''
+      lastError: '',
+      safeModeRequired: launchSafeModeFirst ? true : state.safeModeRequired,
+      lastLaunchMode: launchSafeModeFirst ? 'safe' : 'normal'
     });
     return {
       podId,
@@ -10007,6 +10398,9 @@ query ContentStudioRunpodAuthProbe {
       statusDetail: `${diagLine}.`,
       patch: { lastError: '' }
     });
+    if (localDiag.filesystemBlocked) {
+      tunnelWarning = `${String(tunnelWarning || '').trim()}${tunnelWarning ? ' ' : ''}ComfyUI process is stuck in kernel filesystem wait (${localDiag.mainState || 'unknown'}/${localDiag.mainWchan || 'unknown'}). This usually means the RunPod /workspace network volume is stalled; restarting the pod may not be enough if the volume stays unhealthy.`.trim();
+    }
     if (localDiag.localHttpReady) {
       try {
         const tunnel = await ensureComfyTunnel({
@@ -10054,39 +10448,82 @@ query ContentStudioRunpodAuthProbe {
     if ((localDiag.listenerReady || localDiag.mainPidReady) && !localDiag.localHttpReady) {
       setComfyProgress({
         podStatus: 'waiting for comfyui',
-        statusDetail: `${diagLine}. Comfy appears to be starting locally, waiting a bit longer for proxy health...`,
+        statusDetail: `${diagLine}. Normal ComfyUI startup did not open port ${env.comfyPort}; staging local safe-mode runtime and relaunching with custom nodes disabled...`,
         patch: { lastError: '' }
       });
-      const extraHealth = await waitForComfyReady({ timeoutMs: 90_000 });
-      if (extraHealth.ready) {
-        if (extraHealth.readyUrl) comfyUrl = extraHealth.readyUrl;
-        const finalSnapshot = (await findPodSnapshotById(env.apiKey, podId)) || runningPodSnapshot || null;
-        const ssh = buildRunpodSshMeta({ pod: finalSnapshot, sshKeyPath: env.sshKeyPath });
-        const runtimePorts = getRunpodPodRuntimePorts(finalSnapshot);
-        state = saveRunpodComfyState({
-          podId,
-          proxyUrl,
-          podStatus: 'ready',
-          statusDetail: 'ComfyUI became reachable after extended wait.',
-          lastError: ''
+      try {
+        const latest = (await findPodSnapshotById(env.apiKey, podId)) || runningPodSnapshot;
+        const sshPod = (await hydratePodForSsh(env.apiKey, latest)) || latest;
+        const safeCommand = buildComfyLaunchCommand(env.comfyPort, comfyVramMode, { safeMode: true });
+        const safeLaunchTimeoutMs = 3 * 60_000;
+        try {
+          await runSshExposedTcpCommand({
+            pod: sshPod,
+            sshKeyPath: env.sshKeyPath,
+            command: safeCommand,
+            timeoutMs: safeLaunchTimeoutMs
+          });
+        } catch (_tcpErr) {
+          const keyPath = path.resolve(expandHomePath(String(env.sshKeyPath || '').trim() || '~/.ssh/id_ed25519'));
+          await runSshViaRunpodProxyCommand({
+            pod: sshPod,
+            keyPath,
+            command: safeCommand,
+            timeoutMs: safeLaunchTimeoutMs
+          });
+        }
+        setComfyProgress({
+          podStatus: 'waiting for comfyui',
+          statusDetail: 'Safe-mode ComfyUI launch completed. Waiting for port 8188 while PyTorch/CUDA finishes startup...',
+          patch: { lastError: '' }
         });
-        return {
+        const safeHealth = await waitForComfyReady({ timeoutMs: 8 * 60_000 });
+        if (safeHealth.ready) {
+          if (safeHealth.readyUrl) comfyUrl = safeHealth.readyUrl;
+          const finalSnapshot = (await findPodSnapshotById(env.apiKey, podId)) || runningPodSnapshot || null;
+          const ssh = buildRunpodSshMeta({ pod: finalSnapshot, sshKeyPath: env.sshKeyPath });
+          const runtimePorts = getRunpodPodRuntimePorts(finalSnapshot);
+          state = saveRunpodComfyState({
+            podId,
+            proxyUrl,
+            podStatus: 'ready',
+            statusDetail: 'ComfyUI is reachable in safe mode. Custom nodes were disabled because normal startup did not open the port.',
+            lastError: '',
+            safeModeRequired: true,
+            lastLaunchMode: 'safe'
+          });
+          return {
+            podId,
+            proxyUrl,
+            status: state.podStatus,
+            statusDetail: String(state.statusDetail || '').trim(),
+            podName: String(finalSnapshot?.name || '').trim(),
+            runpodStatus: String(finalSnapshot?.desiredStatus || '').trim(),
+            runtimePorts,
+            ssh,
+            comfyPort: Number(env.comfyPort || 8188) || 8188,
+            comfyUrl,
+            tunnelWarning: 'ComfyUI is running in safe mode with custom nodes disabled. Normal startup is likely blocked by a custom node, manager startup, or the default ComfyUI database.',
+            portStates: bootstrapPortStates,
+            migrationReport: state.migrationReport || null,
+            remoteTerminalIo: Array.isArray(state.remoteTerminalIo) ? state.remoteTerminalIo : [],
+            comfyChecks: normalizeComfyChecks(state.comfyChecks)
+          };
+        }
+        const safeDiag = await collectComfyLocalDiagnostics({
+          apiKey: env.apiKey,
+          pod: (await findPodSnapshotById(env.apiKey, podId)) || runningPodSnapshot || null,
           podId,
-          proxyUrl,
-          status: state.podStatus,
-          statusDetail: String(state.statusDetail || '').trim(),
-          podName: String(finalSnapshot?.name || '').trim(),
-          runpodStatus: String(finalSnapshot?.desiredStatus || '').trim(),
-          runtimePorts,
-          ssh,
-          comfyPort: Number(env.comfyPort || 8188) || 8188,
-          comfyUrl,
-          tunnelWarning,
-          portStates: bootstrapPortStates,
-          migrationReport: state.migrationReport || null,
-          remoteTerminalIo: Array.isArray(state.remoteTerminalIo) ? state.remoteTerminalIo : [],
-          comfyChecks: normalizeComfyChecks(state.comfyChecks)
-        };
+          sshKeyPath: env.sshKeyPath,
+          comfyPort: env.comfyPort,
+          tailLines: 80
+        });
+        if (safeDiag?.filesystemBlocked) {
+          tunnelWarning = `${String(tunnelWarning || '').trim()}${tunnelWarning ? ' ' : ''}Safe-mode ComfyUI also stuck in kernel filesystem wait (${safeDiag.mainState || 'unknown'}/${safeDiag.mainWchan || 'unknown'}), which points to /workspace network-volume I/O rather than custom nodes or the RunPod proxy.`.trim();
+        }
+      } catch (safeErr) {
+        const safeMsg = String(safeErr?.message || 'Safe-mode ComfyUI launch failed.').trim() || 'Safe-mode ComfyUI launch failed.';
+        tunnelWarning = `${String(tunnelWarning || '').trim()}${tunnelWarning ? ' ' : ''}Safe-mode fallback failed: ${safeMsg}`.trim();
       }
     }
     if (localDiag.logTail) {
@@ -10107,6 +10544,9 @@ const buildComfyFailureHint = (message = '') => {
   if (/(401|403|unauthori|forbidden|invalid api|api key|runpod api)/i.test(msg)) {
     return `${msg} Check RunPod API key permissions in RunPod Settings > API Keys.`;
   }
+  if (/permission denied \(publickey\)/i.test(msg)) {
+    return `${msg} RunPod rejected the SSH key. Add the matching public key for the configured private key to RunPod Settings > SSH Public Keys, or change the app's SSH private key path in Access Keys.`;
+  }
   if (/ssh endpoint not ready|connect to host .* port .* refused|timed out|ssh exited with 255|permission denied \(publickey\)/i.test(msg)) {
     if (isSshEndpointNotReadyError(msg)) {
       return `${msg} RunPod has exposed the mapping but the TCP service is not accepting connections yet. Wait for the pod ports to finish initializing, especially 8888/HTTP and 22/TCP, then retry.`;
@@ -10118,6 +10558,9 @@ const buildComfyFailureHint = (message = '') => {
   }
   if (/did not become running in time|capacity|no longer any instances available|gpu/i.test(msg)) {
     return `${msg} Pod scheduling/capacity issue. Use RunPod's built-in pod migration, then retry Auto Connect ComfyUI with the migrated pod.`;
+  }
+  if (/filesystem wait|folio_wait|request_wait|network-volume|\/workspace network volume/i.test(msg)) {
+    return `${msg} The pod can start Python, but ComfyUI is blocked on RunPod volume I/O before opening port 8188. Stop this pod and try a different data center or recreate/migrate with ComfyUI baked into the template/local container disk; keep only models/assets on the network volume.`;
   }
   if (/not reachable|http status: 502|http status: 404|health check/i.test(msg)) {
     return `${msg} Pod is up but ComfyUI endpoint is not ready yet; startup command or port mapping may still be initializing.`;
@@ -10146,9 +10589,17 @@ const collectComfyLocalDiagnostics = async ({
     `if command -v lsof >/dev/null 2>&1; then PORT_PID="$(lsof -ti tcp:${port} 2>/dev/null | head -n1 || true)"; fi`,
     `if [ -z "$PORT_PID" ] && command -v ss >/dev/null 2>&1; then PORT_PID="$(ss -ltnp 2>/dev/null | awk '/:${port} / {print $NF}' | head -n1 || true)"; fi`,
     'MAIN_PID="$(pgrep -f \'python .*main.py\' | head -n1 || true)"',
+    'MAIN_STATE="none"',
+    'MAIN_WCHAN="none"',
+    'MAIN_CMD="none"',
+    'if [ -n "$MAIN_PID" ]; then MAIN_STATE="$(ps -p "$MAIN_PID" -o stat= 2>/dev/null | xargs || true)"; fi',
+    'if [ -n "$MAIN_PID" ] && [ -r "/proc/$MAIN_PID/wchan" ]; then MAIN_WCHAN="$(cat "/proc/$MAIN_PID/wchan" 2>/dev/null || true)"; fi',
+    'if [ -n "$MAIN_PID" ] && [ -r "/proc/$MAIN_PID/cmdline" ]; then MAIN_CMD="$(tr "\\0" " " < "/proc/$MAIN_PID/cmdline" 2>/dev/null | sed "s/[[:space:]]\\+/ /g" || true)"; fi',
     `HTTP_CODE="$(python3 - <<'PY'\nimport urllib.request\ntry:\n    r = urllib.request.urlopen('http://127.0.0.1:${port}', timeout=2)\n    print(getattr(r, 'status', 200))\nexcept Exception:\n    print('000')\nPY\n)"`,
-    'echo "__diag__ port_pid=${PORT_PID:-none} main_pid=${MAIN_PID:-none} http=${HTTP_CODE:-000}"',
-    'if [ -f /workspace/ComfyUI/comfyui.log ]; then',
+    'echo "__diag__ port_pid=${PORT_PID:-none} main_pid=${MAIN_PID:-none} state=${MAIN_STATE:-none} wchan=${MAIN_WCHAN:-none} http=${HTTP_CODE:-000} cmd=${MAIN_CMD:-none}"',
+    'if [ -f /tmp/comfyui.log ]; then',
+    `  echo "__log_tail__ $(tail -n ${lines} /tmp/comfyui.log | tr '\\n' '|' | sed 's/|$//')"`,
+    'elif [ -f /workspace/ComfyUI/comfyui.log ]; then',
     `  echo "__log_tail__ $(tail -n ${lines} /workspace/ComfyUI/comfyui.log | tr '\\n' '|' | sed 's/|$//')"`,
     'else',
     '  echo "__log_tail__ none"',
@@ -10185,7 +10636,10 @@ const collectComfyLocalDiagnostics = async ({
     const logLine = linesOut.find((line) => line.startsWith('__log_tail__')) || '';
     const portPid = (diagLine.match(/port_pid=([^\s]+)/i)?.[1] || 'none').trim();
     const mainPid = (diagLine.match(/main_pid=([^\s]+)/i)?.[1] || 'none').trim();
+    const mainState = (diagLine.match(/state=([^\s]+)/i)?.[1] || 'none').trim();
+    const mainWchan = (diagLine.match(/wchan=([^\s]+)/i)?.[1] || 'none').trim();
     const httpCode = Number(diagLine.match(/http=([0-9]+)/i)?.[1] || 0) || 0;
+    const mainCommand = sanitizeSshOutput((diagLine.match(/\scmd=(.+)$/i)?.[1] || 'none').trim(), 1000);
     const logTailRaw = logLine ? logLine.replace('__log_tail__', '').trim() : 'none';
     const logTail = sanitizeSshOutput(logTailRaw.replace(/\|/g, '\n'), 2500);
     return {
@@ -10194,6 +10648,11 @@ const collectComfyLocalDiagnostics = async ({
       mode: String(probe?.mode || 'tcp').trim(),
       listenerReady: !!portPid && portPid !== 'none',
       mainPidReady: !!mainPid && mainPid !== 'none',
+      mainState,
+      mainWchan,
+      mainCommand,
+      safeModeProcess: /disable-all-custom-nodes|comfyui-runtime-user|\/tmp\/ComfyUI-runtime/i.test(mainCommand),
+      filesystemBlocked: /^D/i.test(mainState) || /folio_wait|request_wait|nfs|fuse|io_schedule/i.test(mainWchan),
       localHttpCode: httpCode,
       localHttpReady: httpCode === 200,
       logTail,
@@ -10229,7 +10688,7 @@ const waitForRunpodComfyBootstrap = async ({
     const p = Math.max(1, Number(port || 0) || 0);
     const url = buildComfyProxyUrl(probePodId, p);
     if (!probePodId || !p || !url) return { port: p, state: 'unknown', status: 0, url: '' };
-    const probe = await runpodProbeUrl(url, { timeoutMs: 6000 });
+    const probe = await runpodProbeUrl(url, { timeoutMs: 1500 });
     const status = Number(probe?.status || 0) || 0;
     let state = 'unknown';
     if (status === 200) state = 'ready';
@@ -10241,7 +10700,8 @@ const waitForRunpodComfyBootstrap = async ({
 
   let lastSnapshot = null;
   let lastPortStates = [];
-  while (Date.now() - startedAt < Math.max(10_000, Number(timeoutMs || 90_000))) {
+  while (Date.now() - startedAt < Math.max(2_500, Number(timeoutMs || 90_000))) {
+    assertRunpodComfyConnectNotAborted();
     const snapshot = (await findPodSnapshotById(apiKey, podId)) || null;
     lastSnapshot = snapshot;
     const effectivePodId = String(snapshot?.id || podId || '').trim();
@@ -10257,7 +10717,7 @@ const waitForRunpodComfyBootstrap = async ({
       sshEndpoint,
       elapsedSec,
       detail:
-        `Bootstrap wait: 8188 ${String(comfyState?.state || 'unknown')} ${comfyState?.status ? `(HTTP ${comfyState.status})` : ''} • ` +
+        `Port snapshot: 8188 ${String(comfyState?.state || 'unknown')} ${comfyState?.status ? `(HTTP ${comfyState.status})` : ''} • ` +
         `8888 ${String(jupyterState?.state || 'unknown')} ${jupyterState?.status ? `(HTTP ${jupyterState.status})` : ''} • ` +
         `22/tcp ${sshEndpoint?.host && sshEndpoint?.port ? `exposed at ${sshEndpoint.host}:${sshEndpoint.port}` : 'not exposed yet'}`
     });
@@ -10267,7 +10727,7 @@ const waitForRunpodComfyBootstrap = async ({
     ) {
       return { snapshot, portStates, sshEndpoint, ready: true };
     }
-    await new Promise((resolve) => setTimeout(resolve, 4000));
+    await new Promise((resolve) => setTimeout(resolve, 1000));
   }
   return { snapshot: lastSnapshot, portStates: lastPortStates, sshEndpoint: getRunpodExposedSshEndpoint(lastSnapshot), ready: false };
 };
@@ -10320,6 +10780,7 @@ const tryAutoRecoverComfyFailure = async (payload = {}, originalError = '') => {
         error: '',
         migrationReport: recovered.migrationReport || null,
         remoteTerminalIo: Array.isArray(recovered.remoteTerminalIo) ? recovered.remoteTerminalIo : [],
+        sshAuth: normalizeComfySshAuth(recovered.sshAuth),
         comfyChecks: normalizeComfyChecks(recovered.comfyChecks)
       };
     }
@@ -10341,6 +10802,7 @@ const tryAutoRecoverComfyFailure = async (payload = {}, originalError = '') => {
     statusDetail: failed.statusDetail,
     migrationReport: failed.migrationReport || null,
     remoteTerminalIo: Array.isArray(failed.remoteTerminalIo) ? failed.remoteTerminalIo : [],
+    sshAuth: normalizeComfySshAuth(failed.sshAuth),
     comfyChecks: normalizeComfyChecks(failed.comfyChecks)
   };
 };
@@ -10358,15 +10820,38 @@ ipcMain.handle('runpod-comfy-connect', async (_event, payload = {}) => {
       statusDetail: state.statusDetail,
       migrationReport: state.migrationReport || null,
       remoteTerminalIo: Array.isArray(state.remoteTerminalIo) ? state.remoteTerminalIo : [],
+      sshAuth: normalizeComfySshAuth(state.sshAuth),
       comfyChecks: normalizeComfyChecks(state.comfyChecks)
     };
   }
+  runpodComfyConnectAbortRequested = false;
   runpodComfyConnectInFlight = true;
   try {
     const result = await connectRunpodComfy(payload);
     return { success: true, ...result };
   } catch (err) {
     const message = String(err?.message || 'Failed to connect to RunPod ComfyUI.').trim() || 'Failed to connect to RunPod ComfyUI.';
+    if (isRunpodComfyConnectAbortedError(message)) {
+      const state = saveRunpodComfyState({
+        podStatus: 'idle',
+        statusDetail: 'Comfy connect cancelled.',
+        lastError: '',
+        comfyChecks: createDefaultComfyChecks()
+      });
+      return {
+        success: false,
+        cancelled: true,
+        error: '',
+        podId: state.podId,
+        proxyUrl: state.proxyUrl,
+        status: state.podStatus,
+        statusDetail: state.statusDetail,
+        migrationReport: state.migrationReport || null,
+        remoteTerminalIo: Array.isArray(state.remoteTerminalIo) ? state.remoteTerminalIo : [],
+        sshAuth: normalizeComfySshAuth(state.sshAuth),
+        comfyChecks: normalizeComfyChecks(state.comfyChecks)
+      };
+    }
     const recovered = await tryAutoRecoverComfyFailure(payload, message);
     if (recovered && recovered.success) {
       return recovered;
@@ -10382,10 +10867,12 @@ ipcMain.handle('runpod-comfy-connect', async (_event, payload = {}) => {
       statusDetail: state.statusDetail,
       migrationReport: state.migrationReport || null,
       remoteTerminalIo: Array.isArray(state.remoteTerminalIo) ? state.remoteTerminalIo : [],
+      sshAuth: normalizeComfySshAuth(state.sshAuth),
       comfyChecks: normalizeComfyChecks(state.comfyChecks)
     };
   } finally {
     runpodComfyConnectInFlight = false;
+    runpodComfyConnectAbortRequested = false;
   }
 });
 
@@ -10475,8 +10962,10 @@ ipcMain.handle('runpod-comfy-stop', async (_event, payload = {}) => {
   if (!env.apiKey) return { success: false, error: 'RUNPOD_API_KEY is missing.' };
   if (!podId) return { success: false, error: 'No pod ID available to stop.' };
   try {
+    runpodComfyConnectAbortRequested = true;
     await stopComfyTunnel();
-    await runpodGraphqlRequest(env.apiKey, RUNPOD_STOP_POD_MUTATION, { podId });
+    const stopResult = await runpodGraphqlRequest(env.apiKey, RUNPOD_STOP_POD_MUTATION, { podId });
+    const stoppedPod = normalizeRunpodPod(stopResult?.podStop || null);
     const next = saveRunpodComfyState({
       podStatus: 'idle',
       statusDetail: 'Pod stopped.',
@@ -10486,6 +10975,8 @@ ipcMain.handle('runpod-comfy-stop', async (_event, payload = {}) => {
     return {
       success: true,
       podId: next.podId,
+      podName: String(stoppedPod?.name || '').trim(),
+      runpodStatus: String(stoppedPod?.desiredStatus || 'STOPPED').trim(),
       proxyUrl: next.proxyUrl,
       status: next.podStatus,
       statusDetail: next.statusDetail,
@@ -10543,7 +11034,11 @@ ipcMain.handle('runpod-comfy-runtime-logs', async (_event, payload = {}) => {
   const command = [
     `echo "__ts__ $(date -u +%Y-%m-%dT%H:%M:%SZ)"`,
     `echo "__pod__ ${podId}"`,
-    `if [ -f /workspace/ComfyUI/comfyui.log ]; then`,
+    `if [ -f /tmp/comfyui.log ]; then`,
+    `  echo "=== /tmp/comfyui.log ==="`,
+    `  tail -n ${lines} /tmp/comfyui.log`,
+    `elif [ -f /workspace/ComfyUI/comfyui.log ]; then`,
+    `  echo "=== /workspace/ComfyUI/comfyui.log ==="`,
     `  tail -n ${lines} /workspace/ComfyUI/comfyui.log`,
     `else`,
     `  echo "__missing__ /workspace/ComfyUI/comfyui.log not found"`,
@@ -10593,7 +11088,7 @@ ipcMain.handle('runpod-comfy-runtime-logs', async (_event, payload = {}) => {
 ipcMain.handle('runpod-comfy-status', async (_event, payload = {}) => {
   const env = getRunpodComfyEnv(payload);
   const state = loadRunpodComfyState();
-  const connectInFlight = !!runpodComfyConnectInFlight;
+  const connectInFlight = !!runpodComfyConnectInFlight && !runpodComfyConnectAbortRequested;
   const podId = String(state.podId || env.podId || '').trim();
   let resolvedPodId = podId;
   let proxyUrl = buildComfyProxyUrl(resolvedPodId, env.comfyPort);
@@ -10683,8 +11178,39 @@ ipcMain.handle('runpod-comfy-status', async (_event, payload = {}) => {
     };
     portStates = await Promise.all([probePort(env.comfyPort), probePort(8888)]);
   }
+  const startupElapsedMs = Number(state.lastStartedTime || 0) > 0 ? Date.now() - Number(state.lastStartedTime || 0) : 0;
+  if (
+    !connectInFlight &&
+    !ready &&
+    pod &&
+    isRunpodPodRunning(pod) &&
+    /launching comfyui|waiting for comfyui/i.test(podStatus) &&
+    startupElapsedMs > 10 * 60_000
+  ) {
+    const elapsedSec = Math.max(0, Math.round(startupElapsedMs / 1000));
+    podStatus = 'failed';
+    statusDetail = 'ComfyUI startup watchdog tripped.';
+    lastError =
+      `ComfyUI did not return HTTP 200 on port ${Number(env.comfyPort || 8188) || 8188} after ${elapsedSec}s. ` +
+      `RunPod status is ${String(pod?.desiredStatus || 'unknown').trim() || 'unknown'}; proxy status is ${healthStatus || 'no response'}. ` +
+      'Use the runtime diagnostics/log panel, then retry Auto Connect after fixing SSH access or pod startup.';
+  }
+  if ((!pod || !isRunpodPodRunning(pod)) && !ready) {
+    if (String(state.podStatus || '').trim().toLowerCase() === 'failed') {
+      podStatus = 'failed';
+      statusDetail = String(state.statusDetail || statusDetail || 'Comfy connect failed.').trim();
+      lastError = String(state.lastError || lastError || '').trim();
+    } else {
+      podStatus = 'idle';
+      if (!statusDetail || /starting|launching comfyui|waiting for comfyui|connecting/i.test(statusDetail)) {
+        statusDetail = resolvedPodId ? `Pod ${resolvedPodId} is not running.` : 'No ComfyUI pod is running.';
+      }
+      lastError = '';
+    }
+    await stopComfyTunnel();
+  }
   if (podStatus !== 'failed') lastError = '';
-  if (connectInFlight) {
+  if (connectInFlight && pod && isRunpodPodRunning(pod)) {
     podStatus = String(state.podStatus || podStatus || 'idle').trim() || 'idle';
     statusDetail = String(state.statusDetail || statusDetail || '').trim();
     lastError = String(state.lastError || lastError || '').trim();
@@ -10706,6 +11232,7 @@ ipcMain.handle('runpod-comfy-status', async (_event, payload = {}) => {
         lastError
       });
   const ssh = buildRunpodSshMeta({ pod, sshKeyPath: env.sshKeyPath });
+  ssh.auth = normalizeComfySshAuth(next.sshAuth);
   const runtimePorts = getRunpodPodRuntimePorts(pod);
   return {
     success: true,
@@ -10724,6 +11251,7 @@ ipcMain.handle('runpod-comfy-status', async (_event, payload = {}) => {
     healthStatus,
     runtimePorts,
     ssh,
+    sshAuth: normalizeComfySshAuth(next.sshAuth),
     comfyPort: Number(env.comfyPort || 8188) || 8188,
     tunnelActive: !!activeComfyTunnel?.child,
     tunnelLocalPort: Number(activeComfyTunnel?.localPort || 0) || 0,
@@ -11282,21 +11810,38 @@ ipcMain.handle('open-external-url', async (_event, payload = {}) => {
 });
 
 ipcMain.handle('repo-keyring-status', async () => {
+  let loaded = null;
+  let loadError = '';
+  if (repoKeyringUnlocked) {
+    try {
+      loaded = loadRepoKeyringPayload(REPO_KEYRING_UNLOCK_CODE);
+    } catch (err) {
+      repoKeyringUnlocked = false;
+      persistRepoKeyringUnlockState(false);
+      loadError = String(err?.message || 'Could not load shared keys.').trim();
+    }
+  }
   return {
-    success: true,
+    success: !loadError,
+    error: loadError,
     exists: fs.existsSync(REPO_KEYRING_FILE),
     unlocked: repoKeyringUnlocked,
-    path: REPO_KEYRING_FILE
+    path: REPO_KEYRING_FILE,
+    payload: loaded?.payload || null,
+    updatedAt: String(loaded?.updatedAt || '').trim()
   };
 });
 
 ipcMain.handle('repo-keyring-unlock', async (_event, payload = {}) => {
   const code = String(payload?.code || '').trim();
   if (code !== REPO_KEYRING_UNLOCK_CODE) {
+    repoKeyringUnlocked = false;
+    persistRepoKeyringUnlockState(false);
     return { success: false, error: 'Incorrect code.' };
   }
   try {
     repoKeyringUnlocked = true;
+    persistRepoKeyringUnlockState(true);
     const loaded = loadRepoKeyringPayload(code);
     return {
       success: true,
@@ -11305,6 +11850,8 @@ ipcMain.handle('repo-keyring-unlock', async (_event, payload = {}) => {
       exists: !!loaded?.payload
     };
   } catch (err) {
+    repoKeyringUnlocked = false;
+    persistRepoKeyringUnlockState(false);
     return {
       success: false,
       error: String(err?.message || 'Could not unlock shared keys.').trim() || 'Could not unlock shared keys.'
